@@ -1,0 +1,72 @@
+// ============================================================
+// FUNDED NOTE — razorpay-webhook
+// Deploy: --no-verify-jwt
+// Razorpay Dashboard → Webhooks → payment.captured
+// ============================================================
+
+import {
+  fulfillPaidOrder,
+  hmacSha256Hex,
+  timingSafeEqual,
+} from "../_shared/fulfill-payment.ts";
+
+Deno.serve(async (req) => {
+  try {
+    if (req.method !== "POST") {
+      return new Response("method not allowed", { status: 405 });
+    }
+
+    const raw = await req.text();
+    const webhookSecret = Deno.env.get("RAZORPAY_WEBHOOK_SECRET");
+    if (webhookSecret) {
+      const sig = req.headers.get("x-razorpay-signature") || "";
+      const expected = await hmacSha256Hex(webhookSecret, raw);
+      if (!timingSafeEqual(expected, sig.toLowerCase())) {
+        console.error("Invalid Razorpay webhook signature");
+        return new Response("invalid signature", { status: 400 });
+      }
+    } else {
+      console.warn("RAZORPAY_WEBHOOK_SECRET not set — signature check skipped");
+    }
+
+    const event = JSON.parse(raw);
+    const eventName = String(event?.event || "");
+    if (eventName !== "payment.captured" && eventName !== "order.paid") {
+      return new Response("ignored", { status: 200 });
+    }
+
+    const payment = event?.payload?.payment?.entity || event?.payload?.order?.entity;
+    const orderId = String(
+      payment?.order_id ||
+        event?.payload?.order?.entity?.id ||
+        "",
+    );
+    const paymentId = String(
+      event?.payload?.payment?.entity?.id || payment?.id || "",
+    );
+    const notes = payment?.notes || event?.payload?.payment?.entity?.notes || {};
+    const email = String(notes.email || "").trim().toLowerCase();
+    const name = String(notes.name || "Trader");
+    const phone = String(notes.phone || "");
+    const level = Number(notes.level);
+
+    if (!orderId) {
+      return new Response("missing order", { status: 200 });
+    }
+
+    const result = await fulfillPaidOrder({
+      orderId,
+      paymentId,
+      email,
+      name,
+      phone,
+      level,
+    });
+
+    console.log("razorpay-webhook fulfill", result.status, orderId);
+    return new Response("ok", { status: 200 });
+  } catch (e) {
+    console.error("razorpay-webhook error:", e);
+    return new Response("error", { status: 500 });
+  }
+});

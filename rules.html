@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Rules — Funded Note | Nifty Funded Challenge</title>
+
+<meta name="description" content="Funded Note challenge and funded account trading rules — daily loss, drawdown, profit target, consistency.">
+<link rel="canonical" href="https://fundednote.in/rules">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/nav.css">
+<link rel="stylesheet" href="/css/theme.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-size:14.5px;line-height:1.55;overflow-x:hidden;min-height:100vh;
+  background:
+    radial-gradient(ellipse 90% 50% at 50% -12%, rgba(138,124,188,.3), transparent 55%),
+    radial-gradient(ellipse 45% 30% at 100% 20%, rgba(0,200,83,.05), transparent 48%),
+    radial-gradient(ellipse 40% 25% at 0% 80%, rgba(224,179,78,.04), transparent 45%),
+    #080A0E;
+}
+.wrap{max-width:960px;margin:0 auto;padding:0 22px 24px}
+
+.hero{
+  position:relative;padding:clamp(40px,8vw,72px) 0 12px;text-align:center;
+  animation:rise .7s cubic-bezier(.22,1,.36,1) both;
+}
+.hero::before{
+  content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);
+  width:min(520px,90vw);height:200px;
+  background:radial-gradient(ellipse,rgba(138,124,188,.22),transparent 70%);
+  filter:blur(10px);pointer-events:none;animation:drift 10s ease-in-out infinite alternate;
+}
+.brand-mark{
+  font-family:'Sora',sans-serif;font-weight:800;
+  font-size:clamp(2.2rem,5.5vw,3.2rem);letter-spacing:-.045em;line-height:.95;
+  color:#F7F4FC;position:relative;margin-bottom:18px;
+}
+.brand-mark .note{
+  display:inline-block;margin-left:10px;padding:4px 14px 6px;border-radius:14px;vertical-align:middle;
+  background:linear-gradient(145deg,#9B8AD0 0%,#6B5A9A 55%,#5A4B7A 100%);
+  color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 14px 40px -12px rgba(138,124,188,.85);
+}
+.kicker{
+  font-size:.68rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:#B8A6E0;margin-bottom:12px;position:relative;
+}
+.hero h1{
+  font-size:clamp(1.5rem,3.2vw,2.05rem);font-weight:800;color:#F2F4F8;
+  letter-spacing:-.03em;position:relative;max-width:18ch;margin:0 auto;
+}
+.hero p{
+  color:#9AA3B5;margin-top:14px;font-size:1rem;max-width:36rem;
+  margin-left:auto;margin-right:auto;line-height:1.65;position:relative;
+}
+.ver{
+  margin-top:16px;font-size:.72rem;color:#5C6578;font-family:'IBM Plex Mono',monospace;
+  position:relative;
+}
+
+.tabs{
+  display:flex;gap:6px;justify-content:center;flex-wrap:wrap;
+  margin:26px auto 30px;padding:6px;border-radius:999px;width:fit-content;max-width:100%;
+  background:rgba(16,19,28,.75);border:1px solid rgba(42,48,64,.95);
+  backdrop-filter:blur(10px);
+  animation:softIn .75s .06s cubic-bezier(.22,1,.36,1) both;
+}
+.tab{
+  border:1px solid transparent;background:transparent;
+  color:#8B93A7;border-radius:999px;padding:10px 18px;font-size:.82rem;
+  font-weight:600;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;
+}
+.tab:hover{color:#C9B8F0;background:rgba(138,124,188,.1)}
+.tab.on{
+  background:linear-gradient(145deg,#9B8AD0,#5A4B7A);color:#fff;
+  border-color:rgba(255,255,255,.08);
+  box-shadow:0 10px 28px -12px rgba(138,124,188,.7);
+}
+
+[data-panel]{animation:softIn .45s cubic-bezier(.22,1,.36,1) both}
+
+.overview{
+  position:relative;overflow:hidden;margin-bottom:20px;
+  border-radius:24px;padding:clamp(26px,4vw,34px);
+  border:1px solid rgba(169,148,214,.28);
+  background:
+    linear-gradient(155deg,rgba(138,124,188,.2) 0%,transparent 42%),
+    linear-gradient(180deg,#141824 0%,#0C0F16 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 28px 70px -34px rgba(0,0,0,.85);
+}
+.overview::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.03) 50%,transparent 60%);
+  background-size:200% 100%;animation:sheen 8s ease-in-out infinite;
+}
+.overview::after{
+  content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;
+  border-radius:50%;background:radial-gradient(circle,rgba(138,124,188,.4),transparent 68%);
+  pointer-events:none;
+}
+.overview .label{
+  display:inline-flex;align-items:center;gap:8px;font-size:.68rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:#B8A6E0;margin-bottom:12px;position:relative;
+}
+.overview h2{font-size:clamp(1.25rem,2.6vw,1.55rem);color:#F2F4F8;position:relative;letter-spacing:-.02em}
+.overview p{color:#8B93A7;font-size:.92rem;margin-top:10px;max-width:42rem;position:relative;line-height:1.65}
+.overview .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;position:relative}
+.overview .chip{
+  background:rgba(8,10,14,.55);border:1px solid rgba(138,124,188,.28);
+  border-radius:10px;padding:8px 13px;font-size:.74rem;color:#E8EAF0;
+  font-family:'IBM Plex Mono',monospace;font-weight:500;
+  transition:border-color .2s,background .2s;
+}
+.overview .chip:hover{border-color:rgba(138,124,188,.5);background:rgba(138,124,188,.1)}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.card{
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#141824 0%,#10141C 100%);
+  border:1px solid rgba(42,48,64,.95);border-radius:18px;
+  padding:22px 20px 18px;display:flex;flex-direction:column;min-height:178px;
+  box-shadow:0 16px 40px -32px rgba(0,0,0,.7);
+  transition:border-color .22s,transform .22s,box-shadow .22s;
+}
+.card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(135deg,rgba(138,124,188,.06),transparent 40%);
+}
+.card:hover{
+  border-color:rgba(138,124,188,.45);transform:translateY(-3px);
+  box-shadow:0 20px 48px -28px rgba(138,124,188,.35);
+}
+.card .ico{
+  width:42px;height:42px;border-radius:13px;position:relative;
+  background:linear-gradient(145deg,rgba(138,124,188,.28),rgba(90,75,122,.18));
+  border:1px solid rgba(138,124,188,.3);
+  display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:#C9B8F0;
+  box-shadow:0 8px 20px -10px rgba(138,124,188,.45);
+}
+.card .ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font-size:.94rem;margin-bottom:8px;position:relative;letter-spacing:-.01em}
+.card p{color:#8B93A7;font-size:.8rem;line-height:1.55;flex:1;position:relative}
+.card p b{color:#E4E7F0}
+.card .stat{
+  margin-top:16px;padding-top:14px;border-top:1px solid rgba(42,48,64,.85);
+  font-family:'IBM Plex Mono',monospace;font-weight:700;
+  font-size:1.5rem;color:#A994D6;letter-spacing:-.03em;position:relative;
+}
+.card .stat.sage{color:#00C853;text-shadow:0 0 28px rgba(0,200,83,.2)}
+.card .stat.danger{color:#FF3B4A}
+
+.block{
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#141824 0%,#10141C 100%);
+  border:1px solid rgba(42,48,64,.95);border-radius:18px;
+  padding:22px 24px;margin-bottom:14px;
+  box-shadow:0 16px 40px -34px rgba(0,0,0,.65);
+}
+.block::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,#9B8AD0,#5A4B7A);opacity:.85;
+}
+.block h3{font-size:.98rem;margin-bottom:14px;letter-spacing:-.01em}
+.block ul{list-style:none}
+.block li{
+  position:relative;padding:10px 0 10px 18px;color:#8B93A7;font-size:.86rem;
+  border-bottom:1px solid rgba(42,48,64,.85);line-height:1.55;
+}
+.block li:last-child{border-bottom:none}
+.block li::before{
+  content:"";position:absolute;left:0;top:17px;width:7px;height:7px;
+  border-radius:50%;background:#8A7CBC;box-shadow:0 0 10px rgba(138,124,188,.5);
+}
+.block li b{color:#F2F4F8}
+
+.warn,.ok{
+  border-radius:16px;padding:16px 18px;font-size:.84rem;margin-bottom:14px;line-height:1.55;
+  position:relative;
+}
+.warn{
+  background:linear-gradient(135deg,rgba(255,59,74,.1),rgba(16,19,28,.6));
+  border:1px solid rgba(255,59,74,.28);color:#FF8A93;
+}
+.warn b{color:#FF3B4A}
+.ok{
+  background:linear-gradient(135deg,rgba(0,200,83,.08),rgba(16,19,28,.6));
+  border:1px solid rgba(0,200,83,.25);color:#7DDBA0;margin-bottom:28px;
+}
+.ok b{color:#00C853}
+
+.foot{
+  padding:18px 0 56px;display:flex;justify-content:space-between;gap:16px;
+  flex-wrap:wrap;align-items:center;border-top:1px solid #1A2030;margin-top:8px;
+}
+.foot p{font-size:.78rem;color:#5C6578;max-width:36rem;line-height:1.55}
+.foot a{color:#A994D6;font-weight:600}
+.foot .btn-primary{
+  padding:13px 20px;border-radius:12px;
+  box-shadow:0 14px 36px -12px rgba(138,124,188,.65);
+}
+.hidden{display:none!important}
+
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes softIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes drift{from{transform:translateX(-50%) translate(0,0)}to{transform:translateX(-50%) translate(16px,10px)}}
+@keyframes sheen{0%,100%{background-position:120% 0}50%{background-position:-20% 0}}
+
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){
+  .hero,.tabs,[data-panel],.hero::before,.overview::before{animation:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="app-nav"><div class="nav-shell nav-in">
+  <a class="logo" href="/dashboard">Funded<span class="note">Note</span></a>
+  <div class="nav-links">
+    <a class="nav-btn" href="/dashboard">Home</a>
+    <a class="nav-btn" href="/portfolio">Portfolio</a>
+    <a class="nav-btn" href="/withdrawal">Withdrawals</a>
+    <a class="nav-btn on" href="/rules">Rules</a>
+    <a class="nav-btn" href="/terms">Terms</a>
+    <a class="nav-btn" href="/support">Support</a>
+  </div>
+</div></nav>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="brand-mark">Funded<span class="note">Note</span></div>
+    <div class="kicker">Official rulebook · v2.1</div>
+    <h1>Trading Rules &amp; Guidelines</h1>
+    <p>Sirf Funded Note ke Nifty 50 rules. Jo level pe challenge start hua, wahi version end tak apply — platform auto-enforce karta hai.</p>
+    <div class="ver">Nifty 50 Edition · Funded Note · Simulated accounts only</div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab on" data-tab="l1">Level 1</button>
+    <button type="button" class="tab" data-tab="l2">Level 2</button>
+    <button type="button" class="tab" data-tab="l3">Level 3</button>
+    <button type="button" class="tab" data-tab="funded">Funded Phase</button>
+  </div>
+
+  <!-- LEVEL 1 -->
+  <div data-panel="l1">
+    <div class="overview">
+      <div class="label">Challenge evaluation</div>
+      <h2>Level 1 Challenge</h2>
+      <p>Entry level. ₹20,000 simulated capital, 1% fee. 8% target hit + rules follow = Funded Trader, phir 70% profit share.</p>
+      <div class="chips">
+        <span class="chip">Size ₹20,000</span>
+        <span class="chip">Fee ₹200</span>
+        <span class="chip">Target ₹1,600</span>
+        <span class="chip">Max 2 lots</span>
+        <span class="chip">Split 70%</span>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <h3>Minimum Trading Days</h3>
+        <p>5 alag trading days + profit target (8%) = PASS → funded. Daily loss / DD rules inhi 5 din me apply. Weekend count nahi.</p>
+        <div class="stat">5 days</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div>
+        <h3>Maximum Daily Loss</h3>
+        <p>Day-start equity se 4% loss = positions auto-close + <b>account FAIL</b>. Ye hard limit hai — soft warning nahi.</p>
+        <div class="stat danger">4%</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Max Drawdown</h3>
+        <p>Initial balance se 8% neeche = FAIL. Level 1 pe ye ₹1,600 drawdown limit hai.</p>
+        <div class="stat danger">8%</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <h3>Profit Target</h3>
+        <p>Equity initial se 8% upar = PASS. Level 1 target ₹1,600. Consistency: ek din ≤ 40% of total profit.</p>
+        <div class="stat sage">8%</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <h3>Time Limit</h3>
+        <p>5 calendar days. Usme 5 trading days profitable (8% target) → funded. Expiry pe incomplete = fail.</p>
+        <div class="stat">5 days</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <h3>Trade size</h3>
+        <p>Max lots tak free (L1 = 2). Open premium ≤ 50% balance. SL/TP <b>optional</b> — trader decide. Per-trade 2% block nahi — din ka 4% loss hit pe FAIL.</p>
+        <div class="stat">2L free</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL 2 -->
+  <div class="hidden" data-panel="l2">
+    <div class="overview">
+      <div class="label">Challenge evaluation</div>
+      <h2>Level 2 Challenge</h2>
+      <p>Unlock: Level 1 pass + minimum 1 payout. ₹35,000 size, same risk framework, higher lots aur 75% split funded pe.</p>
+      <div class="chips">
+        <span class="chip">Size ₹35,000</span>
+        <span class="chip">Fee ₹350</span>
+        <span class="chip">Target ₹2,800</span>
+        <span class="chip">Max 3 lots</span>
+        <span class="chip">Split 75%</span>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <h3>Minimum Trading Days</h3>
+        <p>5 distinct trading days required before pass — Level 1 jaisa hi.</p>
+        <div class="stat">5 days</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div>
+        <h3>Maximum Daily Loss</h3>
+        <p>4% of day-start equity. Hit = auto-close + <b>account FAIL</b>.</p>
+        <div class="stat danger">4%</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Max Drawdown</h3>
+        <p>8% from initial ₹35,000 (= ₹2,800). Breach = FAIL.</p>
+        <div class="stat danger">8%</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <h3>Profit Target</h3>
+        <p>8% = ₹2,800. Consistency rule same: single-day profit ≤ 40% of total.</p>
+        <div class="stat sage">8%</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <h3>Time Limit</h3>
+        <p>5 calendar days per challenge attempt — same as Level 1.</p>
+        <div class="stat">5 days</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <h3>Trade size</h3>
+        <p>Max lots 3 tak free. Open premium ≤ 50%. SL/TP <b>optional</b>. Per-trade 2% block nahi — daily 4% / DD 8% pe FAIL.</p>
+        <div class="stat">3L free</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL 3 -->
+  <div class="hidden" data-panel="l3">
+    <div class="overview">
+      <div class="label">Challenge evaluation</div>
+      <h2>Level 3 Challenge</h2>
+      <p>Top ladder. ₹50,000 size, max 5 lots, funded pe 80% split. Unlock: Level 2 pass + payout.</p>
+      <div class="chips">
+        <span class="chip">Size ₹50,000</span>
+        <span class="chip">Fee ₹500</span>
+        <span class="chip">Target ₹4,000</span>
+        <span class="chip">Max 5 lots</span>
+        <span class="chip">Split 80%</span>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <h3>Minimum Trading Days</h3>
+        <p>5 trading days minimum — har level pe barabar.</p>
+        <div class="stat">5 days</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div>
+        <h3>Maximum Daily Loss</h3>
+        <p>4% daily loss. Hit = auto-close + <b>account FAIL</b>. No exceptions.</p>
+        <div class="stat danger">4%</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Max Drawdown</h3>
+        <p>8% of ₹50,000 (= ₹4,000). Hard fail.</p>
+        <div class="stat danger">8%</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <h3>Profit Target</h3>
+        <p>8% = ₹4,000 pass. Consistency ≤40% single-day share.</p>
+        <div class="stat sage">8%</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <h3>Time Limit</h3>
+        <p>5 calendar days window — same ladder rule.</p>
+        <div class="stat">5 days</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <h3>Trade size</h3>
+        <p>Max lots 5 tak free. Open premium ≤ 50%. SL/TP <b>optional</b>. Per-trade 2% block nahi — daily 4% / DD 8% pe FAIL.</p>
+        <div class="stat">5L free</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUNDED -->
+  <div class="hidden" data-panel="funded">
+    <div class="overview">
+      <div class="label">Funded trader</div>
+      <h2>Funded Phase</h2>
+      <p>Challenge pass ke baad same-size funded account auto-create. <b>Funded pe trade continue</b> (max lots + SL). Profit target nahi — daily loss / drawdown same. Payout Monday pe request, UPI ≤24h.</p>
+      <div class="chips">
+        <span class="chip">Trading live</span>
+        <span class="chip">No profit target</span>
+        <span class="chip">4% day / 8% DD</span>
+        <span class="chip">Payout ≥ ₹500</span>
+        <span class="chip">Monday request</span>
+        <span class="chip">UPI ≤24h</span>
+        <span class="chip">Split 70–80%</span>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <h3>Profit Share</h3>
+        <p>Level 1 → 70% · Level 2 → 75% · Level 3 → 80% of gross profit on payout.</p>
+        <div class="stat sage">70–80%</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <h3>Payout Window</h3>
+        <p>Request <b>sirf Monday (IST)</b>. Min ₹500 profit, 0 open positions. UPI usually <b>24 hours</b> ke andar.</p>
+        <div class="stat">Mon · 24h</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div>
+        <h3>Daily Loss &amp; DD</h3>
+        <p>Funded pe bhi 4% daily loss aur 8% max drawdown — breach = <b>FAIL</b>. Max lots free · SL optional.</p>
+        <div class="stat danger">4% / 8%</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+        <h3>UPI Settlement</h3>
+        <p>Monday request approve hone ke baad usually <b>24 hours</b> me UPI. Withdrawal desk se request.</p>
+        <div class="stat">≤24h</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 3v9h9"/></svg></div>
+        <h3>Balance Reset</h3>
+        <p>Payout ke baad account balance initial pe reset — next Monday ke liye fresh limits.</p>
+        <div class="stat">Reset</div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Compliance</h3>
+        <p>Har payout se pehle automated review (hedging flags, audit log).</p>
+        <div class="stat">Auto</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARED — always visible -->
+  <div class="block" style="margin-top:8px">
+    <h3>Risk model (sab levels + funded)</h3>
+    <ul>
+      <li><b>Trade size free:</b> Level ke max lots tak order lagao — <b>per-trade 2% risk limit nahi</b></li>
+      <li><b>SL / TP optional:</b> Trader decide karega — platform force nahi karta. Set ho toh auto-exit pe use hota hai</li>
+      <li><b>Open premium:</b> Open positions ka cost ≤ 50% of balance</li>
+      <li><b>Daily loss 4%:</b> Day-start equity se 4% neeche = positions band + <b>account FAIL</b></li>
+      <li><b>Max drawdown 8%:</b> Initial balance se 8% neeche = <b>account FAIL</b></li>
+    </ul>
+  </div>
+
+  <div class="block">
+    <h3>Instrument (sab levels)</h3>
+    <ul>
+      <li><b>Allowed:</b> Nifty 50 index options — CE/PE <b>buying only</b></li>
+      <li><b>Not allowed:</b> Bank Nifty, stocks, futures, option selling/writing</li>
+      <li><b>Lot size:</b> 65 (NSE) · Hours 9:15–3:20 · Auto square-off 3:20 · Intraday only</li>
+      <li><b>Max lots:</b> L1 → 2 · L2 → 3 · L3 → 5 (expiry day pe 50%)</li>
+    </ul>
+  </div>
+
+  <div class="block">
+    <h3>Expiry day (Tuesday)</h3>
+    <ul>
+      <li>0DTE allowed, lekin <b>max lots = normal ka 50%</b></li>
+      <li><b>2:30 PM</b> ke baad nayi entry nahi</li>
+      <li>Deep OTM lottery (&lt;₹20 premium pe repeated all-in) = review flag</li>
+    </ul>
+  </div>
+
+  <div class="warn">
+    <b>Direct disqualification:</b> Cross-account hedging · Copy trading / account sharing · News gambling (high-impact ±5 min full-size) · &gt;3 active challenges · Duplicate identity = permanent ban.
+  </div>
+
+  <div class="ok">
+    <b>Transparency:</b> PASS/FAIL ke saath exact calculation · 1 free appeal (48h, Support page) · Borderline pe benefit of doubt trader ko · Monthly payout proofs (naam hide). Retry: same 1% fee, no penalty.
+  </div>
+
+  <div class="foot">
+    <p>Educational simulation · Not SEBI broker / advisor · <a href="/terms" style="color:var(--lilac-deep);font-weight:600">Terms</a> · <a href="/legal" style="color:var(--lilac-deep);font-weight:600">Legal</a> · <a href="/support" style="color:var(--lilac-deep);font-weight:600">Support</a></p>
+    <a class="btn btn-primary" href="/#levels">Start a challenge →</a>
+  </div>
+</div>
+
+<script>
+const tabs = document.querySelectorAll(".tab");
+const panels = document.querySelectorAll("[data-panel]");
+tabs.forEach(tab=>{
+  tab.addEventListener("click", ()=>{
+    tabs.forEach(t=>t.classList.toggle("on", t===tab));
+    panels.forEach(p=>p.classList.toggle("hidden", p.dataset.panel !== tab.dataset.tab));
+  });
+});
+const want = new URLSearchParams(location.search).get("tab");
+if(want){
+  const t = [...tabs].find(x=>x.dataset.tab===want);
+  if(t) t.click();
+}
+</script>
+</body>
+</html>

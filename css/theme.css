@@ -1,0 +1,71 @@
+/* Funded Note — shared dark theme (matches Home / Dashboard) */
+:root{
+  --bg:#0A0C10;
+  --panel:#12151C;
+  --panel2:#181C26;
+  --line:#2A3040;
+  --ink:#F2F4F8;
+  --muted:#8B93A7;
+  --dim:#5C6578;
+  --lilac:#8A7CBC;
+  --lilac-deep:#5A4B7A;
+  --lilac-glow:#A994D6;
+  --green:#00C853;
+  --red:#FF3B4A;
+  --gold:#E0B34E;
+
+  /* aliases so older page CSS keeps working */
+  --lilac-main:var(--lilac);
+  --lilac-light:var(--line);
+  --lilac-pale:var(--panel);
+  --lilac-wash:rgba(138,124,188,.14);
+  --sage-dark:var(--green);
+  --sage-main:var(--green);
+  --sage-pale:rgba(0,200,83,.12);
+  --navy:var(--bg);
+  --slate:var(--muted);
+  --paper:var(--panel);
+  --wash:var(--bg);
+  --red-wash:rgba(255,59,74,.12);
+  --gold-wash:rgba(224,179,78,.12);
+  --shadow:none;
+  --blue:var(--lilac);
+}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  background-image:radial-gradient(ellipse 70% 40% at 50% 0%, rgba(138,124,188,.12), transparent 55%);
+}
+.mono{font-family:'IBM Plex Mono',monospace}
+h1,h2,h3{font-family:'Sora',sans-serif;letter-spacing:-.02em;font-weight:700;color:var(--ink)}
+a{text-decoration:none;color:inherit}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-weight:600;border-radius:10px;padding:10px 18px;font-size:.84rem;
+  transition:all .2s;cursor:pointer;border:none;font-family:'Inter',sans-serif;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--lilac),var(--lilac-deep));
+  color:#fff;box-shadow:0 8px 24px -8px rgba(138,124,188,.55);
+}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-primary:disabled{opacity:.55;cursor:wait;transform:none}
+.btn-ghost{border:1px solid var(--line);color:var(--muted);background:transparent;padding:8px 12px;font-size:.78rem}
+.btn-ghost:hover{border-color:var(--lilac);color:#fff}
+.btn-terminal{
+  background:linear-gradient(135deg,var(--lilac),var(--lilac-deep));
+  color:#fff;font-weight:700;padding:10px 16px;
+  box-shadow:0 8px 24px -8px rgba(138,124,188,.55);
+}
+.btn-sage{background:var(--green);color:#04140A}
+.btn-sage:hover{filter:brightness(1.06)}
+.btn-soft{background:rgba(138,124,188,.18);color:var(--lilac-glow);border:1px solid rgba(138,124,188,.35)}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#2A3346;border-radius:99px}
+:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}

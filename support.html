@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support — Funded Note</title>
+
+<meta name="description" content="Funded Note support — email help for challenge, payout, login. Include account ID for fast resolve.">
+<link rel="canonical" href="https://fundednote.in/support">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/nav.css">
+<link rel="stylesheet" href="/css/theme.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-size:15px;line-height:1.55;overflow-x:hidden;min-height:100vh;
+  background:
+    radial-gradient(ellipse 90% 55% at 15% -15%, rgba(138,124,188,.32), transparent 52%),
+    radial-gradient(ellipse 50% 35% at 95% 15%, rgba(169,148,214,.12), transparent 50%),
+    radial-gradient(ellipse 40% 25% at 70% 90%, rgba(0,200,83,.05), transparent 45%),
+    #080A0E;
+}
+
+.page{max-width:720px;margin:0 auto;padding:0 22px 80px}
+
+.hero{
+  position:relative;padding:clamp(56px,10vw,96px) 0 28px;
+  animation:rise .75s cubic-bezier(.22,1,.36,1) both;
+}
+.hero::before{
+  content:"";position:absolute;left:-8%;top:10%;width:min(420px,80vw);height:220px;
+  background:radial-gradient(ellipse, rgba(138,124,188,.25), transparent 70%);
+  filter:blur(8px);pointer-events:none;animation:drift 10s ease-in-out infinite alternate;
+}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(24px,12px)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes softIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.brand-mark{
+  font-family:'Sora',sans-serif;font-weight:800;
+  font-size:clamp(2.6rem,7vw,3.85rem);letter-spacing:-.045em;line-height:.95;
+  color:#F7F4FC;position:relative;
+}
+.brand-mark .note{
+  display:inline-block;margin-left:10px;padding:4px 16px 6px;border-radius:14px;vertical-align:middle;
+  background:linear-gradient(145deg,#9B8AD0 0%,#6B5A9A 55%,#5A4B7A 100%);
+  color:#fff;box-shadow:
+    0 0 0 1px rgba(255,255,255,.08) inset,
+    0 16px 48px -14px rgba(138,124,188,.85);
+}
+.hero h1{
+  margin-top:22px;font-size:clamp(1.4rem,3.2vw,1.85rem);font-weight:700;
+  color:#F2F4F8;max-width:18ch;letter-spacing:-.03em;position:relative;
+}
+.hero .lead{
+  margin-top:14px;color:#9AA3B5;font-size:1.05rem;max-width:34rem;
+  position:relative;line-height:1.65;
+}
+
+.contact{
+  margin-top:8px;position:relative;
+  animation:softIn .8s .1s cubic-bezier(.22,1,.36,1) both;
+}
+.mail-panel{
+  position:relative;overflow:hidden;border-radius:26px;padding:clamp(28px,5vw,40px);
+  border:1px solid rgba(169,148,214,.28);
+  background:
+    linear-gradient(155deg, rgba(138,124,188,.2) 0%, transparent 38%),
+    linear-gradient(180deg, #141824 0%, #0C0F16 100%);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.04) inset,
+    0 32px 80px -36px rgba(0,0,0,.85);
+}
+.mail-panel::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg, transparent 40%, rgba(255,255,255,.03) 50%, transparent 60%);
+  background-size:200% 100%;animation:sheen 7s ease-in-out infinite;
+}
+@keyframes sheen{
+  0%,100%{background-position:120% 0}
+  50%{background-position:-20% 0}
+}
+.mail-panel::after{
+  content:"";position:absolute;right:-60px;bottom:-70px;width:220px;height:220px;
+  border-radius:50%;background:radial-gradient(circle,rgba(138,124,188,.4),transparent 68%);
+  pointer-events:none;
+}
+
+.lbl{
+  font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:#B8A6E0;margin-bottom:12px;position:relative;
+}
+.mail-panel h2{
+  font-size:clamp(1.4rem,3vw,1.65rem);margin-bottom:10px;position:relative;
+  letter-spacing:-.03em;
+}
+.mail-panel > p{
+  color:#8B93A7;font-size:.95rem;max-width:36rem;margin-bottom:26px;
+  position:relative;line-height:1.6;
+}
+
+.email-chip{
+  display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;
+  background:rgba(8,10,14,.72);border:1px solid rgba(42,48,64,.95);
+  margin-bottom:20px;position:relative;
+  transition:border-color .2s, box-shadow .2s;
+}
+.email-chip:hover{
+  border-color:rgba(138,124,188,.45);
+  box-shadow:0 0 0 3px rgba(138,124,188,.08);
+}
+.email-chip .ico{
+  width:42px;height:42px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(138,124,188,.28),rgba(90,75,122,.2));
+  color:#C9B8F0;border:1px solid rgba(138,124,188,.25);
+}
+.email-chip .ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.email-chip .t{font-size:.65rem;color:#5C6578;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.email-chip .v{
+  font-family:'IBM Plex Mono',monospace;font-size:1.05rem;font-weight:600;
+  color:#F2F4F8;margin-top:3px;letter-spacing:.01em;
+}
+
+.btn-row{display:flex;flex-wrap:wrap;gap:12px;position:relative}
+.btn-row .btn-primary{
+  padding:14px 22px;font-size:.92rem;border-radius:12px;
+  box-shadow:0 14px 36px -12px rgba(138,124,188,.65);
+}
+.btn-copy{
+  border:1px solid #2A3040;background:rgba(255,255,255,.03);color:#E8EAF0;
+  border-radius:12px;padding:13px 18px;font-size:.88rem;font-weight:600;cursor:pointer;
+  font-family:'Inter',sans-serif;transition:all .18s;
+}
+.btn-copy:hover{border-color:#8A7CBC;background:rgba(138,124,188,.1)}
+.btn-copy.ok{border-color:rgba(0,200,83,.5);color:#00C853;background:rgba(0,200,83,.08)}
+
+.hint{
+  margin-top:20px;font-size:.8rem;color:#5C6578;line-height:1.55;position:relative;
+  padding-top:16px;border-top:1px solid rgba(42,48,64,.8);
+}
+.hint b{color:#8B93A7;font-weight:600}
+
+.faq{
+  margin-top:48px;animation:softIn .85s .18s cubic-bezier(.22,1,.36,1) both;
+}
+.faq-head{
+  display:flex;align-items:end;justify-content:space-between;gap:12px;
+  margin-bottom:16px;flex-wrap:wrap;
+}
+.faq h2{font-size:1.15rem;letter-spacing:-.02em}
+.faq-head span{
+  font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5C6578;
+}
+
+details{
+  border:1px solid #222836;border-radius:16px;background:rgba(16,19,28,.85);
+  margin-bottom:10px;overflow:hidden;transition:border-color .22s, background .22s;
+}
+details[open]{
+  border-color:rgba(138,124,188,.4);
+  background:linear-gradient(180deg, rgba(138,124,188,.08), rgba(16,19,28,.95));
+}
+summary{
+  list-style:none;cursor:pointer;padding:17px 20px;font-weight:600;font-size:.94rem;
+  font-family:'Sora',sans-serif;display:flex;justify-content:space-between;align-items:center;gap:14px;
+  color:#F2F4F8;
+}
+summary::-webkit-details-marker{display:none}
+summary::after{
+  content:"";width:28px;height:28px;flex-shrink:0;border-radius:8px;
+  background:rgba(138,124,188,.12);border:1px solid rgba(138,124,188,.22);
+  background-image:linear-gradient(#A994D6,#A994D6),linear-gradient(#A994D6,#A994D6);
+  background-size:10px 1.5px,1.5px 10px;
+  background-position:center;background-repeat:no-repeat;
+  transition:transform .2s;
+}
+details[open] summary::after{
+  background-size:10px 1.5px,0 0;
+  transform:rotate(180deg);
+}
+details .a{
+  padding:0 20px 18px;color:#8B93A7;font-size:.9rem;line-height:1.65;
+  animation:softIn .35s ease both;
+}
+details .a b{color:#E4E7F0}
+
+.foot-links{
+  display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:56px;
+  padding-top:28px;border-top:1px solid #1A2030;
+}
+.foot-links a{
+  font-size:.86rem;font-weight:600;color:#A994D6;opacity:.85;transition:opacity .15s;
+}
+.foot-links a:hover{opacity:1;text-decoration:underline}
+
+@media(max-width:520px){
+  .btn-row .btn-primary,.btn-copy{width:100%;justify-content:center}
+  .email-chip .v{font-size:.92rem;word-break:break-all}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero,.contact,.faq,.hero::before,.mail-panel::before{animation:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="app-nav"><div class="nav-shell nav-in">
+  <a class="logo" href="/dashboard">Funded<span class="note">Note</span></a>
+  <div class="nav-links">
+    <a class="nav-btn" href="/dashboard">Home</a>
+    <a class="nav-btn" href="/portfolio">Portfolio</a>
+    <a class="nav-btn" href="/withdrawal">Withdrawals</a>
+    <a class="nav-btn" href="/rules">Rules</a>
+    <a class="nav-btn" href="/terms">Terms</a>
+    <a class="nav-btn on" href="/support">Support</a>
+  </div>
+</div></nav>
+
+<div class="page">
+  <header class="hero">
+    <div class="brand-mark">Funded<span class="note">Note</span></div>
+    <h1>Hum yahan hain jab kuch atak jaye.</h1>
+    <p class="lead">Login, payment, challenge, ya payout — seedha mail karo. Account ID ke saath jaldi resolve hota hai.</p>
+  </header>
+
+  <section class="contact" aria-label="Email support">
+    <div class="mail-panel">
+      <div class="lbl">Direct line</div>
+      <h2>Email support</h2>
+      <p>Registered email se bhejo. Body mein account ID, screenshot, aur exact time (IST) likho.</p>
+
+      <div class="email-chip">
+        <div class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/></svg>
+        </div>
+        <div>
+          <div class="t">Mail</div>
+          <div class="v" id="supportEmail">support@fundednote.in</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <a class="btn btn-primary" id="mailBtn" href="mailto:support@fundednote.in?subject=Funded%20Note%20Support">Email support →</a>
+        <button type="button" class="btn-copy" id="copyBtn">Copy email</button>
+      </div>
+      <p class="hint">Subject me issue type: <b>Payment</b> · <b>Login</b> · <b>Fail appeal</b> · <b>Payout</b> · <b>Other</b></p>
+    </div>
+  </section>
+
+  <section class="faq">
+    <div class="faq-head">
+      <h2>Common answers</h2>
+      <span>Before you mail</span>
+    </div>
+
+    <details>
+      <summary>Payment ho gaya, account nahi dikha</summary>
+      <div class="a">Dashboard 30–60s baad refresh karo. Phir bhi nahi → mail me <b>Razorpay payment ID</b> + registered email bhejo.</div>
+    </details>
+    <details>
+      <summary>Challenge fail — appeal kaise?</summary>
+      <div class="a"><b>1 free appeal</b>, fail ke <b>48 hours</b> ke andar. Subject: <b>Fail appeal</b>. Account ID + screenshot + time (IST) zaroori.</div>
+    </details>
+    <details>
+      <summary>Payout kab request karu?</summary>
+      <div class="a">Sirf <b>Monday (IST)</b>. Flat book, min ₹500 profit. Approve ke baad UPI usually <b>24 hours</b> me.</div>
+    </details>
+    <details>
+      <summary>Login / Google issue</summary>
+      <div class="a">Wahi Google use karo jo checkout pe tha. Incognito try karo. Phir bhi fail → screenshot + browser name mail me.</div>
+    </details>
+  </section>
+
+  <div class="foot-links">
+    <a href="/dashboard">Dashboard</a>
+    <a href="/rules">Rulebook</a>
+    <a href="/terms">Terms</a>
+    <a href="/legal">Legal</a>
+  </div>
+</div>
+
+<script>
+const SUPPORT_EMAIL = "support@fundednote.in";
+document.getElementById("supportEmail").textContent = SUPPORT_EMAIL;
+document.getElementById("mailBtn").href =
+  "mailto:" + SUPPORT_EMAIL + "?subject=" + encodeURIComponent("Funded Note Support");
+
+const copyBtn = document.getElementById("copyBtn");
+copyBtn.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(SUPPORT_EMAIL);
+    copyBtn.textContent = "Copied";
+    copyBtn.classList.add("ok");
+    setTimeout(() => {
+      copyBtn.textContent = "Copy email";
+      copyBtn.classList.remove("ok");
+    }, 1600);
+  } catch (_) {
+    copyBtn.textContent = "Select & copy";
+  }
+});
+</script>
+</body>
+</html>

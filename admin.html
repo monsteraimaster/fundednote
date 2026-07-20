@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ops Command — Funded Note</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/theme.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{font-size:13px;line-height:1.45;background:#07090D;color:var(--ink)}
+
+/* —— Shell —— */
+.shell{display:grid;grid-template-columns:220px 1fr;height:100vh;width:100vw}
+.side{
+  background:#0C0F14;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;min-height:0;
+}
+.side-brand{
+  padding:18px 16px 14px;border-bottom:1px solid var(--line);
+  font-family:'Sora',sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:-.02em;
+}
+.side-brand span{color:var(--lilac-glow)}
+.side-nav{padding:12px 10px;display:flex;flex-direction:column;gap:4px;flex:1;overflow:auto}
+.nav-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border:none;background:transparent;color:var(--muted);text-align:left;
+  padding:10px 12px;border-radius:10px;cursor:pointer;font:inherit;font-weight:600;
+}
+.nav-item:hover{background:rgba(255,255,255,.04);color:#fff}
+.nav-item.on{background:rgba(138,124,188,.18);color:#fff;box-shadow:inset 3px 0 0 var(--lilac)}
+.nav-item .n{
+  min-width:20px;height:18px;padding:0 6px;border-radius:99px;
+  background:var(--dim);color:#fff;font-size:.62rem;display:inline-flex;
+  align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;
+}
+.nav-item .n.hot{background:var(--red)}
+.nav-item .n.ok{background:rgba(0,200,83,.35);color:var(--green)}
+.side-foot{padding:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.side-foot .who{font-size:.72rem;color:var(--dim);word-break:break-all}
+.side-foot .acts{display:flex;gap:6px;flex-wrap:wrap}
+
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:12px 18px;border-bottom:1px solid var(--line);background:#0C0F14;
+}
+.topbar h1{font-size:1.15rem;font-weight:800;white-space:nowrap}
+.topbar .sub{color:var(--muted);font-size:.78rem}
+.grow{flex:1}
+.search{
+  width:min(360px,100%);background:#0A0C10;border:1px solid var(--line);border-radius:10px;
+  color:var(--ink);padding:9px 12px;font-size:.82rem;font-family:'IBM Plex Mono',monospace;
+}
+.search:focus{outline:none;border-color:var(--lilac)}
+.pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{
+  border-radius:999px;padding:5px 10px;font-size:.66rem;font-weight:700;
+  border:1px solid var(--line);color:var(--muted);background:var(--panel);
+}
+.pill.warn{background:rgba(255,59,74,.12);border-color:rgba(255,59,74,.3);color:var(--red)}
+.pill.ok{background:rgba(0,200,83,.12);border-color:rgba(0,200,83,.3);color:var(--green)}
+.pill.info{background:rgba(138,124,188,.14);border-color:rgba(138,124,188,.3);color:var(--lilac-glow)}
+.pill.gold{background:rgba(224,179,78,.12);border-color:rgba(224,179,78,.3);color:var(--gold)}
+button.pill{
+  cursor:pointer;font:inherit;font-weight:700;font-size:.66rem;
+  transition:transform .12s, filter .12s, box-shadow .12s;
+}
+button.pill:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button.pill:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
+button.pill.on{box-shadow:0 0 0 1px currentColor}
+
+.content{flex:1;overflow:auto;padding:16px 18px 28px;min-height:0}
+
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px;
+}
+.kpi .l{font-size:.62rem;color:var(--dim);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.kpi .v{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:1.2rem;margin-top:4px}
+.kpi .h{font-size:.7rem;color:var(--muted);margin-top:3px}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:1100px){.grid-2{grid-template-columns:1fr}}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:1200px){.grid-3{grid-template-columns:1fr}}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.panel.challenge{border-color:rgba(0,200,83,.28)}
+.panel.funded{border-color:rgba(224,179,78,.28)}
+.panel.failed{border-color:rgba(255,59,74,.28)}
+.panel.flash{animation:flashPanel .9s ease}
+@keyframes flashPanel{
+  0%,100%{box-shadow:none}
+  30%{box-shadow:0 0 0 2px var(--lilac-glow)}
+}
+.panel-h{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel2);
+}
+.panel-h h3{font-size:.88rem;display:flex;align-items:center;gap:8px}
+.panel-h small{color:var(--muted);font-size:.72rem}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot.g{background:var(--green)}.dot.y{background:var(--gold)}.dot.r{background:var(--red)}
+
+.row{
+  padding:12px 14px;border-bottom:1px solid #151922;
+  display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;
+}
+.row:last-child{border-bottom:none}
+.row .info b{font-size:.84rem}
+.row .info small{display:block;color:var(--muted);font-size:.72rem;margin-top:3px;line-height:1.4}
+.row .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.empty{padding:28px 14px;text-align:center;color:var(--dim);font-size:.82rem}
+
+.badge{
+  display:inline-block;font-size:.6rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  border-radius:6px;padding:3px 7px;margin-right:5px;
+}
+.badge.hedge,.badge.fail{background:rgba(255,59,74,.14);color:var(--red)}
+.badge.fund{background:rgba(224,179,78,.14);color:var(--gold)}
+.badge.live{background:rgba(0,200,83,.14);color:var(--green)}
+.badge.pass{background:rgba(138,124,188,.18);color:var(--lilac-glow)}
+.badge.pend{background:rgba(224,179,78,.14);color:var(--gold)}
+.badge.paid{background:rgba(0,200,83,.14);color:var(--green)}
+.badge.rej,.badge.frozen{background:rgba(255,59,74,.14);color:var(--red)}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);align-items:center}
+.filters select,.filters input,.filters .search-inline{
+  background:#0A0C10;border:1px solid var(--line);border-radius:8px;color:var(--ink);
+  padding:8px 10px;font-size:.78rem;font-family:'IBM Plex Mono',monospace;
+}
+.table-wrap{overflow:auto;max-height:calc(100vh - 220px)}
+.panel .table-wrap{max-height:calc(100vh - 280px)}
+table.adm{width:100%;border-collapse:collapse;font-size:.78rem;min-width:900px}
+.adm th{
+  text-align:left;font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);
+  padding:9px 11px;border-bottom:1px solid var(--line);background:var(--panel2);position:sticky;top:0;z-index:1;
+}
+.adm td{padding:10px 11px;border-bottom:1px solid #151922;vertical-align:middle}
+.adm tr:hover td{background:rgba(255,255,255,.025)}
+.adm .acts{display:flex;gap:5px;flex-wrap:wrap}
+
+.health-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px}
+@media(max-width:900px){.health-grid{grid-template-columns:1fr 1fr}}
+.health-card{background:#0A0C10;border:1px solid var(--line);border-radius:12px;padding:14px}
+.health-card .k{font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.health-card .v{font-family:'IBM Plex Mono',monospace;font-weight:600;margin-top:6px;font-size:.95rem}
+.health-card .s{font-size:.72rem;color:var(--muted);margin-top:4px}
+
+.attn{
+  display:flex;gap:8px;align-items:flex-start;padding:12px 14px;
+  border-bottom:1px solid #151922;background:rgba(255,59,74,.04);
+}
+.attn:last-child{border-bottom:none}
+.attn .tag{font-size:.6rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--red);margin-top:2px;min-width:64px}
+.attn.gold{background:rgba(224,179,78,.05)}
+.attn.gold .tag{color:var(--gold)}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-weight:600;border-radius:9px;padding:8px 12px;font-size:.76rem;
+  transition:all .15s;cursor:pointer;border:1px solid transparent;font-family:'Inter',sans-serif;
+  background:var(--panel2);color:var(--ink);
+}
+.btn:hover{filter:brightness(1.06)}
+.btn-primary{background:linear-gradient(135deg,var(--lilac),var(--lilac-deep));color:#fff;border:none}
+.btn-ghost{border:1px solid var(--line);color:var(--muted);background:transparent}
+.btn-ghost:hover{border-color:var(--lilac);color:#fff}
+.btn-soft{background:rgba(138,124,188,.18);color:var(--lilac-glow);border:1px solid rgba(138,124,188,.35)}
+.btn.danger{background:rgba(255,59,74,.16);border:1px solid rgba(255,59,74,.35);color:var(--red)}
+.btn.warn{background:rgba(224,179,78,.14);border:1px solid rgba(224,179,78,.35);color:var(--gold)}
+.btn.help{background:rgba(0,200,83,.12);border:1px solid rgba(0,200,83,.3);color:var(--green)}
+.btn:disabled{opacity:.5;cursor:wait}
+
+.drawer-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:none;align-items:stretch;justify-content:flex-end;
+}
+.drawer-bg.show{display:flex}
+.drawer{
+  width:min(560px,100%);background:#0E1117;border-left:1px solid var(--line);
+  overflow:auto;padding:18px 20px 48px;animation:slideIn .2s ease;
+}
+@keyframes slideIn{from{transform:translateX(28px);opacity:.5}to{transform:none;opacity:1}}
+.drawer h2{font-size:1.15rem;margin:8px 0 4px}
+.drawer .meta{color:var(--muted);font-size:.76rem;margin-bottom:14px;line-height:1.5}
+.drawer section{margin-bottom:16px}
+.drawer section h3{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin-bottom:8px}
+.drawer .chip{
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:.78rem;
+}
+.drawer .chip b{display:block;margin-bottom:2px}
+.drawer .chip small{color:var(--muted)}
+.drawer-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.drawer-close{float:right}
+
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  background:#1A2030;border:1px solid var(--line);color:#fff;border-radius:10px;
+  padding:11px 16px;font-size:.82rem;display:none;z-index:100;max-width:90vw;
+}
+.toast.show{display:block}
+
+.blocked{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);text-align:center;padding:40px}
+.login-card{
+  width:100%;max-width:380px;text-align:left;background:#12151C;border:1px solid var(--line);
+  border-radius:14px;padding:28px 26px;
+}
+.login-card h2{color:#fff;font-size:1.2rem;margin-bottom:6px}
+.login-card .sub{font-size:.84rem;line-height:1.45;margin-bottom:20px}
+.login-card label{display:block;font-size:.68rem;font-weight:700;color:var(--dim);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+.login-card input{
+  width:100%;background:#0A0C10;border:1px solid var(--line);border-radius:10px;color:#fff;
+  padding:12px 14px;font-size:.9rem;margin-bottom:14px;
+}
+.login-card input:focus{outline:none;border-color:var(--lilac)}
+.login-card .btn{width:100%;justify-content:center;padding:12px 14px;font-size:.88rem}
+.login-card .msg{font-size:.8rem;margin-top:12px;min-height:1.2em}
+.login-card .msg.ok{color:var(--green)}
+.login-card .msg.err{color:#F07178}
+details.report{padding:0 14px 12px}
+details.report summary{cursor:pointer;font-size:.72rem;color:var(--lilac-glow);font-weight:600}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:.76rem;margin-top:8px}
+.kv .k{color:var(--dim)}
+.mono{font-family:'IBM Plex Mono',monospace}
+.legend{font-size:.7rem;color:var(--dim);padding:0 2px 10px}
+.legend b{color:var(--muted);font-weight:600}
+
+@media(max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .side{display:none}
+  .side.mobile-open{display:flex;position:fixed;inset:0 auto 0 0;width:min(260px,85vw);z-index:60}
+}
+</style>
+</head>
+<body>
+
+<div id="boot">
+  <div class="blocked">Checking admin access…</div>
+</div>
+
+<div class="drawer-bg" id="drawerBg" aria-hidden="true">
+  <div class="drawer" id="drawer"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/config.js?v=6"></script>
+<script>
+const db = FN.client();
+const $ = id => document.getElementById(id);
+const inr = FN.inr;
+
+let TAB = "overview";
+let CACHE = null;
+let RENDER_SEQ = 0;
+let AUTH_BOUND = false;
+let TRADER = null;
+let GLOBAL_Q = "";
+let ADMIN_LABEL = "Admin";
+
+function isAdminEmail(email) {
+  if (typeof FN?.isAdminEmail === "function") return FN.isAdminEmail(email);
+  const e = String(email || "").trim().toLowerCase();
+  const list = (FN?.ADMIN_EMAILS || ["jaidcrack3@gmail.com", "jaidulrk4rapper@gmail.com"]).map(x => String(x).toLowerCase());
+  return !!e && list.includes(e);
+}
+
+function toast(m, ms = 3500) {
+  const t = $("toast");
+  t.textContent = m;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("show"), ms);
+}
+
+function isLive(a) {
+  const st = String(a.status || "").toLowerCase();
+  return st === "active" || st === "funded";
+}
+function isFailed(a) {
+  return ["failed", "disqualified", "banned", "expired", "frozen"].includes(String(a.status || "").toLowerCase());
+}
+function isFunded(a) { return a.phase === "funded"; }
+function isChallengeLive(a) { return !isFunded(a) && isLive(a) && !isFailed(a); }
+function isFundedLive(a) { return isFunded(a) && isLive(a) && !isFailed(a); }
+function shortId(id) { return String(id || "").slice(0, 8).toUpperCase(); }
+function ago(ts) {
+  if (!ts) return "—";
+  const s = Math.floor((Date.now() - new Date(ts).getTime()) / 1000);
+  if (s < 60) return s + "s ago";
+  if (s < 3600) return Math.floor(s / 60) + "m ago";
+  if (s < 86400) return Math.floor(s / 3600) + "h ago";
+  return Math.floor(s / 86400) + "d ago";
+}
+function todayKey() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
+function marketSession() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
+  }).formatToParts(new Date());
+  const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+  const wd = map.weekday;
+  if (["Sat", "Sun"].includes(wd)) return { open: false, label: "Weekend" };
+  const mins = Number(map.hour) * 60 + Number(map.minute);
+  const open = mins >= (9 * 60 + 15) && mins <= (15 * 60 + 30);
+  return { open, label: open ? "Market open" : "Market closed" };
+}
+function feedStatus(lastPx) {
+  const sess = marketSession();
+  if (!lastPx) return { ok: !sess.open, label: sess.open ? "stale" : "n/a", detail: "No ticks · " + sess.label };
+  const pxAge = Math.floor((Date.now() - new Date(lastPx).getTime()) / 1000);
+  if (!sess.open) return { ok: true, label: "closed", detail: `Last tick ${pxAge}s · ${sess.label}` };
+  const ok = pxAge < 180;
+  return { ok, label: ok ? "live" : "stale", detail: `${pxAge}s ago · ${sess.label}` };
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+}
+function badgeForStatus(st) {
+  const s = String(st || "").toLowerCase();
+  if (s === "funded" || s === "active") return "live";
+  if (s === "passed") return "pass";
+  if (s === "frozen") return "frozen";
+  if (["failed","disqualified","banned","expired"].includes(s)) return "fail";
+  if (s === "paid") return "paid";
+  if (s === "requested" || s === "created") return "pend";
+  if (s === "rejected") return "rej";
+  return "pend";
+}
+function formatReport(obj) {
+  if (obj == null) return "—";
+  if (typeof obj !== "object") return esc(String(obj));
+  try {
+    const rows = Object.entries(obj).map(([k, v]) =>
+      `<div class="k">${esc(k)}</div><div>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</div>`
+    ).join("");
+    return `<div class="kv">${rows}</div>`;
+  } catch {
+    return `<pre>${esc(JSON.stringify(obj, null, 2))}</pre>`;
+  }
+}
+
+function clearPoll() {
+  if (enterAdmin._poll) {
+    clearInterval(enterAdmin._poll);
+    enterAdmin._poll = null;
+  }
+}
+
+function counts() {
+  if (!CACHE) return { pending: 0, flags: 0, challenge: 0, funded: 0, failed: 0, openPos: 0 };
+  const { accounts, payouts, flags, openPos } = CACHE;
+  return {
+    pending: payouts.filter(p => p.status === "requested").length,
+    flags: flags.length,
+    challenge: accounts.filter(isChallengeLive).length,
+    funded: accounts.filter(isFundedLive).length,
+    failed: accounts.filter(isFailed).length,
+    openPos: openPos.length,
+  };
+}
+
+function navBadge(n, hot) {
+  if (!n) return `<span class="n">0</span>`;
+  return `<span class="n ${hot ? "hot" : ""}">${n}</span>`;
+}
+
+function shellHtml(bodyInner) {
+  const c = counts();
+  const feed = feedStatus(CACHE?.lastPx);
+  const sess = marketSession();
+  return `
+  <div class="shell">
+    <aside class="side" id="sideNav">
+      <div class="side-brand">Funded<span>Note</span> Ops</div>
+      <nav class="side-nav">
+        <button type="button" class="nav-item ${TAB==="overview"?"on":""}" data-tab="overview">Overview</button>
+        <button type="button" class="nav-item ${TAB==="queue"?"on":""}" data-tab="queue">Payouts ${navBadge(c.pending, c.pending>0)}</button>
+        <button type="button" class="nav-item ${TAB==="flags"?"on":""}" data-tab="flags">Risk flags ${navBadge(c.flags, c.flags>0)}</button>
+        <button type="button" class="nav-item ${TAB==="accounts"?"on":""}" data-tab="accounts">Accounts ${navBadge(c.challenge+c.funded)}</button>
+        <button type="button" class="nav-item ${TAB==="traders"?"on":""}" data-tab="traders">Traders / Help</button>
+        <button type="button" class="nav-item ${TAB==="payments"?"on":""}" data-tab="payments">Payments</button>
+        <button type="button" class="nav-item ${TAB==="developer"?"on":""}" data-tab="developer">Developer</button>
+        <button type="button" class="nav-item ${TAB==="system"?"on":""}" data-tab="system">System</button>
+      </nav>
+      <div class="side-foot">
+        <div class="who mono">${esc(ADMIN_LABEL)}</div>
+        <div class="acts">
+          <button type="button" class="btn btn-ghost" id="refreshBtn">↻ Refresh</button>
+          <button type="button" class="btn btn-ghost" id="signOutBtn">Sign out</button>
+        </div>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">${esc(pageTitle())}</h1>
+          <div class="sub">Track · help traders · enforce rules</div>
+        </div>
+        <div class="grow"></div>
+        <input class="search" id="globalSearch" placeholder="Search trader / #account / phone…" value="${esc(GLOBAL_Q)}">
+        <div class="pills">
+          <button type="button" class="pill ${c.pending?"warn":"ok"}" data-goto="queue" title="Open payout queue">
+            ${c.pending ? `${c.pending} payouts` : "Payouts clear"}
+          </button>
+          <button type="button" class="pill ${c.flags?"warn":"ok"}" data-goto="flags" title="Open risk flags">
+            ${c.flags ? `${c.flags} flags` : "No flags"}
+          </button>
+          <button type="button" class="pill ${(!sess.open && (feed.label==="closed"||feed.label==="n/a"))?"info":(feed.ok?"ok":"warn")}" data-goto="system" data-toast="${esc(feed.detail)}" title="${esc(feed.detail)}">
+            Feed ${esc(feed.label)}
+          </button>
+          <button type="button" class="pill info" data-goto="system" data-toast="${esc(sess.label)} · IST session" title="Market session (IST)">
+            ${esc(sess.label)}
+          </button>
+        </div>
+      </header>
+      <div class="content" id="tabBody">${bodyInner}</div>
+    </div>
+  </div>`;
+}
+
+function pageTitle() {
+  return ({
+    overview: "Command overview",
+    queue: "Payout queue",
+    flags: "Risk & abuse",
+    accounts: "Accounts desk",
+    traders: "Trader help desk",
+    payments: "Payments",
+    system: "System health",
+    developer: "Developer CMS",
+  })[TAB] || "Ops";
+}
+
+function showAdminLogin() {
+  clearPoll();
+  CACHE = null;
+  TRADER = null;
+  enterAdmin._uid = null;
+  $("boot").innerHTML = `<div class="blocked">
+    <div class="login-card">
+      <h2>Admin login</h2>
+      <p class="sub">Use your admin email. Magic link opens Ops command on this page.</p>
+      <label for="adminEmail">Email</label>
+      <input id="adminEmail" type="email" placeholder="jaidcrack3@gmail.com" autocomplete="email">
+      <button type="button" class="btn btn-primary" id="adminSendLink">Send login link</button>
+      <div class="msg" id="adminLoginMsg"></div>
+    </div>
+  </div>`;
+
+  const input = $("adminEmail");
+  const btn = $("adminSendLink");
+  const msg = $("adminLoginMsg");
+  input?.focus();
+
+  async function send() {
+    const email = (input?.value || "").trim();
+    msg.className = "msg";
+    msg.textContent = "";
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      msg.textContent = "Enter a valid email.";
+      msg.classList.add("err");
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+    const { error } = await db.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: window.location.origin + "/admin" }
+    });
+    btn.disabled = false;
+    btn.textContent = "Send login link";
+    if (error) {
+      msg.textContent = error.message;
+      msg.classList.add("err");
+    } else {
+      msg.textContent = "Link sent. Check inbox / spam.";
+      msg.classList.add("ok");
+    }
+  }
+  btn?.addEventListener("click", send);
+  input?.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+}
+
+async function enterAdmin(session) {
+  if (enterAdmin._booting) return;
+  enterAdmin._booting = true;
+  try {
+  const email = session.user.email || "";
+  const { data: prof, error: pErr } = await db.from("profiles").select("is_admin, full_name").eq("id", session.user.id).maybeSingle();
+  if (pErr) console.warn("profiles", pErr);
+
+  const dbAdmin = prof?.is_admin === true;
+  const emailAdmin = isAdminEmail(email);
+  if (!dbAdmin && !emailAdmin) {
+    ADMIN_LABEL = email || "Admin";
+    $("boot").innerHTML = `<div class="blocked">
+      <h2>Access denied</h2>
+      <p class="mono" style="margin-top:8px">${esc(email || session.user.id)}</p>
+      <p style="max-width:28rem;margin-top:10px">This account is not on the admin allowlist.</p>
+      <button type="button" class="btn btn-ghost" style="margin-top:8px" id="adminRetryLogin">Use another email</button>
+    </div>`;
+    $("adminRetryLogin")?.addEventListener("click", async () => {
+      await db.auth.signOut();
+      showAdminLogin();
+    });
+    return;
+  }
+
+  ADMIN_LABEL = prof?.full_name || email || "Admin";
+  await render(false);
+  if (!enterAdmin._poll) {
+    enterAdmin._poll = setInterval(() => {
+      if (document.visibilityState === "visible") render(true);
+    }, 60000);
+  }
+  } finally {
+    enterAdmin._booting = false;
+  }
+}
+
+function bindAuthOnce() {
+  if (AUTH_BOUND) return;
+  AUTH_BOUND = true;
+  db.auth.onAuthStateChange((event, sess) => {
+    if (event === "TOKEN_REFRESHED") return;
+    if (event === "SIGNED_OUT" || !sess) {
+      showAdminLogin();
+      return;
+    }
+    if (event === "SIGNED_IN" || event === "USER_UPDATED" || event === "INITIAL_SESSION") {
+      enterAdmin(sess).catch(e => {
+        $("boot").innerHTML = `<div class="blocked"><h2>Admin init failed</h2><p>${esc(e.message)}</p></div>`;
+      });
+    }
+  });
+}
+
+async function init() {
+  bindAuthOnce();
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) {
+    showAdminLogin();
+    return;
+  }
+  await enterAdmin(session);
+}
+
+function paintTabsOnly() {
+  if (!CACHE) return;
+  $("boot").innerHTML = shellHtml(tabHtml());
+  bindShell();
+}
+
+function bindShell() {
+  document.querySelectorAll("[data-tab]").forEach(btn => {
+    btn.addEventListener("click", (ev) => {
+      if (btn.hasAttribute("data-jump") || btn.hasAttribute("data-goto")) return;
+      TAB = btn.dataset.tab;
+      paintTabsOnly();
+    });
+  });
+  $("refreshBtn")?.addEventListener("click", () => render());
+  $("signOutBtn")?.addEventListener("click", async () => {
+    clearPoll();
+    await db.auth.signOut();
+    showAdminLogin();
+  });
+  const gs = $("globalSearch");
+  if (gs) {
+    gs.addEventListener("input", () => {
+      GLOBAL_Q = gs.value || "";
+      applyGlobalFilter();
+    });
+    gs.addEventListener("keydown", e => {
+      if (e.key === "Enter" && GLOBAL_Q.trim()) {
+        TAB = "traders";
+        paintTabsOnly();
+      }
+    });
+  }
+  bindAcctFilters();
+  bindTraderSearch();
+  applyGlobalFilter();
+}
+
+function applyGlobalFilter() {
+  const s = (GLOBAL_Q || "").toLowerCase().trim();
+  document.querySelectorAll("[data-q]").forEach(el => {
+    if (!s) { el.style.display = ""; return; }
+    el.style.display = (el.dataset.q || "").includes(s) ? "" : "none";
+  });
+}
+
+async function render(silent) {
+  const seq = ++RENDER_SEQ;
+  if (!silent) $("boot").innerHTML = '<div class="blocked">Loading ops command…</div>';
+
+  let accounts, payments, payouts, flags, openPos, lastPx, names;
+  try {
+    const snap = await invoke({ action: "get_desk_snapshot" });
+    if (seq !== RENDER_SEQ) return;
+    accounts = snap.accounts || [];
+    payments = snap.payments || [];
+    payouts = snap.payouts || [];
+    flags = snap.flags || [];
+    openPos = snap.openPos || [];
+    lastPx = snap.lastPx || null;
+    names = snap.names || {};
+  } catch (e) {
+    if (seq !== RENDER_SEQ) return;
+    $("boot").innerHTML = `<div class="blocked"><h2>Data load error</h2><p class="mono" style="margin-top:8px;font-size:.8rem">${esc(e.message)}</p><button class="btn btn-primary" style="margin-top:14px" type="button" id="retryLoad">Retry</button></div>`;
+    $("retryLoad")?.addEventListener("click", () => render());
+    return;
+  }
+
+  CACHE = { accounts, payments, payouts, flags, openPos, lastPx, names };
+  $("boot").innerHTML = shellHtml(tabHtml());
+  bindShell();
+}
+
+function tabHtml() {
+  if (!CACHE) return "";
+  if (TAB === "overview") return overviewHtml();
+  if (TAB === "queue") return payoutHtml();
+  if (TAB === "flags") return flagsHtml();
+  if (TAB === "accounts") return accountsHtml();
+  if (TAB === "traders") return tradersHtml();
+  if (TAB === "payments") return paymentsHtml();
+  if (TAB === "developer") return developerHtml();
+  return systemHtml();
+}
+
+function overviewHtml() {
+  const { accounts, payments, payouts, flags, openPos, lastPx, names } = CACHE;
+  const paidStatuses = new Set(["paid", "captured", "success", "completed"]);
+  const revenue = payments.filter(p => paidStatuses.has(String(p.status || "").toLowerCase())).reduce((s, p) => s + Number(p.amount || 0), 0);
+  const paidOut = payouts.filter(p => p.status === "paid").reduce((s, p) => s + Number(p.payout_amount || 0), 0);
+  const c = counts();
+  const feed = feedStatus(lastPx);
+  const pending = payouts.filter(p => p.status === "requested").slice(0, 5);
+  const openFlags = flags.slice(0, 5);
+
+  return `
+  <div class="kpis">
+    <div class="kpi"><div class="l">Revenue</div><div class="v">${inr(revenue)}</div><div class="h">Paid fees</div></div>
+    <div class="kpi"><div class="l">Paid out</div><div class="v" style="color:var(--gold)">${inr(paidOut)}</div><div class="h">Net ${inr(revenue - paidOut)}</div></div>
+    <div class="kpi"><div class="l">Challenge</div><div class="v" style="color:var(--green)">${c.challenge}</div><div class="h">Live active</div></div>
+    <div class="kpi"><div class="l">Funded</div><div class="v" style="color:var(--gold)">${c.funded}</div><div class="h">Live funded</div></div>
+    <div class="kpi"><div class="l">Failed / frozen</div><div class="v" style="color:var(--red)">${c.failed}</div><div class="h">Enforcement</div></div>
+    <div class="kpi"><div class="l">Open positions</div><div class="v">${openPos.length}</div><div class="h">Feed ${esc(feed.label)}</div></div>
+  </div>
+
+  <p class="legend"><b>Workflow:</b> Help via Traders drawer · Freeze = block new orders · Fail = flatten + mark failed · Confirm flag = freeze linked accounts</p>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-h">
+        <h3>Needs action — payouts</h3>
+        <button type="button" class="btn btn-ghost" data-tab="queue">Open queue →</button>
+      </div>
+      ${pending.length ? pending.map(p => {
+        const u = names[p.user_id] || {};
+        return `<div class="attn gold" data-q="${esc((u.full_name||'')+' '+p.account_id).toLowerCase()}">
+          <div class="tag">PAYOUT</div>
+          <div class="info grow">
+            <b>${esc(u.full_name || "Trader")} — ${inr(p.payout_amount)}</b>
+            <small>UPI ${esc(u.upi_id || "—")} · #${shortId(p.account_id)} · ${ago(p.requested_at)}</small>
+          </div>
+          <div class="acts">
+            <button class="btn btn-soft" type="button" data-copy-upi="${esc(u.upi_id||"")}">Copy UPI</button>
+            <button class="btn btn-primary" type="button" data-approve="${esc(p.id)}">Paid + UTR</button>
+            <button class="btn help" type="button" data-open-trader="${esc(p.user_id)}">Help</button>
+          </div>
+        </div>`;
+      }).join("") : '<div class="empty">Payout queue clear</div>'}
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h3>Needs action — risk</h3>
+        <button type="button" class="btn btn-soft" id="scanHedgesBtn">Scan hedging</button>
+      </div>
+      ${openFlags.length ? openFlags.map(f => {
+        const u = names[f.user_id] || {};
+        return `<div class="attn" data-q="${esc((u.full_name||'')+' '+f.user_id).toLowerCase()}">
+          <div class="tag">FLAG</div>
+          <div class="info grow">
+            <b><span class="badge hedge">${esc(f.type)}</span>${esc(u.full_name || shortId(f.user_id))}</b>
+            <small class="mono">${esc(JSON.stringify(f.evidence).slice(0,160))}</small>
+          </div>
+          <div class="acts">
+            <button class="btn btn-ghost" type="button" data-resolve="${esc(f.id)}" data-status="cleared">Clear</button>
+            <button class="btn danger" type="button" data-resolve="${esc(f.id)}" data-status="confirmed">Punish</button>
+            <button class="btn help" type="button" data-open-trader="${esc(f.user_id)}">Help</button>
+          </div>
+        </div>`;
+      }).join("") : '<div class="empty">No open flags</div>'}
+    </div>
+  </div>
+
+  <div class="grid-3">
+    ${bucketPreview("challenge", "Challenge live", accounts.filter(isChallengeLive), "g")}
+    ${bucketPreview("funded", "Funded live", accounts.filter(isFundedLive), "y")}
+    ${bucketPreview("failed", "Failed / frozen", accounts.filter(isFailed), "r")}
+  </div>`;
+}
+
+function bucketPreview(key, title, list, dot) {
+  const { names } = CACHE;
+  const rows = list.slice(0, 6);
+  return `<div class="panel ${key}">
+    <div class="panel-h">
+      <h3><span class="dot ${dot}"></span>${title} (${list.length})</h3>
+      <button type="button" class="btn btn-ghost" data-tab="accounts" data-jump="${key}">View all</button>
+    </div>
+    ${rows.length ? rows.map(a => {
+      const u = names[a.user_id] || {};
+      return `<div class="row" data-q="${esc((u.full_name||'')+' '+a.id).toLowerCase()}">
+        <div class="info">
+          <b>#${shortId(a.id)} · L${esc(a.level)} · ${esc(u.full_name || "—")}</b>
+          <small>${inr(a.equity ?? a.balance)} · ${esc(a.status)} · ${a.trading_days ?? 0}d</small>
+        </div>
+        <div class="acts">
+          <button class="btn help" type="button" data-open-trader="${esc(a.user_id)}">Help</button>
+          ${punishActs(a)}
+        </div>
+      </div>`;
+    }).join("") : '<div class="empty">None</div>'}
+  </div>`;
+}
+
+function punishActs(a) {
+  const st = String(a.status || "").toLowerCase();
+  if (st === "frozen") {
+    return `<button class="btn btn-soft" type="button" data-unfreeze="${esc(a.id)}">Unfreeze</button>`;
+  }
+  if (["failed","disqualified","banned","expired"].includes(st)) return "";
+  return `<button class="btn warn" type="button" data-freeze="${esc(a.id)}" title="Block new orders">Freeze</button>
+          <button class="btn danger" type="button" data-fail="${esc(a.id)}" title="Flatten + fail">Fail</button>`;
+}
+
+function payoutHtml() {
+  const { payouts, names } = CACHE;
+  const pending = payouts.filter(p => p.status === "requested");
+  const history = payouts.filter(p => p.status !== "requested").slice(0, 40);
+  return `
+  <div class="panel">
+    <div class="panel-h">
+      <h3>Payout queue (${pending.length})</h3>
+      <small>Transfer UPI → enter UTR → approve resets balance</small>
+    </div>
+    ${pending.length ? pending.map(p => {
+      const u = names[p.user_id] || {};
+      const upi = u.upi_id || "";
+      return `<div class="row" data-q="${esc((u.full_name||'')+' '+upi+' '+p.account_id).toLowerCase()}">
+        <div class="info">
+          <b>${esc(u.full_name || "Trader")} — ${inr(p.payout_amount)}</b>
+          <small>Acct #${shortId(p.account_id)} · Gross ${inr(p.gross_profit)} × ${esc(p.split_pct)}% · PAN <span class="mono">${esc(u.pan || "—")}</span> · UPI <span class="mono">${esc(upi || "—")}</span> · ${esc(u.phone || "—")} · ${ago(p.requested_at)}</small>
+        </div>
+        <div class="acts">
+          <button class="btn btn-soft" type="button" data-copy-upi="${esc(upi)}">Copy UPI</button>
+          <button class="btn btn-primary" type="button" data-approve="${esc(p.id)}">Paid + UTR</button>
+          <button class="btn btn-ghost" type="button" data-reject="${esc(p.id)}">Reject</button>
+          <button class="btn help" type="button" data-open-trader="${esc(p.user_id)}">Help</button>
+        </div>
+      </div>
+      <details class="report"><summary>Compliance report</summary>${formatReport(p.compliance_report)}</details>`;
+    }).join("") : '<div class="empty">No pending payouts</div>'}
+  </div>
+  <div class="panel">
+    <div class="panel-h"><h3>Recent payout history</h3></div>
+    ${history.length ? history.map(p => {
+      const u = names[p.user_id] || {};
+      return `<div class="row" data-q="${esc((u.full_name||'')+' '+ (p.utr||'')).toLowerCase()}">
+        <div class="info"><b><span class="badge ${badgeForStatus(p.status)}">${esc(p.status)}</span>${esc(u.full_name || "Trader")} — ${inr(p.payout_amount)}</b>
+        <small>${p.utr ? "UTR " + esc(p.utr) + " · " : ""}${new Date(p.processed_at || p.requested_at).toLocaleString("en-IN")}</small></div>
+        <div class="acts"><button class="btn help" type="button" data-open-trader="${esc(p.user_id)}">Help</button></div>
+      </div>`;
+    }).join("") : '<div class="empty">No payout history yet</div>'}
+  </div>`;
+}
+
+function flagsHtml() {
+  const { flags, names } = CACHE;
+  return `
+  <p class="legend"><b>Punish flow:</b> Clear = false positive · Punish (confirm) = freeze related accounts systemically</p>
+  <div class="panel failed">
+    <div class="panel-h">
+      <h3><span class="dot r"></span>Open flags (${flags.length})</h3>
+      <button class="btn btn-soft" type="button" id="scanHedgesBtn">Scan hedging</button>
+    </div>
+    ${flags.length ? flags.map(f => {
+      const u = names[f.user_id] || {};
+      return `<div class="row" data-q="${esc((u.full_name||'')+' '+f.type+' '+f.user_id).toLowerCase()}">
+        <div class="info">
+          <b><span class="badge hedge">${esc(f.type)}</span>${esc(u.full_name || shortId(f.user_id))}</b>
+          <small class="mono">${esc(JSON.stringify(f.evidence).slice(0, 220))}</small>
+        </div>
+        <div class="acts">
+          <button class="btn btn-ghost" type="button" data-resolve="${esc(f.id)}" data-status="cleared">Clear</button>
+          <button class="btn danger" type="button" data-resolve="${esc(f.id)}" data-status="confirmed">Punish + freeze</button>
+          <button class="btn help" type="button" data-open-trader="${esc(f.user_id)}">Help</button>
+        </div>
+      </div>
+      <details class="report"><summary>Full evidence</summary>${formatReport(f.evidence)}</details>`;
+    }).join("") : '<div class="empty">No open flags — run Scan hedging</div>'}
+  </div>`;
+}
+
+function acctRows(list) {
+  const { names } = CACHE;
+  if (!list.length) return `<tr><td colspan="8" class="empty">No accounts in this bucket</td></tr>`;
+  return list.map(a => {
+    const u = names[a.user_id] || {};
+    const q = esc((u.full_name || "") + " " + a.id + " " + (u.phone || "")).toLowerCase();
+    const pnl = Number(a.equity) - Number(a.initial_balance);
+    return `<tr data-q="${q}" data-bucket="${isFailed(a)?"failed":(isFunded(a)?"funded":"challenge")}">
+      <td class="mono">#${shortId(a.id)}</td>
+      <td>L${esc(a.level)}</td>
+      <td>${esc(u.full_name || "—")}<div class="mono" style="font-size:.68rem;color:var(--dim)">${esc(u.phone||"")}</div></td>
+      <td><span class="badge ${isFunded(a)?"fund":"live"}">${esc(a.phase || "—")}</span></td>
+      <td><span class="badge ${badgeForStatus(a.status)}">${esc(a.status || "—")}</span></td>
+      <td class="mono">${inr(a.equity ?? a.balance)}<div style="font-size:.68rem;color:${pnl>=0?"var(--green)":"var(--red)"}">${pnl>=0?"+":""}${inr(pnl)}</div></td>
+      <td class="mono">${a.trading_days ?? 0}</td>
+      <td class="acts">
+        <button class="btn help" type="button" data-open-trader="${esc(a.user_id)}">Help</button>
+        ${punishActs(a)}
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+function accountsHtml() {
+  const { accounts } = CACHE;
+  const challenge = accounts.filter(a => !isFailed(a) && !isFunded(a));
+  const funded = accounts.filter(a => !isFailed(a) && isFunded(a));
+  const failed = accounts.filter(isFailed);
+
+  const table = (cls, title, dot, list) => `
+  <div class="panel ${cls}" id="bucket-${cls}">
+    <div class="panel-h">
+      <h3><span class="dot ${dot}"></span>${title} (${list.length})</h3>
+      <small>Help · Freeze (pause) · Fail (punish)</small>
+    </div>
+    <div class="table-wrap" style="max-height:42vh">
+      <table class="adm">
+        <thead><tr><th>ID</th><th>Lvl</th><th>Trader</th><th>Phase</th><th>Status</th><th>Equity / PnL</th><th>Days</th><th>Actions</th></tr></thead>
+        <tbody>${acctRows(list)}</tbody>
+      </table>
+    </div>
+  </div>`;
+
+  return `
+  <div class="filters">
+    <input class="search-inline" id="acctSearch" placeholder="Filter this page…" style="min-width:200px">
+    <button type="button" class="pill ok" data-jump="challenge" data-tab="accounts" title="Jump to Challenge accounts">Challenge ${challenge.length}</button>
+    <button type="button" class="pill gold" data-jump="funded" data-tab="accounts" title="Jump to Funded accounts">Funded ${funded.length}</button>
+    <button type="button" class="pill warn" data-jump="failed" data-tab="accounts" title="Jump to Failed / frozen">Failed ${failed.length}</button>
+  </div>
+  ${table("challenge", "Challenge", "g", challenge)}
+  ${table("funded", "Funded", "y", funded)}
+  ${table("failed", "Failed / frozen", "r", failed)}`;
+}
+
+function tradersHtml() {
+  const { accounts, names } = CACHE;
+  const byUser = {};
+  accounts.forEach(a => {
+    if (!byUser[a.user_id]) byUser[a.user_id] = { live: 0, total: 0, funded: 0, failed: 0 };
+    byUser[a.user_id].total++;
+    if (isLive(a) && !isFailed(a)) byUser[a.user_id].live++;
+    if (isFundedLive(a)) byUser[a.user_id].funded++;
+    if (isFailed(a)) byUser[a.user_id].failed++;
+  });
+  const list = Object.keys(byUser).map(uid => ({
+    uid,
+    name: names[uid]?.full_name || shortId(uid),
+    phone: names[uid]?.phone || "",
+    upi: names[uid]?.upi_id || "",
+    ...byUser[uid],
+  })).sort((a, b) => a.name.localeCompare(b.name));
+
+  const q0 = (GLOBAL_Q || "").toLowerCase().trim();
+
+  return `
+  <p class="legend"><b>Help desk:</b> Open trader → see accounts, positions, payouts, audit · then Freeze / Fail from the same drawer</p>
+  <div class="panel">
+    <div class="panel-h">
+      <h3>Traders (${list.length})</h3>
+      <small>Support + enforcement in one place</small>
+    </div>
+    <div class="filters">
+      <input id="traderSearch" placeholder="Search name / phone / id" style="min-width:240px" value="${esc(GLOBAL_Q)}">
+    </div>
+    <div class="table-wrap">
+      <table class="adm" id="traderTable">
+        <thead><tr><th>Trader</th><th>Phone</th><th>Accounts</th><th>Live</th><th>Funded</th><th>Failed</th><th></th></tr></thead>
+        <tbody>
+          ${list.map(t => {
+            const q = esc((t.name + " " + t.phone + " " + t.uid + " " + t.upi).toLowerCase());
+            const hide = q0 && !q.includes(q0);
+            return `<tr data-q="${q}" style="${hide?"display:none":""}">
+              <td>${esc(t.name)}</td>
+              <td class="mono">${esc(t.phone || "—")}</td>
+              <td class="mono">${t.total}</td>
+              <td class="mono">${t.live}</td>
+              <td class="mono">${t.funded}</td>
+              <td class="mono" style="color:${t.failed?"var(--red)":"inherit"}">${t.failed}</td>
+              <td class="acts">
+                <button class="btn help" type="button" data-open-trader="${esc(t.uid)}">Help</button>
+                <button class="btn btn-primary" type="button" data-open-trader="${esc(t.uid)}">Open desk</button>
+              </td>
+            </tr>`;
+          }).join("") || `<tr><td colspan="7" class="empty">No traders yet</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function paymentsHtml() {
+  const { payments, names } = CACHE;
+  return `
+  <div class="panel">
+    <div class="panel-h"><h3>Recent payments</h3><small>Challenge fees · Razorpay (card)</small></div>
+    ${payments.length ? `
+    <div class="table-wrap"><table class="adm">
+      <thead><tr><th>When</th><th>Trader</th><th>Level</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        ${payments.map(p => {
+          const u = names[p.user_id] || {};
+          return `<tr data-q="${esc((u.full_name||'')+' '+p.id).toLowerCase()}">
+            <td>${ago(p.created_at)}</td>
+            <td>${esc(u.full_name || "—")}</td>
+            <td>L${esc(p.level ?? "—")}</td>
+            <td class="mono">${inr(p.amount)}</td>
+            <td><span class="badge ${badgeForStatus(p.status)}">${esc(p.status)}</span></td>
+            <td><button class="btn help" type="button" data-open-trader="${esc(p.user_id)}">Help</button></td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table></div>` : '<div class="empty">No payments yet</div>'}
+  </div>`;
+}
+
+function systemHtml() {
+  const { lastPx, openPos, flags, payouts } = CACHE;
+  const pending = payouts.filter(p => p.status === "requested").length;
+  const feed = feedStatus(lastPx);
+  const sess = marketSession();
+  return `
+  <div class="panel">
+    <div class="panel-h"><h3>System health</h3><small>IST ${todayKey()} · ${esc(sess.label)}</small></div>
+    <div class="health-grid">
+      <div class="health-card"><div class="k">Live prices</div><div class="v" style="color:${feed.ok?"var(--green)":"var(--red)"}">${esc(feed.label.toUpperCase())}</div><div class="s">${esc(feed.detail)}</div></div>
+      <div class="health-card"><div class="k">Open positions</div><div class="v">${openPos.length}</div><div class="s">Monitor during market hours</div></div>
+      <div class="health-card"><div class="k">Payout queue</div><div class="v">${pending}</div><div class="s">Same-day processing target</div></div>
+      <div class="health-card"><div class="k">Open flags</div><div class="v">${flags.length}</div><div class="s">Hedge / abuse review</div></div>
+    </div>
+  </div>`;
+}
+
+/* ── Developer CMS ── */
+
+function developerHtml() {
+  if (!CACHE.cms) {
+    loadCms();
+    return `<div class="empty">Loading CMS data…</div>`;
+  }
+  const { levels, features } = CACHE.cms;
+  const sortedLevels = [...levels].sort((a, b) => (a.sort_order ?? a.level) - (b.sort_order ?? b.level));
+
+  return `
+  <p class="legend" style="margin-bottom:12px">
+    <b>Note:</b> Changes sync to landing (#levels) + checkout + trader config within ~30s (<code>get-site-config</code> cache).
+  </p>
+
+  <div class="panel">
+    <div class="panel-h">
+      <h3>Challenges</h3>
+      <div class="acts">
+        <button type="button" class="btn btn-primary" data-cms-add-level>Add challenge</button>
+        <button type="button" class="btn btn-ghost" data-cms-refresh>↻ Reload CMS</button>
+      </div>
+    </div>
+    <p class="legend" style="padding:10px 14px 0"><b>Disable</b> = hide from landing + block new buys. Existing trader accounts stay.</p>
+    <div class="table-wrap">
+      <table class="adm" style="min-width:1000px">
+        <thead><tr>
+          <th>Lvl</th><th>Title</th><th>Fee</th><th>Acct size</th><th>Lots</th><th>Max lots</th>
+          <th>Split %</th><th>Active</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          ${sortedLevels.map(lv => `<tr>
+            <td class="mono">${esc(lv.level)}</td>
+            <td>${esc(lv.title || '—')}</td>
+            <td class="mono">${inr(lv.fee)}</td>
+            <td class="mono">${inr(lv.account_size)}</td>
+            <td class="mono">${esc(lv.lot_size ?? '—')}</td>
+            <td class="mono">${esc(lv.max_lots ?? '—')}</td>
+            <td class="mono">${esc(lv.profit_split_pct ?? '—')}%</td>
+            <td>${lv.is_active ? '<span class="badge live">LIVE</span>' : '<span class="badge fail">OFF</span>'}</td>
+            <td class="acts">
+              <button class="btn btn-soft" type="button" data-cms-edit-level="${esc(lv.level)}">Edit</button>
+              ${lv.is_active
+                ? `<button class="btn warn" type="button" data-cms-toggle-level="${esc(lv.level)}" data-active="false">Disable</button>`
+                : `<button class="btn help" type="button" data-cms-toggle-level="${esc(lv.level)}" data-active="true">Enable</button>`}
+            </td>
+          </tr>`).join('') || `<tr><td colspan="9" class="empty">No levels configured</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h">
+      <h3>Feature flags</h3>
+      <button type="button" class="btn btn-primary" data-cms-add-feature>Add feature</button>
+    </div>
+    <div class="table-wrap">
+      <table class="adm" style="min-width:700px">
+        <thead><tr><th>Key</th><th>Label</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${(features || []).map(f => `<tr>
+            <td class="mono">${esc(f.key)}</td>
+            <td>${esc(f.label || '—')}</td>
+            <td style="max-width:260px;font-size:.74rem;color:var(--muted)">${esc(f.description || '—')}</td>
+            <td>${f.enabled ? '<span class="badge live">ON</span>' : '<span class="badge fail">OFF</span>'}</td>
+            <td class="acts">
+              <button class="btn ${f.enabled ? 'warn' : 'help'}" type="button"
+                data-cms-toggle-feature="${esc(f.key)}" data-enabled="${f.enabled ? 'false' : 'true'}">
+                ${f.enabled ? 'Disable' : 'Enable'}
+              </button>
+              <button class="btn danger" type="button" data-cms-delete-feature="${esc(f.key)}">Delete</button>
+            </td>
+          </tr>`).join('') || `<tr><td colspan="5" class="empty">No feature flags</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+async function loadCms() {
+  try {
+    const data = await invoke({ action: 'cms_list' });
+    CACHE.cms = { levels: data.levels || [], features: data.features || [] };
+    paintTabsOnly();
+  } catch (e) {
+    const msg = String(e.message || '');
+    if (msg.includes('relation') || msg.includes('does not exist') || msg.includes('42P01')) {
+      $('tabBody').innerHTML = `<div class="panel" style="padding:24px">
+        <h3 style="color:var(--red);margin-bottom:8px">CMS tables missing</h3>
+        <p style="margin-bottom:8px">Run the migration to create the required tables:</p>
+        <pre class="mono" style="background:#0A0C10;padding:12px;border-radius:8px;font-size:.8rem;overflow:auto">supabase/migrations/20260716_cms_challenges_features.sql</pre>
+        <p class="legend" style="margin-top:10px">${esc(msg)}</p>
+      </div>`;
+    } else {
+      $('tabBody').innerHTML = `<div class="empty">CMS load failed: ${esc(msg)}</div>`;
+    }
+  }
+}
+
+function levelFormFields(lv) {
+  lv = lv || {};
+  const f = (key, label, val, type) => {
+    const v = val ?? '';
+    if (type === 'bool') {
+      return `<label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:.78rem">
+        <input type="checkbox" name="${key}" ${v ? 'checked' : ''}> ${label}</label>`;
+    }
+    if (type === 'textarea') {
+      return `<label style="display:block;margin-bottom:8px">
+        <span style="font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:700">${label}</span>
+        <textarea name="${key}" rows="2" style="width:100%;background:#0A0C10;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font-size:.78rem;font-family:inherit;resize:vertical;margin-top:4px">${esc(v)}</textarea>
+      </label>`;
+    }
+    return `<label style="display:block;margin-bottom:8px">
+      <span style="font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:700">${label}</span>
+      <input name="${key}" type="${type || 'text'}" value="${esc(v)}" style="width:100%;background:#0A0C10;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font-size:.78rem;margin-top:4px">
+    </label>`;
+  };
+  return `
+    ${f('level', 'Level number', lv.level, 'number')}
+    ${f('title', 'Title', lv.title)}
+    ${f('blurb', 'Blurb', lv.blurb, 'textarea')}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
+      ${f('fee', 'Fee (₹)', lv.fee, 'number')}
+      ${f('reset_fee', 'Reset fee (₹)', lv.reset_fee != null ? lv.reset_fee : (lv.fee != null ? Math.round(Number(lv.fee) / 2) : ''), 'number')}
+      ${f('account_size', 'Account size (₹)', lv.account_size, 'number')}
+      ${f('lot_size', 'Lot size', lv.lot_size, 'number')}
+      ${f('max_lots', 'Max lots', lv.max_lots, 'number')}
+      ${f('profit_target_pct', 'Profit target %', lv.profit_target_pct, 'number')}
+      ${f('daily_loss_pct', 'Daily loss %', lv.daily_loss_pct, 'number')}
+      ${f('max_drawdown_pct', 'Max drawdown %', lv.max_drawdown_pct, 'number')}
+      ${f('min_trading_days', 'Min trading days', lv.min_trading_days, 'number')}
+      ${f('consistency_max_day_pct', 'Consistency max day %', lv.consistency_max_day_pct, 'number')}
+      ${f('max_open_premium_pct', 'Max open premium %', lv.max_open_premium_pct, 'number')}
+      ${f('max_risk_per_trade_pct', 'Max risk / trade %', lv.max_risk_per_trade_pct, 'number')}
+      ${f('profit_split_pct', 'Profit split %', lv.profit_split_pct, 'number')}
+      ${f('challenge_days', 'Challenge days', lv.challenge_days, 'number')}
+      ${f('sort_order', 'Sort order', lv.sort_order, 'number')}
+    </div>
+    ${f('is_active', 'Active (live on landing)', lv.is_active, 'bool')}`;
+}
+
+function readLevelForm(form) {
+  const g = (n) => form.querySelector(`[name="${n}"]`);
+  const num = (n) => { const v = g(n)?.value; return v === '' || v == null ? null : Number(v); };
+  return {
+    level: num('level'),
+    title: g('title')?.value || '',
+    blurb: g('blurb')?.value || '',
+    fee: num('fee'),
+    reset_fee: num('reset_fee'),
+    account_size: num('account_size'),
+    lot_size: num('lot_size'),
+    max_lots: num('max_lots'),
+    profit_target_pct: num('profit_target_pct'),
+    daily_loss_pct: num('daily_loss_pct'),
+    max_drawdown_pct: num('max_drawdown_pct'),
+    min_trading_days: num('min_trading_days'),
+    consistency_max_day_pct: num('consistency_max_day_pct'),
+    max_open_premium_pct: num('max_open_premium_pct'),
+    max_risk_per_trade_pct: num('max_risk_per_trade_pct'),
+    profit_split_pct: num('profit_split_pct'),
+    challenge_days: num('challenge_days'),
+    sort_order: num('sort_order'),
+    is_active: !!g('is_active')?.checked,
+  };
+}
+
+function openLevelEditor(levelNum) {
+  const lv = levelNum != null
+    ? (CACHE.cms?.levels || []).find(l => String(l.level) === String(levelNum))
+    : null;
+  const isNew = !lv;
+  const bg = $('drawerBg');
+  const drawer = $('drawer');
+  drawer.innerHTML = `
+    <button type="button" class="btn btn-ghost drawer-close" id="drawerClose">Close</button>
+    <h2>${isNew ? 'Add challenge level' : `Edit level ${esc(lv.level)}`}</h2>
+    <p class="meta">${isNew ? 'Create a new challenge tier' : 'Modify this challenge and save'}</p>
+    <form id="levelForm" style="max-width:460px">
+      ${levelFormFields(lv)}
+      <div class="acts" style="margin-top:14px">
+        <button type="submit" class="btn btn-primary">${isNew ? 'Create level' : 'Save changes'}</button>
+        <button type="button" class="btn btn-ghost" id="drawerClose2">Cancel</button>
+      </div>
+      <div class="msg" id="levelFormMsg" style="font-size:.8rem;margin-top:8px;min-height:1.2em"></div>
+    </form>`;
+  bg.classList.add('show');
+  bg.setAttribute('aria-hidden', 'false');
+  const closeFn = () => closeDrawer();
+  $('drawerClose')?.addEventListener('click', closeFn);
+  document.getElementById('drawerClose2')?.addEventListener('click', closeFn);
+
+  document.getElementById('levelForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const msg = document.getElementById('levelFormMsg');
+    const data = readLevelForm(ev.target);
+    if (data.level == null || isNaN(data.level)) { msg.textContent = 'Level number is required'; msg.style.color = 'var(--red)'; return; }
+    const btn = ev.target.querySelector('[type="submit"]');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      await invoke({ action: 'cms_upsert_level', level: data });
+      toast('Level saved');
+      closeDrawer();
+      await loadCms();
+    } catch (e) {
+      msg.textContent = e.message; msg.style.color = 'var(--red)';
+    } finally {
+      btn.disabled = false; btn.textContent = isNew ? 'Create level' : 'Save changes';
+    }
+  });
+}
+
+function openFeatureEditor() {
+  const bg = $('drawerBg');
+  const drawer = $('drawer');
+  drawer.innerHTML = `
+    <button type="button" class="btn btn-ghost drawer-close" id="drawerClose">Close</button>
+    <h2>Add feature flag</h2>
+    <p class="meta">Create a new feature toggle</p>
+    <form id="featureForm" style="max-width:460px">
+      <label style="display:block;margin-bottom:8px">
+        <span style="font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:700">Key (snake_case)</span>
+        <input name="key" type="text" pattern="[a-z][a-z0-9_]*" required style="width:100%;background:#0A0C10;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font-size:.78rem;margin-top:4px" placeholder="e.g. my_feature_enabled">
+      </label>
+      <label style="display:block;margin-bottom:8px">
+        <span style="font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:700">Label</span>
+        <input name="label" type="text" style="width:100%;background:#0A0C10;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font-size:.78rem;margin-top:4px" placeholder="Human-readable name">
+      </label>
+      <label style="display:block;margin-bottom:8px">
+        <span style="font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:700">Description</span>
+        <textarea name="description" rows="2" style="width:100%;background:#0A0C10;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font-size:.78rem;font-family:inherit;resize:vertical;margin-top:4px"></textarea>
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:.78rem">
+        <input type="checkbox" name="enabled"> Enabled by default
+      </label>
+      <div class="acts">
+        <button type="submit" class="btn btn-primary">Create feature</button>
+        <button type="button" class="btn btn-ghost" id="drawerClose2">Cancel</button>
+      </div>
+      <div class="msg" id="featureFormMsg" style="font-size:.8rem;margin-top:8px;min-height:1.2em"></div>
+    </form>`;
+  bg.classList.add('show');
+  bg.setAttribute('aria-hidden', 'false');
+  const closeFn = () => closeDrawer();
+  $('drawerClose')?.addEventListener('click', closeFn);
+  document.getElementById('drawerClose2')?.addEventListener('click', closeFn);
+
+  document.getElementById('featureForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const msg = document.getElementById('featureFormMsg');
+    const form = ev.target;
+    const key = (form.querySelector('[name="key"]')?.value || '').trim();
+    const label = (form.querySelector('[name="label"]')?.value || '').trim();
+    const description = (form.querySelector('[name="description"]')?.value || '').trim();
+    const enabled = !!form.querySelector('[name="enabled"]')?.checked;
+    if (!key) { msg.textContent = 'Key is required'; msg.style.color = 'var(--red)'; return; }
+    const btn = form.querySelector('[type="submit"]');
+    btn.disabled = true; btn.textContent = 'Creating…';
+    try {
+      await invoke({ action: 'cms_upsert_feature', key, label, description, enabled });
+      toast('Feature created');
+      closeDrawer();
+      await loadCms();
+    } catch (e) {
+      msg.textContent = e.message; msg.style.color = 'var(--red)';
+    } finally {
+      btn.disabled = false; btn.textContent = 'Create feature';
+    }
+  });
+}
+
+async function cmsToggleLevel(level, isActive) {
+  try {
+    await invoke({ action: 'cms_set_level_active', level: Number(level), is_active: isActive });
+    toast(isActive ? 'Level enabled — live on landing' : 'Level disabled — hidden from buy');
+    await loadCms();
+  } catch (e) { toast(e.message); }
+}
+
+async function cmsToggleFeature(key, enabled) {
+  try {
+    await invoke({ action: 'cms_toggle_feature', key, enabled });
+    toast(`${key} → ${enabled ? 'ON' : 'OFF'}`);
+    await loadCms();
+  } catch (e) { toast(e.message); }
+}
+
+async function cmsDeleteFeature(key) {
+  if (!confirm(`Delete feature flag "${key}"? This cannot be undone.`)) return;
+  try {
+    await invoke({ action: 'cms_delete_feature', key });
+    toast('Feature deleted');
+    await loadCms();
+  } catch (e) { toast(e.message); }
+}
+
+function bindAcctFilters() {
+  const q = document.getElementById("acctSearch");
+  if (!q) return;
+  q.oninput = () => {
+    const s = (q.value || "").toLowerCase().trim();
+    document.querySelectorAll(".panel tbody tr[data-q]").forEach(tr => {
+      tr.style.display = !s || (tr.dataset.q || "").includes(s) ? "" : "none";
+    });
+  };
+}
+
+function bindTraderSearch() {
+  const q = document.getElementById("traderSearch");
+  if (!q) return;
+  q.oninput = () => {
+    GLOBAL_Q = q.value || "";
+    const s = GLOBAL_Q.toLowerCase().trim();
+    document.querySelectorAll("#traderTable tbody tr").forEach(tr => {
+      tr.style.display = !s || (tr.dataset.q || "").includes(s) ? "" : "none";
+    });
+  };
+}
+
+function closeDrawer() {
+  const bg = $("drawerBg");
+  bg.classList.remove("show");
+  bg.setAttribute("aria-hidden", "true");
+  TRADER = null;
+}
+
+async function openTrader(userId) {
+  if (!userId) return;
+  const bg = $("drawerBg");
+  const drawer = $("drawer");
+  drawer.innerHTML = `<button type="button" class="btn btn-ghost drawer-close" id="drawerClose">Close</button><p class="meta">Loading trader desk…</p>`;
+  bg.classList.add("show");
+  bg.setAttribute("aria-hidden", "false");
+  $("drawerClose")?.addEventListener("click", closeDrawer);
+
+  try {
+    const data = await invoke({ action: "get_trader", user_id: userId });
+    TRADER = data;
+    const t = data.trader || {};
+    drawer.innerHTML = `
+      <button type="button" class="btn btn-ghost drawer-close" id="drawerClose">Close</button>
+      <h2>${esc(t.full_name || "Trader")}</h2>
+      <p class="meta mono">${esc(t.email || userId)} · ${esc(t.phone || "no phone")}<br>
+      PAN ${esc(t.pan || "—")} · UPI ${esc(t.upi_id || "—")}${t.payout_locked ? " · locked" : ""}</p>
+
+      <div class="drawer-tools">
+        ${t.upi_id ? `<button class="btn btn-soft" type="button" data-copy-upi="${esc(t.upi_id)}">Copy UPI</button>` : ""}
+        ${t.phone ? `<button class="btn btn-ghost" type="button" data-copy-upi="${esc(t.phone)}">Copy phone</button>` : ""}
+        <a class="btn help" href="mailto:${esc(t.email || "")}">Email trader</a>
+      </div>
+
+      <section>
+        <h3>Accounts — help or punish (${(data.accounts||[]).length})</h3>
+        ${(data.accounts||[]).map(a => `
+          <div class="chip">
+            <b>#${shortId(a.id)} · L${esc(a.level)} · <span class="badge ${badgeForStatus(a.status)}">${esc(a.status)}</span></b>
+            <small>${esc(a.phase)} · Equity ${inr(a.equity ?? a.balance)} · Days ${a.trading_days ?? 0}
+            ${a.result_reason ? " · " + esc(a.result_reason) : ""}</small>
+            <div class="acts" style="margin-top:8px">
+              ${punishActs(a)}
+            </div>
+          </div>`).join("") || "<small>No accounts</small>"}
+      </section>
+
+      <section>
+        <h3>Positions</h3>
+        ${(data.positions||[]).slice(0, 12).map(p => `
+          <div class="chip">
+            <b>${p.is_open ? "OPEN" : "CLOSED"} · ${esc(shortId(p.account_id))} · ${esc(p.lots)} lots</b>
+            <small>Entry ${esc(p.avg_entry)} · PnL ${esc(p.realized_pnl ?? "—")} · ${ago(p.opened_at)}</small>
+          </div>`).join("") || "<small>No positions</small>"}
+      </section>
+
+      <section>
+        <h3>Payouts</h3>
+        ${(data.payouts||[]).slice(0, 8).map(p => `
+          <div class="chip"><b><span class="badge ${badgeForStatus(p.status)}">${esc(p.status)}</span>${inr(p.payout_amount)}</b>
+          <small>${ago(p.requested_at)}${p.utr ? " · UTR " + esc(p.utr) : ""}</small></div>`).join("") || "<small>None</small>"}
+      </section>
+
+      <section>
+        <h3>Payments</h3>
+        ${(data.payments||[]).slice(0, 8).map(p => `
+          <div class="chip"><b><span class="badge ${badgeForStatus(p.status)}">${esc(p.status)}</span>${inr(p.amount)} · L${esc(p.level)}</b>
+          <small>${ago(p.created_at)}</small></div>`).join("") || "<small>None</small>"}
+      </section>
+
+      <section>
+        <h3>Audit trail</h3>
+        ${(data.audit||[]).slice(0, 12).map(a => `
+          <div class="chip"><b>${esc(a.event)}</b><small>${ago(a.created_at)} · ${esc(JSON.stringify(a.detail || {}).slice(0, 140))}</small></div>`).join("") || "<small>None</small>"}
+      </section>`;
+    $("drawerClose")?.addEventListener("click", closeDrawer);
+  } catch (e) {
+    drawer.innerHTML = `<button type="button" class="btn btn-ghost drawer-close" id="drawerClose">Close</button><p class="meta">${esc(e.message)}</p>`;
+    $("drawerClose")?.addEventListener("click", closeDrawer);
+  }
+}
+
+async function invoke(body) {
+  const { data, error } = await db.functions.invoke("admin-action", { body });
+  if (data?.error) throw new Error(data.error);
+  if (error) {
+    let m = error.message || "Action failed";
+    try {
+      const j = await error.context?.json?.();
+      if (j?.error) m = j.error;
+    } catch (_) {}
+    throw new Error(m);
+  }
+  return data;
+}
+
+window.copyText = async (t) => {
+  if (!t) { toast("Nothing to copy"); return; }
+  try { await navigator.clipboard.writeText(t); toast("Copied: " + t); }
+  catch { prompt("Copy:", t); }
+};
+window.approvePayout = async (id) => {
+  const utr = prompt("UTR / txn ID after UPI transfer:");
+  if (!utr) return;
+  try {
+    const r = await invoke({ action: "approve_payout", payout_id: id, utr: utr.trim() });
+    toast(r.message || "Paid");
+    await render(true);
+  } catch (e) { toast(e.message); }
+};
+window.rejectPayout = async (id) => {
+  const note = prompt("Reject reason:");
+  if (note === null) return;
+  try {
+    await invoke({ action: "reject_payout", payout_id: id, note });
+    toast("Payout rejected");
+    await render(true);
+  } catch (e) { toast(e.message); }
+};
+window.scanHedges = async () => {
+  try {
+    const r = await invoke({ action: "scan_hedges" });
+    toast(`Scan: ${r.suspects} suspects · ${r.new_flags} new flags`);
+    TAB = "flags";
+    await render(true);
+  } catch (e) { toast(e.message); }
+};
+window.resolveFlag = async (id, status) => {
+  if (status === "confirmed" && !confirm("PUNISH: confirm freezes related accounts. Continue?")) return;
+  try {
+    await invoke({ action: "resolve_flag", flag_id: id, flag_status: status });
+    toast(status === "confirmed" ? "Punished — accounts frozen" : "Flag cleared");
+    await render(true);
+  } catch (e) { toast(e.message); }
+};
+window.freezeAccount = async (id) => {
+  const reason = prompt("Freeze reason (blocks new orders):", "Frozen by admin — rule review");
+  if (reason === null) return;
+  try {
+    const r = await invoke({ action: "freeze_account", account_id: id, reason });
+    toast(r.message || "Frozen");
+    await render(true);
+    if (TRADER?.trader?.id) await openTrader(TRADER.trader.id);
+  } catch (e) { toast(e.message); }
+};
+window.unfreezeAccount = async (id) => {
+  if (!confirm("Unfreeze this account?")) return;
+  try {
+    const r = await invoke({ action: "unfreeze_account", account_id: id });
+    toast(r.message || "Unfrozen");
+    await render(true);
+    if (TRADER?.trader?.id) await openTrader(TRADER.trader.id);
+  } catch (e) { toast(e.message); }
+};
+window.failAccount = async (id) => {
+  if (!confirm("PUNISH: Fail account and flatten open positions?")) return;
+  const reason = prompt("Fail reason:", "Failed by admin — rule breach");
+  if (reason === null) return;
+  try {
+    const r = await invoke({ action: "fail_account", account_id: id, reason });
+    toast(r.message || "Account failed");
+    await render(true);
+    if (TRADER?.trader?.id) await openTrader(TRADER.trader.id);
+  } catch (e) { toast(e.message); }
+};
+
+document.addEventListener("click", async (e) => {
+  const goto = e.target.closest("[data-goto]");
+  if (goto) {
+    e.preventDefault();
+    TAB = goto.getAttribute("data-goto") || "overview";
+    paintTabsOnly();
+    const msg = goto.getAttribute("data-toast");
+    if (msg) toast(msg, 2500);
+    return;
+  }
+  const jump = e.target.closest("[data-jump]");
+  if (jump) {
+    e.preventDefault();
+    e.stopPropagation();
+    TAB = jump.getAttribute("data-tab") || "accounts";
+    paintTabsOnly();
+    const id = jump.getAttribute("data-jump");
+    setTimeout(() => {
+      const el = document.getElementById("bucket-" + id);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.classList.remove("flash");
+      void el.offsetWidth;
+      el.classList.add("flash");
+    }, 60);
+    return;
+  }
+  const cms = e.target.closest("[data-cms-toggle-level],[data-cms-edit-level],[data-cms-add-level],[data-cms-toggle-feature],[data-cms-add-feature],[data-cms-delete-feature],[data-cms-refresh]");
+  if (cms) {
+    if (cms.hasAttribute("data-cms-toggle-level")) return cmsToggleLevel(cms.getAttribute("data-cms-toggle-level"), cms.getAttribute("data-active") === "true");
+    if (cms.hasAttribute("data-cms-edit-level")) return openLevelEditor(cms.getAttribute("data-cms-edit-level"));
+    if (cms.hasAttribute("data-cms-add-level")) return openLevelEditor(null);
+    if (cms.hasAttribute("data-cms-toggle-feature")) return cmsToggleFeature(cms.getAttribute("data-cms-toggle-feature"), cms.getAttribute("data-enabled") === "true");
+    if (cms.hasAttribute("data-cms-add-feature")) return openFeatureEditor();
+    if (cms.hasAttribute("data-cms-delete-feature")) return cmsDeleteFeature(cms.getAttribute("data-cms-delete-feature"));
+    if (cms.hasAttribute("data-cms-refresh")) { CACHE.cms = null; paintTabsOnly(); return; }
+    return;
+  }
+  const t = e.target.closest([
+    "[data-copy-upi]","[data-approve]","[data-reject]","[data-resolve]",
+    "[data-freeze]","[data-unfreeze]","[data-fail]","[data-open-trader]","#scanHedgesBtn"
+  ].join(","));
+  if (!t) return;
+  if (t.id === "scanHedgesBtn") return window.scanHedges();
+  if (t.hasAttribute("data-copy-upi")) return window.copyText(t.getAttribute("data-copy-upi") || "");
+  if (t.hasAttribute("data-approve")) return window.approvePayout(t.getAttribute("data-approve"));
+  if (t.hasAttribute("data-reject")) return window.rejectPayout(t.getAttribute("data-reject"));
+  if (t.hasAttribute("data-resolve")) return window.resolveFlag(t.getAttribute("data-resolve"), t.getAttribute("data-status"));
+  if (t.hasAttribute("data-freeze")) return window.freezeAccount(t.getAttribute("data-freeze"));
+  if (t.hasAttribute("data-unfreeze")) return window.unfreezeAccount(t.getAttribute("data-unfreeze"));
+  if (t.hasAttribute("data-fail")) return window.failAccount(t.getAttribute("data-fail"));
+  if (t.hasAttribute("data-open-trader")) return openTrader(t.getAttribute("data-open-trader"));
+});
+
+$("drawerBg").addEventListener("click", (e) => {
+  if (e.target === $("drawerBg")) closeDrawer();
+});
+
+init().catch(e => {
+  console.error(e);
+  $("boot").innerHTML = `<div class="blocked"><h2>Admin init failed</h2><p>${esc(e.message)}</p></div>`;
+});
+</script>
+</body>
+</html>

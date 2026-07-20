@@ -1,0 +1,28 @@
+# Dependencies / caches
+node_modules/
+.vercel/
+.DS_Store
+Thumbs.db
+*.log
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+
+# Supabase local CLI temp
+supabase/.temp/
+
+# Editor / OS
+.idea/
+.vscode/
+*.swp
+*~
+
+# Local scratch SQL dumps
+_v_a.sql
+_v_b.sql
+_v_c.sql

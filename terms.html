@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terms &amp; Conditions — Funded Note</title>
+
+<meta name="description" content="Funded Note Terms & Conditions — challenge accounts, funded payouts, fees, and platform rules.">
+<link rel="canonical" href="https://fundednote.in/terms">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/nav.css">
+<link rel="stylesheet" href="/css/theme.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-size:14.5px;line-height:1.65;overflow-x:hidden;min-height:100vh;
+  background:
+    radial-gradient(ellipse 90% 50% at 50% -12%, rgba(138,124,188,.3), transparent 55%),
+    radial-gradient(ellipse 40% 28% at 100% 30%, rgba(0,200,83,.05), transparent 48%),
+    #080A0E;
+}
+.wrap{max-width:780px;margin:0 auto;padding:0 22px 24px}
+
+.hero{
+  position:relative;padding:clamp(40px,8vw,72px) 0 20px;text-align:center;
+  animation:rise .7s cubic-bezier(.22,1,.36,1) both;
+}
+.hero::before{
+  content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);
+  width:min(480px,90vw);height:200px;
+  background:radial-gradient(ellipse,rgba(138,124,188,.22),transparent 70%);
+  filter:blur(10px);pointer-events:none;animation:drift 10s ease-in-out infinite alternate;
+}
+.brand-mark{
+  font-family:'Sora',sans-serif;font-weight:800;
+  font-size:clamp(2.2rem,5.5vw,3.1rem);letter-spacing:-.045em;line-height:.95;
+  color:#F7F4FC;position:relative;margin-bottom:16px;
+}
+.brand-mark .note{
+  display:inline-block;margin-left:10px;padding:4px 14px 6px;border-radius:14px;vertical-align:middle;
+  background:linear-gradient(145deg,#9B8AD0 0%,#6B5A9A 55%,#5A4B7A 100%);
+  color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 14px 40px -12px rgba(138,124,188,.85);
+}
+.kicker{
+  font-size:.68rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:#B8A6E0;margin-bottom:12px;position:relative;
+}
+.hero h1{
+  font-size:clamp(1.5rem,3.2vw,2rem);font-weight:800;color:#F2F4F8;
+  letter-spacing:-.03em;position:relative;max-width:16ch;margin:0 auto;
+}
+.hero .sub{
+  color:#9AA3B5;margin-top:14px;font-size:1rem;max-width:34rem;
+  margin-left:auto;margin-right:auto;line-height:1.65;position:relative;
+}
+.meta{
+  display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;
+  margin-top:20px;font-size:.72rem;color:#8B93A7;font-family:'IBM Plex Mono',monospace;
+  position:relative;
+}
+.meta span{
+  background:rgba(16,19,28,.75);border:1px solid rgba(42,48,64,.95);
+  border-radius:999px;padding:7px 13px;backdrop-filter:blur(8px);
+}
+
+.doc{
+  position:relative;overflow:hidden;margin-bottom:28px;border-radius:24px;
+  border:1px solid rgba(169,148,214,.28);
+  background:
+    linear-gradient(155deg,rgba(138,124,188,.14) 0%,transparent 38%),
+    linear-gradient(180deg,#141824 0%,#0C0F16 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 32px 80px -36px rgba(0,0,0,.85);
+  animation:softIn .75s .08s cubic-bezier(.22,1,.36,1) both;
+}
+.doc::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.025) 50%,transparent 60%);
+  background-size:200% 100%;animation:sheen 9s ease-in-out infinite;
+}
+.doc::after{
+  content:"";position:absolute;right:-70px;top:-80px;width:220px;height:220px;
+  border-radius:50%;background:radial-gradient(circle,rgba(138,124,188,.3),transparent 68%);
+  pointer-events:none;
+}
+
+.toc{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
+  padding:22px 24px 14px;position:relative;
+}
+.toc a{
+  font-size:.72rem;font-weight:600;color:#8B93A7;
+  border:1px solid rgba(42,48,64,.95);border-radius:999px;padding:7px 13px;
+  background:rgba(8,10,14,.45);transition:all .18s;
+}
+.toc a:hover{
+  border-color:rgba(138,124,188,.45);color:#C9B8F0;
+  background:rgba(138,124,188,.12);
+}
+
+.sec{
+  padding:28px 32px;border-top:1px solid rgba(42,48,64,.85);position:relative;
+}
+.sec .num{
+  font-family:'IBM Plex Mono',monospace;font-size:.68rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:#B8A6E0;display:block;margin-bottom:8px;
+}
+.sec h2{font-size:1.1rem;font-weight:700;color:#F2F4F8;margin-bottom:14px;letter-spacing:-.02em}
+.sec p{color:#8B93A7;font-size:.9rem;margin-bottom:12px;line-height:1.65}
+.sec p:last-child{margin-bottom:0}
+.sec b{color:#E8EAF0;font-weight:600}
+.clause{margin:14px 0 0;padding-left:0;list-style:none}
+.clause li{
+  position:relative;padding:12px 0 12px 28px;color:#8B93A7;font-size:.88rem;
+  border-bottom:1px solid rgba(42,48,64,.75);line-height:1.55;
+}
+.clause li:last-child{border-bottom:none}
+.clause li::before{
+  content:attr(data-l);position:absolute;left:0;top:12px;
+  font-family:'IBM Plex Mono',monospace;font-size:.72rem;font-weight:600;color:#A994D6;
+}
+.sec a{color:#A994D6;font-weight:600}
+.sec a:hover{text-decoration:underline}
+
+.foot-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:22px 0 56px;font-size:.8rem;color:#5C6578;
+  border-top:1px solid #1A2030;margin-top:8px;
+}
+.foot-bar a{color:#A994D6;font-weight:600}
+.foot-bar a:hover{text-decoration:underline}
+
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes softIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes drift{from{transform:translateX(-50%) translate(0,0)}to{transform:translateX(-50%) translate(16px,10px)}}
+@keyframes sheen{0%,100%{background-position:120% 0}50%{background-position:-20% 0}}
+
+@media(max-width:640px){
+  .sec{padding:22px 18px}
+  .toc{padding:16px 14px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero,.doc,.hero::before,.doc::before{animation:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="app-nav"><div class="nav-shell nav-in">
+  <a class="logo" href="/dashboard">Funded<span class="note">Note</span></a>
+  <div class="nav-links">
+    <a class="nav-btn" href="/dashboard">Home</a>
+    <a class="nav-btn" href="/portfolio">Portfolio</a>
+    <a class="nav-btn" href="/withdrawal">Withdrawals</a>
+    <a class="nav-btn" href="/rules">Rules</a>
+    <a class="nav-btn on" href="/terms">Terms</a>
+    <a class="nav-btn" href="/support">Support</a>
+  </div>
+</div></nav>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="brand-mark">Funded<span class="note">Note</span></div>
+    <div class="kicker">Legal agreement</div>
+    <h1>Terms &amp; Conditions</h1>
+    <p class="sub">This agreement governs your use of Funded Note services, challenge accounts, and funded-phase rewards. Using the platform means you accept these Terms.</p>
+    <div class="meta">
+      <span>Updated Jul 2026</span>
+      <span>Funded Note</span>
+      <span>Operator: Jahidul Islam Sk</span>
+    </div>
+  </header>
+
+  <article class="doc">
+    <nav class="toc" aria-label="On this page">
+      <a href="#s1">1. Introduction</a>
+      <a href="#s2">2. Nature of service</a>
+      <a href="#s3">3. Eligibility</a>
+      <a href="#s4">4. Challenges &amp; rules</a>
+      <a href="#s5">5. Fees &amp; refunds</a>
+      <a href="#s6">6. Payouts</a>
+      <a href="#s7">7. Conduct</a>
+      <a href="#s8">8. Liability</a>
+      <a href="#s9">9. Changes</a>
+      <a href="#s10">10. Contact</a>
+    </nav>
+
+    <section class="sec" id="s1">
+      <span class="num">Section 01</span>
+      <h2>Introduction</h2>
+      <p>These Terms &amp; Conditions (“Terms”) form a binding agreement between you (“User”, “Trader”) and the Funded Note platform (“Service”), operated by Jahidul Islam Sk (“Company”).</p>
+      <ul class="clause">
+        <li data-l="a.">By accessing the Service, purchasing a challenge, or logging into the dashboard, you agree to these Terms, the <a href="/rules">Official Rulebook</a>, and our <a href="/legal">Legal policies</a>.</li>
+        <li data-l="b.">If you do not agree, do not use the Service.</li>
+        <li data-l="c.">If there is a conflict, the challenge-specific rulebook version in effect at purchase controls evaluation; these Terms govern all other matters.</li>
+      </ul>
+    </section>
+
+    <section class="sec" id="s2">
+      <span class="num">Section 02</span>
+      <h2>Nature of service</h2>
+      <p>Funded Note is an <b>educational skill-assessment</b> program based on a Nifty 50 index options simulation.</p>
+      <ul class="clause">
+        <li data-l="a.">All challenge and funded accounts are <b>simulated (virtual)</b> — no real capital is deployed on an exchange and no real brokerage orders are placed.</li>
+        <li data-l="b.">Live market data is used only to support a realistic evaluation.</li>
+        <li data-l="c.">The Company is <b>not</b> a <b>SEBI-registered</b> investment advisor, research analyst, portfolio manager, or stock broker.</li>
+        <li data-l="d.">Nothing on the platform should be treated as investment advice, an income guarantee, or a solicitation to trade.</li>
+        <li data-l="e.">Funded-phase “payouts” are <b>performance-based rewards</b> paid from company revenue — not client money or pooled investments.</li>
+      </ul>
+    </section>
+
+    <section class="sec" id="s3">
+      <span class="num">Section 03</span>
+      <h2>Eligibility &amp; identity</h2>
+      <ul class="clause">
+        <li data-l="a.">Users must be <b>18+</b> and residents of India.</li>
+        <li data-l="b.">One person = one identity (PAN). Duplicate or false identity may result in a permanent ban and forfeiture of fees.</li>
+        <li data-l="c.">Maximum <b>3 active challenges</b> per person at a time.</li>
+        <li data-l="d.">You are responsible for keeping accurate name, email, phone, and payout details.</li>
+      </ul>
+    </section>
+
+    <section class="sec" id="s4">
+      <span class="num">Section 04</span>
+      <h2>Challenges, funded phase &amp; rules</h2>
+      <p>Evaluation parameters (profit target, daily loss 4%, max drawdown 8%, max lots, optional SL/TP, open premium ≤50%, consistency, expiry rules, and prohibited strategies) are published in the <a href="/rules">Official Rulebook</a>. There is <b>no per-trade 2% risk block</b> — a daily loss or drawdown breach causes the account to FAIL. The platform enforces these rules automatically.</p>
+      <ul class="clause">
+        <li data-l="a.">The rulebook version applicable at challenge purchase remains in force for the full duration of that challenge.</li>
+        <li data-l="b.">On passing, a funded account is created; trading continues under the same daily loss, drawdown, and lots rules (SL optional, as stated in the rulebook).</li>
+        <li data-l="c.">Prohibited conduct (including cross-account hedging, copy trading, and account sharing) may result in disqualification without refund.</li>
+        <li data-l="d.">Each account receives <b>one free appeal</b> within <b>48 hours</b> of a decision; the documented outcome is final.</li>
+      </ul>
+    </section>
+
+    <section class="sec" id="s5">
+      <span class="num">Section 05</span>
+      <h2>Fees &amp; refunds</h2>
+      <p>The challenge fee is charged for the skill-evaluation service. Once an account is created, the fee is generally <b>non-refundable</b>.</p>
+      <ul class="clause">
+        <li data-l="a.">Failed challenge: no refund; retry is allowed at the same 1% fee (no penalty and no hard limit under the rulebook).</li>
+        <li data-l="b.">Payment succeeds but account creation fails technically: full refund after verification (typically 5–7 working days).</li>
+        <li data-l="c.">If the active-challenge limit is exceeded, a successful payment may be refunded.</li>
+        <li data-l="d.">Disqualification for rule violations: no refund.</li>
+        <li data-l="e.">Refund requests: submit via <a href="/support">Support</a> with your payment ID.</li>
+      </ul>
+    </section>
+
+    <section class="sec" id="s6">
+      <span class="num">Section 06</span>
+      <h2>Payouts (funded accounts)</h2>
+      <p>Withdrawals are available only from funded-phase accounts through the <a href="/withdrawal">Withdrawal desk</a>.</p>
+      <ul class="clause">
+        <li data-l="a.">Typical conditions: minimum ₹500 profit, payout requests on Mondays (IST) only, no open positions, automated compliance review; UPI usually within 24 hours after approval.</li>
+        <li data-l="b.">The trader profit split follows the level-wise rulebook (for example, up to 80%).</li>
+        <li data-l="c.">Approved payouts are sent by UPI, usually within <b>≤24 hours</b>.</li>
+        <li data-l="d.">The Company may withhold a payout during a rule-violation investigation and will provide a written report.</li>
+        <li data-l="e.">After a payout, the account balance may reset as described in the rulebook.</li>
+      </ul>
+    </section>
+
+    <section class="sec" id="s7">
+      <span class="num">Section 07</span>
+      <h2>Acceptable use &amp; security</h2>
+      <ul class="clause">
+        <li data-l="a.">Keep your Google account credentials under your control. Account sharing is not allowed.</li>
+        <li data-l="b.">Platform abuse, reverse engineering of risk engines, or fraud attempts may result in a ban and legal action.</li>
+        <li data-l="c.">Trade and audit logs may be retained in immutable form for transparency and compliance.</li>
+      </ul>
+    </section>
+
+    <section class="sec" id="s8">
+      <span class="num">Section 08</span>
+      <h2>Limitation of liability</h2>
+      <p>The Service is provided “as is”.</p>
+      <ul class="clause">
+        <li data-l="a.">The Company is not liable for losses arising from market data delays, outages, or third-party failures (payment, hosting, or data feed).</li>
+        <li data-l="b.">Simulated results do not guarantee real trading performance.</li>
+        <li data-l="c.">Where liability cannot be legally excluded, maximum liability is limited to the fee paid for the affected challenge.</li>
+      </ul>
+    </section>
+
+    <section class="sec" id="s9">
+      <span class="num">Section 09</span>
+      <h2>Modifications</h2>
+      <p>The Company may update these Terms. Active users will be notified of material changes (email and/or dashboard). Continued use after notice means acceptance.</p>
+      <ul class="clause">
+        <li data-l="a.">For already purchased challenges, the published rulebook version remains locked where the rulebook so provides.</li>
+        <li data-l="b.">Platform-wide policies (privacy, refund process, support channels) follow the latest published version.</li>
+      </ul>
+    </section>
+
+    <section class="sec" id="s10">
+      <span class="num">Section 10</span>
+      <h2>Contact &amp; related documents</h2>
+      <p>Questions: contact us via the <a href="/support">Support</a> page.</p>
+      <ul class="clause">
+        <li data-l="a."><a href="/legal#privacy">Privacy Policy</a> — data collection &amp; rights</li>
+        <li data-l="b."><a href="/legal#refund">Refund Policy</a> — fees &amp; exception cases</li>
+        <li data-l="c."><a href="/legal#disclaimer">Risk Disclaimer</a> — F&amp;O / simulation risks</li>
+        <li data-l="d."><a href="/rules">Official Rulebook</a> — trading &amp; payout mechanics</li>
+      </ul>
+    </section>
+  </article>
+
+  <div class="foot-bar">
+    <span>© 2026 Funded Note</span>
+    <span><a href="/dashboard">Dashboard</a> · <a href="/support">Support</a> · <a href="/legal">All legal pages</a></span>
+  </div>
+</div>
+
+</body>
+</html>
