@@ -131,7 +131,10 @@ Deno.serve(async (req) => {
       // Breach → sab positions band (also sweeps leftovers on already-failed accounts)
       if (status === "failed" && (wasLive || stillOpen?.length)) {
         for (const p of stillOpen ?? []) {
-          const l = px.get(p.instrument_id) ?? p.avg_entry;
+          const quoted = px.get(p.instrument_id);
+          // Leftover sweep waits for a real quote rather than booking a fake zero-P&L exit.
+          if (!wasLive && !(quoted && quoted > 0)) continue;
+          const l = quoted ?? p.avg_entry;
           await closePosition(p, acct, l, "rule_breach");
         }
         if (wasLive) await admin.from("audit_log").insert({ account_id: acct.id, event: "account_failed", detail: { reason } });
