@@ -94,6 +94,16 @@ async function collectIssues(admin: SupabaseClient, recovered: string[]): Promis
 
   // ---- 2. Market data / cron-monitor stale (Mon–Fri 9:20–15:25 IST) ----
   if (isMarketHours(now)) {
+    const { data: hb } = await admin.from("app_config")
+      .select("updated_at").eq("key", "cron_monitor_heartbeat").maybeSingle();
+    const hbMin = hb?.updated_at ? (now - new Date(hb.updated_at).getTime()) / 60000 : Infinity;
+    if (hbMin > 5) {
+      issues.push({
+        key: "cron_monitor_stopped", severity: "critical",
+        title: "cron-monitor is not running",
+        detail: `Last run ${Number.isFinite(hbMin) ? Math.round(hbMin) + " min ago" : "never"}. SL/target/breach/square-off checks are NOT running — check cron.job / cron.job_run_details.`,
+      });
+    }
     const { data: lp } = await admin.from("live_prices")
       .select("updated_at").order("updated_at", { ascending: false }).limit(1).maybeSingle();
     const ageMin = lp?.updated_at ? (now - new Date(lp.updated_at).getTime()) / 60000 : Infinity;
@@ -101,7 +111,7 @@ async function collectIssues(admin: SupabaseClient, recovered: string[]): Promis
       issues.push({
         key: "prices_stale", severity: "critical",
         title: "Live prices are not updating",
-        detail: `Last price update ${Number.isFinite(ageMin) ? Math.round(ageMin) + " min ago" : "never"}. cron-monitor schedule or Dhan feed is down — SL/target/breach checks are NOT running.`,
+        detail: `Last price update ${Number.isFinite(ageMin) ? Math.round(ageMin) + " min ago" : "never"}. Dhan feed or get-chain is failing — positions are being checked against old prices.`,
       });
     }
   }
