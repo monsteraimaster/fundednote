@@ -249,7 +249,8 @@ async function markSent(admin: SupabaseClient, sent: Issue[]): Promise<void> {
 async function digestHtml(admin: SupabaseClient, issues: Issue[], recovered: string[]): Promise<string> {
   const since = new Date(Date.now() - 24 * 3600000).toISOString();
   const [pay, created, passed, failed, payReq, payPaid, active, funded] = await Promise.all([
-    admin.from("payments").select("amount").eq("status", "paid").gt("created_at", since),
+    // Sales dated by account issue time, so UPI orders approved >24h after checkout still count
+    admin.from("accounts").select("payment_id").eq("phase", "challenge").not("payment_id", "is", null).gt("created_at", since),
     admin.from("audit_log").select("id", { count: "exact", head: true }).eq("event", "account_created").gt("created_at", since),
     admin.from("audit_log").select("id", { count: "exact", head: true }).eq("event", "challenge_passed_funded_created").gt("created_at", since),
     admin.from("audit_log").select("id", { count: "exact", head: true }).in("event", ["account_failed", "account_expired"]).gt("created_at", since),
@@ -258,9 +259,13 @@ async function digestHtml(admin: SupabaseClient, issues: Issue[], recovered: str
     admin.from("accounts").select("id", { count: "exact", head: true }).eq("status", "active"),
     admin.from("accounts").select("id", { count: "exact", head: true }).eq("status", "funded"),
   ]);
-  const revenue = (pay.data ?? []).reduce((s, p) => s + Number(p.amount || 0), 0);
+  const payIds = (pay.data ?? []).map((a) => a.payment_id);
+  const { data: sold } = payIds.length
+    ? await admin.from("payments").select("amount").in("id", payIds)
+    : { data: [] as { amount: number }[] };
+  const revenue = (sold ?? []).reduce((s, p) => s + Number(p.amount || 0), 0);
   const rows: [string, string | number][] = [
-    ["Sales (24h)", `${pay.data?.length ?? 0} · ₹${revenue.toLocaleString("en-IN")}`],
+    ["Sales (24h)", `${payIds.length} · ₹${revenue.toLocaleString("en-IN")}`],
     ["Challenges created", created.count ?? 0],
     ["Passed → funded", passed.count ?? 0],
     ["Failed", failed.count ?? 0],
