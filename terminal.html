@@ -655,6 +655,100 @@ table.chain{width:100%;border-collapse:collapse;font-size:.78rem}
   .summary{grid-template-columns:1fr 1fr}
 }
 
+/* ── Pro broker theme (Kite / Dhan style) ── */
+:root{--bg:#0B0D11;--panel:#111418;--panel2:#161A20;--line:#232831;--ink:#E8EAED;--muted:#9AA0A6;--dim:#6B7280;--green:#26A69A;--red:#EF5350;--blue:#4C8DFF;--lilac:#4C8DFF;--gold:#F5B841}
+html,body{background:var(--bg)}
+.shell{grid-template-rows:auto auto auto 1fr 26px}
+.quote{background:var(--panel);border-bottom:1px solid var(--line);padding:8px 14px}
+.riskbar{min-width:0;max-width:100vw;display:flex;gap:1px;background:var(--line);border-bottom:1px solid var(--line);overflow-x:auto}
+.rk{flex:1 1 0;min-width:150px;background:var(--panel);padding:6px 12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px}
+.rk-s{flex:0 0 auto;min-width:120px}
+.rk-l{font-size:.58rem;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.rk-v{font-size:.74rem;font-weight:600;text-align:right}
+.rk-t{grid-column:1/-1;height:4px;border-radius:99px;background:#1C2128;overflow:hidden}
+.rk-t i{display:block;height:100%;width:0;border-radius:99px;background:var(--green);transition:width .3s}
+.rk.warn .rk-t i{background:var(--gold)} .rk.bad .rk-t i{background:var(--red)}
+.rk.bad .rk-v{color:var(--red)} .rk.good .rk-v{color:var(--green)}
+.desk{grid-template-columns:250px minmax(0,1fr) 310px}
+.watch{min-width:0;display:flex;flex-direction:column;min-height:0;background:var(--panel);border-right:1px solid var(--line)}
+.w-h{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-bottom:1px solid var(--line)}
+.w-h small{font-size:.62rem;color:var(--dim)}
+.w-tabs{display:flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px}
+.w-tabs button{padding:4px 10px;border-radius:4px;font-size:.66rem;font-weight:700;color:var(--muted)}
+.w-tabs button.on{background:var(--panel2);color:var(--ink)}
+.w-tabs button[data-w="CE"].on{color:var(--green)} .w-tabs button[data-w="PE"].on{color:var(--red)}
+.w-spot{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-size:.72rem;font-weight:700}
+.w-spot b{font-size:.82rem}
+.w-cols,.w-row{display:grid;grid-template-columns:1.1fr 1fr .8fr;align-items:center;gap:6px;padding:0 10px}
+.w-cols{font-size:.56rem;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;font-weight:700;padding-top:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.w-cols span:not(:first-child),.w-row span:not(:first-child){text-align:right}
+.w-list{flex:1;overflow:auto}
+.w-row{width:100%;height:34px;border-bottom:1px solid #171B21;font-family:'IBM Plex Mono',monospace;font-size:.72rem;text-align:left;position:relative}
+.w-row:hover{background:#171C23}
+.w-row.itm{background:rgba(245,184,65,.05)}
+.w-row.atm{box-shadow:inset 3px 0 0 var(--blue)}
+.w-row.sel{background:rgba(76,141,255,.14)}
+.w-row .k{font-weight:600;color:var(--ink)} .w-row .k small{color:var(--blue);font-size:.55rem;margin-left:4px}
+.w-row .l.ce{color:var(--green)} .w-row .l.pe{color:var(--red)}
+.w-row .o{color:var(--dim);font-size:.64rem}
+.w-row .hov{position:absolute;right:6px;top:5px;display:none;gap:4px}
+.w-row:hover .hov{display:flex}
+.w-row:hover .o{visibility:hidden}
+.hov b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:4px;font-size:.65rem;font-family:'Inter',sans-serif;background:var(--green);color:#fff}
+.w-foot{padding:6px 10px;font-size:.6rem;color:var(--dim);border-top:1px solid var(--line)}
+.w-foot b{color:var(--muted)}
+.chart-wrap{background:var(--bg)}
+.chart-top,.chart-bar,.book-h{background:var(--panel);border-color:var(--line)}
+.split-handle{background:var(--panel2)}
+.split-handle::after{background:#3A4250}
+.tfs{background:var(--bg);border-color:var(--line)}
+.tfs button.on,.tool-btn.on,.chip-btn.on,.chip-btn:hover{background:var(--blue);box-shadow:none;color:#fff;border-color:transparent}
+.tool-btn{background:transparent;border-color:var(--line);color:var(--muted)}
+.tool-btn:hover{background:#1A2029;color:var(--ink);border-color:#323946}
+.chip-btn{background:transparent;border-color:var(--line);color:var(--ink)}
+.book{background:var(--panel)}
+.book-tabs button.on{border-bottom-color:var(--blue)}
+.ticket{background:var(--panel) !important;border-left:1px solid var(--line)}
+.desk-head h2{font-family:'Inter',sans-serif;font-size:.95rem;font-weight:700}
+.atm-card{background:var(--panel2);border-color:var(--line);box-shadow:none;border-radius:8px}
+.atm-card .meta .prem{color:var(--ink)}
+.act{border-radius:6px;font-family:'Inter',sans-serif;font-weight:700;box-shadow:none !important}
+.act.ce{background:var(--green);color:#fff}
+.act.pe{background:var(--red);color:#fff}
+.act.sell{background:var(--panel2);border:1px solid var(--line)}
+.act.sell:hover:not(:disabled){background:#22272F;border-color:var(--red)}
+.act:hover:not(:disabled){transform:none;filter:brightness(1.08)}
+.lot-ctrl button,.pills button,.summary,.field input{border-radius:6px;background:var(--bg)}
+.pills button.on{border-color:var(--blue);background:rgba(76,141,255,.15)}
+.hint kbd{display:inline-block;min-width:16px;padding:0 4px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--ink)}
+.status{background:var(--panel)}
+.chain-modal{width:min(820px,96vw);height:min(80vh,680px);border-radius:8px}
+.chain-stats{display:flex;gap:18px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);font-size:.7rem;color:var(--muted)}
+.chain-stats b{color:var(--ink);font-family:'IBM Plex Mono',monospace;margin-left:4px}
+.chain td{padding:4px 6px;font-family:'IBM Plex Mono',monospace;font-size:.72rem;position:relative}
+.chain td.itm{background:rgba(245,184,65,.06)}
+.chain tr.atm td{background:rgba(76,141,255,.12)}
+.chain td.oi{color:var(--muted);min-width:80px}
+.chain td.oi i{position:absolute;top:6px;bottom:6px;opacity:.22;border-radius:2px}
+.chain td.oi.c i{right:4px;background:var(--green)} .chain td.oi.p i{left:4px;background:var(--red)}
+.chain td.oi span{position:relative}
+.chain td.iv{color:var(--dim)}
+.chain tr.atm .strike{color:var(--blue)}
+.pxb{min-width:70px}
+.pxb.ce{color:var(--green)} .pxb.pe{color:var(--red)}
+.pxb.sel{background:rgba(76,141,255,.25);border-color:var(--blue)}
+@media(max-width:1180px){.desk{grid-template-columns:210px minmax(0,1fr) 290px}}
+@media(max-width:960px){
+  .shell{grid-template-rows:auto auto auto auto auto}
+  .desk{grid-template-columns:minmax(0,1fr)}
+  .rk{min-width:120px;grid-template-columns:1fr;padding:6px 10px}
+  .rk-v{text-align:left;font-size:.68rem}
+  .watch{order:2;max-height:260px;border-right:none;border-bottom:1px solid var(--line)}
+  .w-foot{display:none}
+  .chain-modal{width:100% !important}
+  .chain td.iv,.chain th:nth-child(2),.chain th:nth-child(6){display:none}
+}
+
 </style>
 </head>
 <body>
@@ -689,12 +783,33 @@ table.chain{width:100%;border-collapse:collapse;font-size:.78rem}
     <div class="q-item"><div class="l">P&amp;L</div><div class="v" id="pnlEl">—</div></div>
   </div>
 
+  <div class="riskbar" id="riskBar">
+    <div class="rk" id="rkDay"><span class="rk-l">Daily loss left</span><span class="rk-v mono">—</span><div class="rk-t"><i></i></div></div>
+    <div class="rk" id="rkDd"><span class="rk-l">Drawdown left</span><span class="rk-v mono">—</span><div class="rk-t"><i></i></div></div>
+    <div class="rk" id="rkTgt"><span class="rk-l">Profit target</span><span class="rk-v mono">—</span><div class="rk-t"><i></i></div></div>
+    <div class="rk rk-s" id="rkDays"><span class="rk-l">Trading days</span><span class="rk-v mono">—</span></div>
+    <div class="rk rk-s" id="rkExp"><span class="rk-l">Ends</span><span class="rk-v mono">—</span></div>
+  </div>
+
   <div class="desk">
+    <aside class="watch" id="watchPane">
+      <div class="w-h">
+        <div class="w-tabs" id="wTabs">
+          <button type="button" class="on" data-w="CE">Calls</button>
+          <button type="button" data-w="PE">Puts</button>
+        </div>
+        <small class="mono" id="wExp">—</small>
+      </div>
+      <div class="w-spot" id="wSpot"><span>NIFTY 50</span><b class="mono" id="wSpotPx">—</b></div>
+      <div class="w-cols"><span>Strike</span><span>LTP</span><span>OI</span></div>
+      <div class="w-list" id="wList"><div class="empty">Loading strikes…</div></div>
+      <div class="w-foot">Click = select · <b>B</b> buy call · <b>P</b> buy put · <b>S</b> exit</div>
+    </aside>
     <div class="left">
       <div class="chart-wrap">
         <div class="chart-top">
           <div>
-            <div class="ttl" id="chartTitle">NIFTY 50 <span id="chartSub">· Spot</span><span class="tv-badge">Lightweight</span></div>
+            <div class="ttl" id="chartTitle">NIFTY 50 <span id="chartSub">· Spot</span></div>
             <div class="ohlc-pro" id="ohlcEl"><span>OHLC —</span></div>
           </div>
           <div class="chart-actions">
@@ -755,8 +870,8 @@ table.chain{width:100%;border-collapse:collapse;font-size:.78rem}
 
     <aside class="ticket">
       <div class="desk-head">
-        <div class="eyebrow">Instant desk</div>
-        <h2>One-tap options</h2>
+        <div class="eyebrow">Order window</div>
+        <h2>NIFTY options · Buy</h2>
         <p>Buy = budget ke andar nearest strike auto · lots decide size</p>
       </div>
       <div class="obody">
@@ -813,7 +928,7 @@ table.chain{width:100%;border-collapse:collapse;font-size:.78rem}
           <button type="button" class="act sell" id="btnInstantSell">Sell Exit<span class="sub" id="sellSub">Close open position</span></button>
           <button type="button" class="act sell exit-all" id="btnExitAll" style="display:none">Exit All<span class="sub" id="exitAllSub">Close every open trade</span></button>
         </div>
-        <p class="hint">Hotkeys: B = CALL · P = PUT · S = EXIT ALL · Esc = close strikes</p>
+        <p class="hint">Hotkeys: <kbd>B</kbd> Buy call · <kbd>P</kbd> Buy put · <kbd>S</kbd> Exit · <kbd>O</kbd> Option chain · <kbd>Esc</kbd> Close</p>
         <button type="button" class="link" id="openChainFromTicket">Manual strike pick →</button>
       </div>
     </aside>
@@ -829,16 +944,17 @@ table.chain{width:100%;border-collapse:collapse;font-size:.78rem}
 <div class="chain-modal" id="chainModal" role="dialog" aria-label="Nifty option chain">
   <div class="chain-h">
     <div>
-      <h3>Nifty option chain</h3>
+      <h3>NIFTY option chain</h3>
       <div class="sub" id="chainTs">Loading…</div>
     </div>
     <button type="button" class="chain-x" id="chainClose" aria-label="Close">×</button>
   </div>
-  <div class="chain-note">Click CALL / PUT LTP to fill ticket · OI shown under LTP</div>
+  <div class="chain-stats" id="chainStats"></div>
+  <div class="chain-note">Click CALL / PUT LTP to select · shaded = in-the-money · bars = open interest</div>
   <div class="chain-scroll">
     <table class="chain">
-      <thead><tr><th>CALL</th><th>STRIKE</th><th>PUT</th></tr></thead>
-      <tbody id="chainBody"><tr><td colspan="3" class="empty">Loading…</td></tr></tbody>
+      <thead><tr><th>OI</th><th>IV</th><th>CALL LTP</th><th>STRIKE</th><th>PUT LTP</th><th>IV</th><th>OI</th></tr></thead>
+      <tbody id="chainBody"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
     </table>
   </div>
 </div>
@@ -2277,6 +2393,161 @@ init().catch(e => {
   console.error(e);
   toast("Terminal init failed — refresh the page");
 });
+</script>
+<script>
+/* ── Pro terminal add-ons: watchlist, risk bar, rich option chain ── */
+(() => {
+  let wSide = "CE";
+  const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const px = v => (v != null && Number.isFinite(Number(v)) ? Number(v).toFixed(2) : "—");
+  const cfg = () => FN.LEVELS?.[Number(acct?.level)] || {};
+
+  function strikesNearAtm(n) {
+    const rows = chain?.strikes || [];
+    if (!rows.length) return [];
+    const atm = Number(chain.atm);
+    const i = rows.findIndex(r => r.strike === atm);
+    const c = i < 0 ? Math.floor(rows.length / 2) : i;
+    return rows.slice(Math.max(0, c - n), c + n + 1);
+  }
+
+  function renderWatch() {
+    const list = $("wList");
+    if (!list) return;
+    if (lastSpot != null) $("wSpotPx").textContent = Number(lastSpot).toFixed(2);
+    if (chain?.expiry) $("wExp").textContent = chain.expiry;
+    const rows = strikesNearAtm(10);
+    if (!rows.length) return;
+    const atm = Number(chain.atm), spot = Number(lastSpot);
+    list.innerHTML = rows.map(r => {
+      const ltp = wSide === "CE" ? r.ce : r.pe;
+      const oi = wSide === "CE" ? r.ce_oi : r.pe_oi;
+      const itm = Number.isFinite(spot) && (wSide === "CE" ? r.strike < spot : r.strike > spot);
+      const isSel = sel && sel.strike === r.strike && sel.type === wSide;
+      return `<button type="button" class="w-row ${itm ? "itm" : ""} ${r.strike === atm ? "atm" : ""} ${isSel ? "sel" : ""}" data-ws="${r.strike}" data-ltp="${esc(ltp)}" ${ltp == null ? "disabled" : ""}>
+        <span class="k">${r.strike}${r.strike === atm ? "<small>ATM</small>" : ""}</span>
+        <span class="l ${wSide.toLowerCase()}">${px(ltp)}</span>
+        <span class="o">${fmtOi(oi) || "—"}</span>
+        <span class="hov"><b title="Select for order">B</b></span>
+      </button>`;
+    }).join("");
+  }
+
+  $("wTabs")?.addEventListener("click", e => {
+    const b = e.target.closest("button[data-w]");
+    if (!b) return;
+    wSide = b.dataset.w;
+    document.querySelectorAll("#wTabs button").forEach(x => x.classList.toggle("on", x === b));
+    renderWatch();
+  });
+  $("wList")?.addEventListener("click", e => {
+    const b = e.target.closest("button[data-ws]");
+    if (!b || b.disabled) return;
+    pick(Number(b.dataset.ws), wSide, Number(b.dataset.ltp));
+    renderWatch();
+  });
+
+  function setRk(id, text, pctFill, state) {
+    const el = $(id);
+    if (!el) return;
+    el.querySelector(".rk-v").textContent = text;
+    const bar = el.querySelector(".rk-t i");
+    if (bar) bar.style.width = Math.max(0, Math.min(100, pctFill)) + "%";
+    el.classList.remove("good", "warn", "bad");
+    if (state) el.classList.add(state);
+  }
+
+  function renderRisk() {
+    if (!acct) return;
+    const c = cfg();
+    const init = Number(acct.initial_balance) || 0;
+    if (!init) return;
+    const upnl = typeof unrealizedPnlTotal === "function" ? Number(unrealizedPnlTotal()?.total) || 0 : 0;
+    const eq = Number(acct.balance ?? acct.equity ?? init) + upnl;
+    const dayStart = Number(acct.day_start_equity ?? acct.balance ?? init);
+    const dayLim = init * (Number(c.daily_loss_pct ?? 4) / 100);
+    const dayLeft = Math.max(0, dayLim - Math.max(0, dayStart - eq));
+    const dayPct = dayLim ? (dayLeft / dayLim) * 100 : 0;
+    setRk("rkDay", `${inr(dayLeft)} / ${inr(dayLim)}`, dayPct, dayPct < 25 ? "bad" : dayPct < 60 ? "warn" : "");
+    const ddLim = init * (Number(c.max_drawdown_pct ?? 8) / 100);
+    const ddLeft = Math.max(0, eq - (init - ddLim));
+    const ddPct = ddLim ? (ddLeft / ddLim) * 100 : 0;
+    setRk("rkDd", `${inr(ddLeft)} / ${inr(ddLim)}`, ddPct, ddPct < 25 ? "bad" : ddPct < 60 ? "warn" : "");
+    const isChallenge = String(acct.phase) === "challenge";
+    const tgt = init * (Number(c.profit_target_pct ?? 8) / 100);
+    const profit = eq - init;
+    if (isChallenge) {
+      const tp = tgt ? (profit / tgt) * 100 : 0;
+      setRk("rkTgt", `${inr(Math.max(0, profit))} / ${inr(tgt)}`, tp, tp >= 100 ? "good" : "");
+    } else {
+      setRk("rkTgt", `${profit >= 0 ? "+" : ""}${inr(profit)}`, 0, profit >= 0 ? "good" : "bad");
+      $("rkTgt").querySelector(".rk-l").textContent = "Funded P&L";
+    }
+    const minDays = Number(c.raw?.min_trading_days ?? 5);
+    setRk("rkDays", isChallenge ? `${Number(acct.trading_days) || 0} / ${minDays}` : `${Number(acct.trading_days) || 0}`, 0);
+    const exp = acct.expires_at && isChallenge ? new Date(acct.expires_at) : null;
+    setRk("rkExp", exp ? exp.toLocaleString("en-IN", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }) : "—", 0);
+  }
+
+  function maxPain(rows) {
+    let best = null;
+    for (const k of rows) {
+      let pain = 0;
+      for (const r of rows) {
+        if (r.strike < k.strike) pain += (k.strike - r.strike) * Number(r.ce_oi || 0);
+        if (r.strike > k.strike) pain += (r.strike - k.strike) * Number(r.pe_oi || 0);
+      }
+      if (!best || pain < best.pain) best = { strike: k.strike, pain };
+    }
+    return best?.strike ?? null;
+  }
+
+  renderChain = function () {
+    const body = $("chainBody");
+    if (!chain?.strikes?.length) {
+      body.innerHTML = '<tr><td colspan="7" class="empty">Chain loading…</td></tr>';
+      return;
+    }
+    const rows = chain.strikes, atm = Number(chain.atm), spot = Number(lastSpot);
+    const totCe = rows.reduce((a, r) => a + Number(r.ce_oi || 0), 0);
+    const totPe = rows.reduce((a, r) => a + Number(r.pe_oi || 0), 0);
+    const maxOi = Math.max(1, ...rows.map(r => Math.max(Number(r.ce_oi || 0), Number(r.pe_oi || 0))));
+    const mp = maxPain(rows);
+    $("chainStats").innerHTML = `<span>Spot<b>${px(spot)}</b></span><span>ATM<b>${atm}</b></span>
+      <span>PCR<b>${totCe ? (totPe / totCe).toFixed(2) : "—"}</b></span><span>Max pain<b>${mp ?? "—"}</b></span>
+      <span>Call OI<b>${fmtOi(totCe) || "—"}</b></span><span>Put OI<b>${fmtOi(totPe) || "—"}</b></span><span>Expiry<b>${esc(chain.expiry)}</b></span>`;
+    const iv = v => (v != null && Number.isFinite(Number(v)) ? Number(v).toFixed(1) : "—");
+    body.innerHTML = rows.map(r => {
+      const ceItm = Number.isFinite(spot) && r.strike < spot, peItm = Number.isFinite(spot) && r.strike > spot;
+      const ceSel = sel && sel.strike === r.strike && sel.type === "CE";
+      const peSel = sel && sel.strike === r.strike && sel.type === "PE";
+      const cw = (Number(r.ce_oi || 0) / maxOi) * 92, pw = (Number(r.pe_oi || 0) / maxOi) * 92;
+      return `<tr class="${r.strike === atm ? "atm" : ""}">
+        <td class="oi c ${ceItm ? "itm" : ""}"><i style="width:${cw}%"></i><span>${fmtOi(r.ce_oi) || "—"}</span></td>
+        <td class="iv ${ceItm ? "itm" : ""}">${iv(r.ce_iv)}</td>
+        <td class="${ceItm ? "itm" : ""}"><button type="button" class="pxb ce ${ceSel ? "sel" : ""}" data-strike="${r.strike}" data-type="CE" data-ltp="${esc(r.ce)}" ${r.ce == null ? "disabled" : ""}>${px(r.ce)}</button></td>
+        <td class="strike">${r.strike}</td>
+        <td class="${peItm ? "itm" : ""}"><button type="button" class="pxb pe ${peSel ? "sel" : ""}" data-strike="${r.strike}" data-type="PE" data-ltp="${esc(r.pe)}" ${r.pe == null ? "disabled" : ""}>${px(r.pe)}</button></td>
+        <td class="iv ${peItm ? "itm" : ""}">${iv(r.pe_iv)}</td>
+        <td class="oi p ${peItm ? "itm" : ""}"><i style="width:${pw}%"></i><span>${fmtOi(r.pe_oi) || "—"}</span></td>
+      </tr>`;
+    }).join("");
+    body.querySelector("tr.atm")?.scrollIntoView({ block: "center" });
+  };
+
+  document.addEventListener("keydown", e => {
+    const tag = (e.target?.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select" || e.target?.isContentEditable) return;
+    if (e.key === "o" || e.key === "O") { e.preventDefault(); openChain(); }
+  });
+
+  let lastChainRef = null;
+  setInterval(() => {
+    if (chain !== lastChainRef) { lastChainRef = chain; renderWatch(); if ($("chainModal")?.classList.contains("open")) renderChain(); }
+    renderRisk();
+  }, 1000);
+})();
+
 </script>
 </body>
 </html>
