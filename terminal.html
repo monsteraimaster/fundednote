@@ -789,7 +789,7 @@ html,body{background:var(--bg)}
 .ind-chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 4px 0 8px;border:1px solid var(--line);border-radius:6px;font-size:.64rem;color:var(--muted);font-family:'IBM Plex Mono',monospace;white-space:nowrap}
 .ind-chip button{border:0;background:transparent;color:var(--muted);font-size:.85rem;line-height:1;padding:0 3px;cursor:pointer}
 .ind-chip button:hover{color:var(--red)}
-.draw-bar{position:absolute;left:6px;top:8px;z-index:5;display:flex;flex-direction:column;gap:2px;padding:3px;background:rgba(20,25,34,.92);border:1px solid #2A3140;border-radius:8px}
+.draw-bar{position:absolute;left:6px;top:8px;z-index:5;display:flex;flex-direction:column;gap:2px;padding:3px;max-height:calc(100% - 16px);overflow-y:auto;background:rgba(20,25,34,.92);border:1px solid #2A3140;border-radius:8px}
 .draw-bar button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:#8B93A7;cursor:pointer}
 .draw-bar button:hover{background:#1E2533;color:var(--ink)}
 .draw-bar button.on{background:var(--blue);color:#fff}
@@ -1154,7 +1154,10 @@ const DEFAULT_AMT = 10000;
 let activeAmtPill = null;
 
 function maxLots() {
-  return maxLotsForLevel(acct?.level);
+  const n = maxLotsForLevel(acct?.level);
+  // place-order halves the cap on expiry day (IST date == chain expiry).
+  const istToday = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
+  return chain?.expiry === istToday ? Math.max(1, Math.floor(n / 2)) : n;
 }
 
 /** Rupees the trader wants to put into the next buy. Lots are derived, never shown. */
@@ -1501,7 +1504,9 @@ function autoPickForBuy(type) {
   if (spend < 5) {
     return { ok: false, reason: `Premium budget khatam (available ${inr(maxPremiumSpend())}). Position band karo.` };
   }
-  const sized = px => Math.min(maxLots(), Math.floor(spend / (px * lotSize())));
+  // Size on the backend fill price (LTP + 0.05% slippage, rounded up to 0.05) so the fill stays within the amount.
+  const fillPx = px => Math.ceil(px * 1.0005 * 20) / 20 + 0.05;
+  const sized = px => Math.min(maxLots(), Math.floor(spend / (fillPx(px) * lotSize())));
 
   if (manualPick?.type === type) {
     const row = chain.strikes.find(s => s.strike === manualPick.strike);
@@ -1644,9 +1649,6 @@ $("bAmt").addEventListener("input", () => {
   try { localStorage.setItem(AMT_KEY, String(amountValue())); } catch (_) {}
   syncAmtUi();
   updateTicket();
-});
-$("bAmt").addEventListener("blur", () => {
-  if (amountValue() <= 0) setAmount(DEFAULT_AMT);
 });
 $("amtMinus").addEventListener("click", () => setAmount(Math.max(AMT_STEP, amountValue() - AMT_STEP)));
 $("amtPlus").addEventListener("click", () => setAmount(amountValue() + AMT_STEP));
