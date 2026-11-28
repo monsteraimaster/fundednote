@@ -1259,8 +1259,8 @@ function closeChain() {
   $("chainOverlay").classList.remove("open");
   $("chainModal").classList.remove("open");
 }
-$("btnChain").addEventListener("click", openChain);
-$("openChainFromTicket").addEventListener("click", openChain);
+$("btnChain").addEventListener("click", () => openChain());
+$("openChainFromTicket").addEventListener("click", () => openChain());
 $("chainClose").addEventListener("click", closeChain);
 $("chainOverlay").addEventListener("click", closeChain);
 
@@ -2548,8 +2548,11 @@ init().catch(e => {
         <td class="oi p ${peItm ? "itm" : ""}"><i style="width:${pw}%"></i><span>${fmtOi(r.pe_oi) || "—"}</span></td>
       </tr>`;
     }).join("");
-    body.querySelector("tr.atm")?.scrollIntoView({ block: "center" });
+    if (chainJustOpened) { chainJustOpened = false; body.querySelector("tr.atm")?.scrollIntoView({ block: "center" }); }
   };
+  let chainJustOpened = false;
+  const baseOpenChain = openChain;
+  openChain = function () { chainJustOpened = true; baseOpenChain(); };
 
   document.addEventListener("keydown", e => {
     const tag = (e.target?.tagName || "").toLowerCase();
