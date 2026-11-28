@@ -1672,6 +1672,7 @@ async function executeBuy({ lots, sl, tgt }) {
       nLots = again.lots;
       data = await placeOrderOnce({ lots: nLots, sl, tgt });
     }
+    if (manualPick && sel && manualPick.type === sel.type && manualPick.strike === sel.strike) manualPick = null;
 
     const localPos = data.position || {
       id: data.position_id,
@@ -1761,7 +1762,6 @@ async function instantBuy(side) {
   }
 
   flashAct(side === "CE" ? "btnBuyCe" : "btnBuyPe");
-  manualPick = null;
   await executeBuy({ lots: picked.lots, sl: null, tgt: null });
 }
 
