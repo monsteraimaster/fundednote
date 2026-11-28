@@ -24,7 +24,9 @@ begin
 end;
 $$;
 
--- A holiday added inside an open challenge window pushes its deadline one trading day later.
+-- Holidays added inside an open challenge window push its deadline out. The deadline is
+-- recomputed from the start time (accounts are created when the window starts), so bulk
+-- imports and purchases made after 09:15 on the holiday are counted exactly once.
 create or replace function public.market_holiday_extend_challenges()
 returns trigger
 language plpgsql
@@ -32,16 +34,19 @@ security definer
 set search_path = public
 as $$
 begin
-  if extract(isodow from new.day) >= 6 or new.day < (now() at time zone 'Asia/Kolkata')::date then
-    return new;
-  end if;
   update accounts a
-  set expires_at = public.challenge_expires_at(a.expires_at, 1)
-  where a.phase = 'challenge' and a.status = 'active'
+  set expires_at = public.challenge_expires_at(a.created_at, greatest(1, floor(coalesce(l.challenge_days, 5))::int))
+  from level_config l
+  where l.level = a.level
+    and a.phase = 'challenge' and a.status = 'active'
     and a.expires_at > now()
-    and (a.created_at at time zone 'Asia/Kolkata')::date <= new.day
-    and (a.expires_at at time zone 'Asia/Kolkata')::date >= new.day;
-  return new;
+    and exists (
+      select 1 from new_holidays h
+      where h.day between (a.created_at at time zone 'Asia/Kolkata')::date
+                      and (a.expires_at at time zone 'Asia/Kolkata')::date
+    )
+    and public.challenge_expires_at(a.created_at, greatest(1, floor(coalesce(l.challenge_days, 5))::int)) > a.expires_at;
+  return null;
 end;
 $$;
 revoke all on function public.market_holiday_extend_challenges() from public, anon, authenticated;
@@ -49,4 +54,5 @@ revoke all on function public.market_holiday_extend_challenges() from public, an
 drop trigger if exists market_holiday_extend_challenges on public.market_holidays;
 create trigger market_holiday_extend_challenges
 after insert on public.market_holidays
-for each row execute function public.market_holiday_extend_challenges();
+referencing new table as new_holidays
+for each statement execute function public.market_holiday_extend_challenges();
