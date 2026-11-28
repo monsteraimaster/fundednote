@@ -10,7 +10,7 @@ export type FulfillInput = {
 };
 
 export type FulfillResult =
-  | { ok: true; status: "paid" | "already" | "limit"; redirect: string }
+  | { ok: true; status: "paid" | "already" | "limit" | "processing"; redirect: string }
   | { ok: false; status: "banned" | "missing" | "unknown" | "error"; redirect: string; message: string };
 
 export async function fulfillPaidOrder(input: FulfillInput): Promise<FulfillResult> {
@@ -85,6 +85,9 @@ export async function fetchRazorpay(path: string): Promise<Record<string, unknow
   return data;
 }
 
+const CLAIM_PREFIX = "claim:";
+const CLAIM_STALE_MS = 10 * 60 * 1000;
+
 async function fulfillRow(
   supabase: SupabaseClient,
   siteUrl: string,
@@ -104,16 +107,30 @@ async function fulfillRow(
 
   // Atomic claim: verify-payment and razorpay-webhook can race on the same order.
   // Only the caller that flips razorpay_payment_id from NULL gets to create the account.
-  const claimToken = ctx.paymentId || `order:${ctx.orderId}`;
-  const { data: claimed } = await supabase
-    .from("payments")
-    .update({ razorpay_payment_id: claimToken, razorpay_order_id: ctx.orderId })
-    .eq("id", existingPay.id)
-    .is("razorpay_payment_id", null)
-    .not("status", "in", "(paid,paid_limit_exceeded)")
-    .select("id");
+  // The token carries its claim time so a claim left by a crashed/timed-out run can be taken over.
+  const claimToken = `${CLAIM_PREFIX}${Date.now()}:${ctx.paymentId || ctx.orderId}`;
+  const claimQuery = () =>
+    supabase
+      .from("payments")
+      .update({ razorpay_payment_id: claimToken, razorpay_order_id: ctx.orderId })
+      .eq("id", existingPay.id)
+      .not("status", "in", "(paid,paid_limit_exceeded)");
+  let { data: claimed } = await claimQuery().is("razorpay_payment_id", null).select("id");
   if (!claimed?.length) {
-    return { ok: true, status: "already", redirect: `${siteUrl}/dashboard?paid=1` };
+    const { data: cur } = await supabase.from("payments")
+      .select("status, razorpay_payment_id").eq("id", existingPay.id).maybeSingle();
+    const held = String(cur?.razorpay_payment_id ?? "");
+    if (!cur || cur.status === "paid" || cur.status === "paid_limit_exceeded" || !held.startsWith(CLAIM_PREFIX)) {
+      return { ok: true, status: "already", redirect: `${siteUrl}/dashboard?paid=1` };
+    }
+    const heldAt = Number(held.slice(CLAIM_PREFIX.length).split(":")[0]) || 0;
+    if (Date.now() - heldAt < CLAIM_STALE_MS) {
+      return { ok: true, status: "processing", redirect: `${siteUrl}/dashboard?paid=1` };
+    }
+    ({ data: claimed } = await claimQuery().eq("razorpay_payment_id", held).select("id"));
+    if (!claimed?.length) {
+      return { ok: true, status: "processing", redirect: `${siteUrl}/dashboard?paid=1` };
+    }
   }
 
   const release = async () => {

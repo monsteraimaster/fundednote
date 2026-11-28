@@ -77,7 +77,8 @@ Deno.serve(async (req) => {
 
     console.log("razorpay-webhook fulfill", result.status, orderId);
     // Non-2xx makes Razorpay retry transient failures (user/account create errors).
-    if (!result.ok && result.status === "error") {
+    // "processing": another run holds the claim — make Razorpay retry so a crashed run gets picked up.
+    if ((!result.ok && result.status === "error") || result.status === "processing") {
       return new Response("fulfill failed", { status: 500 });
     }
     return new Response("ok", { status: 200 });
