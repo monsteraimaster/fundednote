@@ -106,7 +106,8 @@ async function collectIssues(admin: SupabaseClient, recovered: string[]): Promis
   }
 
   // ---- 2. Market data / cron-monitor stale (Mon–Fri 9:20–15:25 IST) ----
-  if (isMarketHours(now)) {
+  // cron-monitor runs until 15:35 (square-off from 15:20), so the heartbeat check covers the 15:30 watchdog run too.
+  if (isMarketHours(now, 15 * 60 + 35)) {
     const { data: hb } = await admin.from("app_config")
       .select("updated_at").eq("key", "cron_monitor_heartbeat").maybeSingle();
     const hbMin = hb?.updated_at ? (now - new Date(hb.updated_at).getTime()) / 60000 : Infinity;
@@ -117,6 +118,8 @@ async function collectIssues(admin: SupabaseClient, recovered: string[]): Promis
         detail: `Last run ${Number.isFinite(hbMin) ? Math.round(hbMin) + " min ago" : "never"}. SL/target/breach/square-off checks are NOT running — check cron.job / cron.job_run_details.`,
       });
     }
+  }
+  if (isMarketHours(now)) {
     const { data: lp } = await admin.from("live_prices")
       .select("updated_at").order("updated_at", { ascending: false }).limit(1).maybeSingle();
     const ageMin = lp?.updated_at ? (now - new Date(lp.updated_at).getTime()) / 60000 : Infinity;
@@ -280,11 +283,11 @@ async function sendEmail(subject: string, html: string): Promise<boolean> {
   return res.ok;
 }
 
-function isMarketHours(now: number): boolean {
+function isMarketHours(now: number, endMins = 15 * 60 + 25): boolean {
   const ist = new Date(now + IST_OFFSET_MS);
   const day = ist.getUTCDay();
   const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
-  return day >= 1 && day <= 5 && mins >= 9 * 60 + 20 && mins <= 15 * 60 + 25;
+  return day >= 1 && day <= 5 && mins >= 9 * 60 + 20 && mins <= endMins;
 }
 
 function jwtExp(token: string): number | null {
