@@ -68,13 +68,17 @@ Deno.serve(async (req) => {
     const closed: string[] = [];
 
     // ---- Helper: ek position close karo ----
-    async function closePosition(p: any, acct: any, exitPrice: number, reason: string) {
-      const LOT = cfgOf(acct.level).lot_size;
+    // One DB transaction: close + credit. Returns false if the trader (close-position) already closed/resized it.
+    async function closePosition(p: any, acct: any, exitPrice: number, reason: string): Promise<boolean> {
+      const LOT = Number(cfgOf(acct.level)?.lot_size ?? 65);
       const { netPnl: pnl } = netRealizedPnl(Number(p.avg_entry), exitPrice, Number(p.lots), LOT);
-      await admin.from("positions").update({
-        is_open: false, exit_price: exitPrice, realized_pnl: pnl,
-        exit_reason: reason, closed_at: new Date().toISOString(),
-      }).eq("id", p.id);
+      const { data: nb, error: closeErr } = await admin.rpc("close_position_atomic", {
+        p_position_id: p.id, p_expected_lots: Number(p.lots), p_close_lots: Number(p.lots),
+        p_exit_price: exitPrice, p_pnl: pnl, p_reason: reason,
+      });
+      if (closeErr) console.error("close_position_atomic failed", p.id, closeErr);
+      if (closeErr || nb == null) return false;
+      acct.balance = Number(nb);
       await admin.from("orders").insert({
         account_id: p.account_id, instrument_id: p.instrument_id,
         side: "sell", order_type: "market", lots: p.lots,
@@ -86,9 +90,9 @@ Deno.serve(async (req) => {
         .select("*").eq("account_id", p.account_id).eq("trade_date", dateStr).maybeSingle();
       if (ds) await admin.from("daily_stats").update({ day_pnl: (ds.day_pnl ?? 0) + pnl }).eq("account_id", p.account_id).eq("trade_date", dateStr);
       else await admin.from("daily_stats").insert({ account_id: p.account_id, trade_date: dateStr, day_pnl: pnl, trades_count: 0 });
-      acct.balance += pnl; // local update for subsequent checks
       closed.push(`${p.id.slice(0,8)}:${reason}:${pnl}`);
       await admin.from("audit_log").insert({ account_id: p.account_id, event: "auto_close", detail: { position: p.id, exit: exitPrice, pnl, reason } });
+      return true;
     }
 
     // ---- 3. Position-level checks (SL / Target / Square-off) ----
@@ -106,6 +110,9 @@ Deno.serve(async (req) => {
     for (const acct of accounts ?? []) {
       const cfg = cfgOf(acct.level); if (!cfg) continue;
       const LOT = cfg.lot_size;
+      // Fresh balance: close-position may have credited P&L since the batch read above.
+      const { data: freshAcct } = await admin.from("accounts").select("balance").eq("id", acct.id).maybeSingle();
+      if (freshAcct) acct.balance = Number(freshAcct.balance);
       const { data: stillOpen } = await admin.from("positions")
         .select("*").eq("account_id", acct.id).eq("is_open", true);
       const unrealized = (stillOpen ?? []).reduce((s, p) => {
@@ -133,13 +140,20 @@ Deno.serve(async (req) => {
         reason = `Max Drawdown breach: ₹${dd.toFixed(0)} >= ₹${ddLim.toFixed(0)} (${ddPct}%)`;
       }
 
-      // Breach → sab positions band
-      if (status === "failed" && wasLive) {
+      // Breach (or leftovers on an already-failed account) → sab positions band.
+      // No quote → skip; next run retries. Resized concurrently → retry with fresh lots.
+      if (status === "failed") {
         for (const p of stillOpen ?? []) {
-          const l = px.get(p.instrument_id) ?? p.avg_entry;
-          await closePosition(p, acct, l, "rule_breach");
+          const l = px.get(p.instrument_id);
+          if (l === undefined || l <= 0) continue;
+          let cur = p;
+          for (let attempt = 0; attempt < 3 && cur; attempt++) {
+            if (await closePosition(cur, acct, l, "rule_breach")) break;
+            const { data: fresh } = await admin.from("positions").select("*").eq("id", p.id).eq("is_open", true).maybeSingle();
+            cur = fresh;
+          }
         }
-        await admin.from("audit_log").insert({ account_id: acct.id, event: "account_failed", detail: { reason } });
+        if (wasLive) await admin.from("audit_log").insert({ account_id: acct.id, event: "account_failed", detail: { reason } });
       }
 
       // PASS → funded when challenge is flat and targets met
@@ -162,12 +176,16 @@ Deno.serve(async (req) => {
       }
 
       await admin.from("accounts").update({
-        balance: acct.balance,
         equity: acct.balance + ((status === "failed" || status === "passed") ? 0 : unrealized),
         status,
         result_reason: reason,
       }).eq("id", acct.id);
 
+      if (passed) {
+        const { data: existingFunded } = await admin.from("accounts")
+          .select("id").eq("parent_account_id", acct.id).limit(1);
+        if (existingFunded?.length) passed = false;
+      }
       if (passed) {
         const profit = acct.balance - acct.initial_balance;
         const target = acct.initial_balance * (cfg.profit_target_pct / 100);
@@ -193,6 +211,6 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ ok: true, closed, squareOff: isSquareOffTime }), { status: 200 });
   } catch (e) {
     console.error(e);
-    return new Response("error: " + e.message, { status: 500 });
+    return new Response("error: " + (e as Error).message, { status: 500 });
   }
 });

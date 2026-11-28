@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 export type FulfillInput = {
   orderId: string;
@@ -10,19 +10,29 @@ export type FulfillInput = {
 };
 
 export type FulfillResult =
-  | { ok: true; status: "paid" | "already" | "limit"; redirect: string }
+  | { ok: true; status: "paid" | "already" | "limit" | "processing"; redirect: string }
   | { ok: false; status: "banned" | "missing" | "unknown" | "error"; redirect: string; message: string };
 
 export async function fulfillPaidOrder(input: FulfillInput): Promise<FulfillResult> {
   const siteUrl = (Deno.env.get("SITE_URL") ?? "https://fundednote.in").replace(/\/$/, "");
-  const email = String(input.email || "").trim().toLowerCase();
-  const level = Number(input.level);
-  const phone = String(input.phone || "").replace(/\D/g, "").slice(-10);
-  const firstname = String(input.name || "Trader").trim().slice(0, 60) || "Trader";
   const orderId = String(input.orderId || "");
   const paymentId = String(input.paymentId || "");
 
-  if (!email || !level || !orderId) {
+  if (!orderId) {
+    return { ok: false, status: "missing", redirect: `${siteUrl}/?pay=missing`, message: "missing data" };
+  }
+
+  // Buyer details come from the server-created Razorpay order (notes) when available, not the browser.
+  const order = await fetchRazorpay(`/orders/${encodeURIComponent(orderId)}`).catch((e) => {
+    console.warn("Razorpay order fetch failed:", e);
+    return null;
+  });
+  const notes = (order?.notes ?? {}) as Record<string, string>;
+  const email = String(notes.email || input.email || "").trim().toLowerCase();
+  const phone = String(notes.phone || input.phone || "").replace(/\D/g, "").slice(-10);
+  const firstname = String(notes.name || input.name || "Trader").trim().slice(0, 60) || "Trader";
+
+  if (!email) {
     return { ok: false, status: "missing", redirect: `${siteUrl}/?pay=missing`, message: "missing data" };
   }
 
@@ -33,34 +43,53 @@ export async function fulfillPaidOrder(input: FulfillInput): Promise<FulfillResu
 
   const { data: existingPay } = await supabase
     .from("payments")
-    .select("id, status, level")
+    .select("id, status, level, razorpay_payment_id")
     .eq("razorpay_order_id", orderId)
     .maybeSingle();
 
-  if (!existingPay) {
+  let row = existingPay;
+  if (!row) {
     // Fallback: receipt stored in payu_txnid during create-order
     const { data: byReceipt } = await supabase
       .from("payments")
-      .select("id, status, level")
+      .select("id, status, level, razorpay_payment_id")
       .eq("payu_txnid", orderId)
       .maybeSingle();
-    if (!byReceipt) {
-      return { ok: false, status: "unknown", redirect: `${siteUrl}/?pay=unknown`, message: "unknown order" };
-    }
-    return fulfillRow(supabase, siteUrl, byReceipt, {
-      email, firstname, phone, level: level || byReceipt.level, orderId, paymentId,
-    });
+    row = byReceipt;
+  }
+  if (!row) {
+    return { ok: false, status: "unknown", redirect: `${siteUrl}/?pay=unknown`, message: "unknown order" };
   }
 
-  return fulfillRow(supabase, siteUrl, existingPay, {
-    email, firstname, phone, level: level || existingPay.level, orderId, paymentId,
-  });
+  // Level is always the one priced at create-order time (payments row), never the client value.
+  const level = Number(row.level);
+  if (!level) {
+    return { ok: false, status: "missing", redirect: `${siteUrl}/?pay=missing`, message: "missing level" };
+  }
+
+  return fulfillRow(supabase, siteUrl, row, { email, firstname, phone, level, orderId, paymentId });
 }
 
+/** Razorpay REST GET with server keys. Returns null if keys are not configured. */
+export async function fetchRazorpay(path: string): Promise<Record<string, unknown> | null> {
+  const keyId = Deno.env.get("RAZORPAY_KEY_ID");
+  const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET");
+  if (!keyId || !keySecret) return null;
+  const res = await fetch(`https://api.razorpay.com/v1${path}`, {
+    headers: { Authorization: `Basic ${btoa(`${keyId}:${keySecret}`)}` },
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(`Razorpay ${path} → ${res.status}`);
+  return data;
+}
+
+const CLAIM_PREFIX = "claim:";
+const CLAIM_STALE_MS = 10 * 60 * 1000;
+
 async function fulfillRow(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient,
   siteUrl: string,
-  existingPay: { id: string; status: string; level: number },
+  existingPay: { id: string; status: string; level: number; razorpay_payment_id?: string | null },
   ctx: {
     email: string;
     firstname: string;
@@ -74,9 +103,58 @@ async function fulfillRow(
     return { ok: true, status: "already", redirect: `${siteUrl}/dashboard?paid=1` };
   }
 
+  // Atomic claim: verify-payment, razorpay-webhook and cron-watchdog can race on the same order.
+  // Only the caller that flips razorpay_payment_id from NULL gets to create the account.
+  // The token carries its claim time so a claim left by a crashed/timed-out run can be taken over.
+  const claimToken = `${CLAIM_PREFIX}${Date.now()}:${ctx.paymentId || ctx.orderId}`;
+  const claimQuery = () =>
+    supabase
+      .from("payments")
+      .update({ razorpay_payment_id: claimToken, razorpay_order_id: ctx.orderId })
+      .eq("id", existingPay.id)
+      .not("status", "in", "(paid,paid_limit_exceeded)");
+  let { data: claimed } = await claimQuery().is("razorpay_payment_id", null).select("id");
+  if (!claimed?.length) {
+    const { data: cur } = await supabase.from("payments")
+      .select("status, razorpay_payment_id").eq("id", existingPay.id).maybeSingle();
+    const held = String(cur?.razorpay_payment_id ?? "");
+    if (!cur || cur.status === "paid" || cur.status === "paid_limit_exceeded" || !held.startsWith(CLAIM_PREFIX)) {
+      return { ok: true, status: "already", redirect: `${siteUrl}/dashboard?paid=1` };
+    }
+    const heldAt = Number(held.slice(CLAIM_PREFIX.length).split(":")[0]) || 0;
+    if (Date.now() - heldAt < CLAIM_STALE_MS) {
+      return { ok: true, status: "processing", redirect: `${siteUrl}/dashboard?paid=1` };
+    }
+    ({ data: claimed } = await claimQuery().eq("razorpay_payment_id", held).select("id"));
+    if (!claimed?.length) {
+      return { ok: true, status: "processing", redirect: `${siteUrl}/dashboard?paid=1` };
+    }
+  }
+
+  // A previous run may have created the account and died before marking the payment paid.
+  const { data: prevAcct } = await supabase.from("accounts")
+    .select("id, user_id").eq("payment_id", existingPay.id).limit(1).maybeSingle();
+  if (prevAcct) {
+    await supabase.from("payments").update({
+      status: "paid", user_id: prevAcct.user_id, razorpay_order_id: ctx.orderId,
+      razorpay_payment_id: ctx.paymentId || null,
+    }).eq("id", existingPay.id);
+    await creditAffiliate(supabase, existingPay.id);
+    return { ok: true, status: "already", redirect: `${siteUrl}/dashboard?paid=1` };
+  }
+
+  const release = async () => {
+    await supabase.from("payments")
+      .update({ razorpay_payment_id: null })
+      .eq("id", existingPay.id)
+      .eq("razorpay_payment_id", claimToken)
+      .not("status", "in", "(paid,paid_limit_exceeded)");
+  };
+
   // Resolve auth user: profile by email → create → if already exists (Google login), reuse auth user
   const resolved = await resolveOrCreateUser(supabase, ctx);
   if (!resolved.ok) {
+    await release();
     return {
       ok: false,
       status: resolved.status,
@@ -99,22 +177,9 @@ async function fulfillRow(
       razorpay_order_id: ctx.orderId,
       razorpay_payment_id: ctx.paymentId || null,
     }).eq("id", existingPay.id);
-    await supabase.rpc("credit_affiliate_commission", { p_payment_id: existingPay.id }).catch((e) =>
-      console.error("affiliate commission (limit):", e)
-    );
+    await creditAffiliate(supabase, existingPay.id);
     return { ok: true, status: "limit", redirect: `${siteUrl}/dashboard?pay=limit` };
   }
-
-  await supabase.from("payments").update({
-    status: "paid",
-    user_id: userId,
-    razorpay_order_id: ctx.orderId,
-    razorpay_payment_id: ctx.paymentId || null,
-  }).eq("id", existingPay.id);
-
-  await supabase.rpc("credit_affiliate_commission", { p_payment_id: existingPay.id }).catch((e) =>
-    console.error("affiliate commission:", e)
-  );
 
   const { data: cfg } = await supabase
     .from("level_config")
@@ -122,6 +187,7 @@ async function fulfillRow(
     .eq("level", ctx.level)
     .single();
   if (!cfg) {
+    await release();
     return { ok: false, status: "error", redirect: `${siteUrl}/?pay=error`, message: "config missing" };
   }
   const size = Number(cfg.account_size);
@@ -139,10 +205,25 @@ async function fulfillRow(
     expires_at: new Date(Date.now() + Number(cfg.challenge_days) * 86400000).toISOString(),
   }).select("id").single();
 
-  if (accErr) {
+  if (accErr || !account) {
     console.error("Account create failed:", accErr);
+    await release();
     return { ok: false, status: "error", redirect: `${siteUrl}/?pay=error`, message: "account create failed" };
   }
+
+  // Mark paid only after the account exists, so a failure above can be retried.
+  const { error: paidErr } = await supabase.from("payments").update({
+    status: "paid",
+    user_id: userId,
+    razorpay_order_id: ctx.orderId,
+    razorpay_payment_id: ctx.paymentId || null,
+  }).eq("id", existingPay.id);
+  if (paidErr) {
+    // Account exists and is linked by payment_id; a retry reuses it and marks paid.
+    console.error("mark paid failed:", paidErr);
+    return { ok: false, status: "error", redirect: `${siteUrl}/?pay=error`, message: "mark paid failed" };
+  }
+  await creditAffiliate(supabase, existingPay.id);
 
   await supabase.from("audit_log").insert({
     account_id: account.id,
@@ -170,9 +251,14 @@ async function fulfillRow(
   return { ok: true, status: "paid", redirect: `${siteUrl}/dashboard?paid=1` };
 }
 
+async function creditAffiliate(supabase: SupabaseClient, paymentId: string) {
+  const { error } = await supabase.rpc("credit_affiliate_commission", { p_payment_id: paymentId });
+  if (error) console.error("affiliate commission:", error);
+}
+
 /** Find or create auth user + profile. Handles Google users who exist in auth but lack profiles.email. */
 async function resolveOrCreateUser(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient,
   ctx: { email: string; firstname: string; phone: string },
 ): Promise<
   | { ok: true; userId: string }

@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
     const email = String(body.email || "").trim().toLowerCase();
     const name = String(body.name || "Trader");
     const phone = String(body.phone || "");
-    const level = Number(body.level);
+    const level = Number(body.level) || 0;
 
     if (!orderId || !paymentId || !signature) {
       return json({ error: "Missing Razorpay payment fields" }, 400);

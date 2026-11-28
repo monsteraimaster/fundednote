@@ -69,21 +69,19 @@ Deno.serve(async (req) => {
     const exitPrice = Number(px.ltp);
 
     const { netPnl: pnl } = netRealizedPnl(Number(pos.avg_entry), exitPrice, closeLots, LOT_SIZE);
-    const newBalance = acct.balance + pnl;
     const closedAt = new Date().toISOString();
 
-    const posUpdate = isPartial
-      ? admin.from("positions").update({ lots: Number(pos.lots) - closeLots }).eq("id", position_id)
-      : admin.from("positions").update({
-        is_open: false,
-        exit_price: exitPrice,
-        realized_pnl: pnl,
-        exit_reason: reason || "manual",
-        closed_at: closedAt,
-      }).eq("id", position_id);
+    // Close/reduce position + credit balance in one DB transaction.
+    // null → already closed/resized (double click, concurrent cron-monitor).
+    const { data: nb, error: closeErr } = await admin.rpc("close_position_atomic", {
+      p_position_id: position_id, p_expected_lots: Number(pos.lots), p_close_lots: closeLots,
+      p_exit_price: exitPrice, p_pnl: pnl, p_reason: reason || "manual",
+    });
+    if (closeErr) return json({ error: "Position close fail: " + closeErr.message }, 500);
+    if (nb == null) return json({ error: "Position already closed / modified — refresh karo" }, 409);
+    const newBalance = Number(nb);
 
-    const [posUpRes, orderInsRes] = await Promise.all([
-      posUpdate,
+    const [orderInsRes] = await Promise.all([
       admin.from("orders").insert({
         account_id: pos.account_id,
         instrument_id: pos.instrument_id,
@@ -96,7 +94,6 @@ Deno.serve(async (req) => {
         filled_at: closedAt,
       }),
     ]);
-    if (posUpRes.error) return json({ error: "Exit save fail: " + posUpRes.error.message }, 500);
     if (orderInsRes.error) console.error("sell order insert", orderInsRes.error);
 
     const ist = new Date(Date.now() + 5.5 * 3600000);
@@ -132,7 +129,17 @@ Deno.serve(async (req) => {
     const profit = newBalance - acct.initial_balance;
     const target = acct.initial_balance * (cfg.profit_target_pct / 100);
     let passed = false;
-    if (acct.phase === "challenge" && status === "active" && profit >= target) {
+    const { count: stillOpenCount } = await admin.from("positions")
+      .select("id", { count: "exact", head: true })
+      .eq("account_id", pos.account_id).eq("is_open", true);
+    // Concurrent closes (Exit All): only the close that settled last judges the pass, on the final balance.
+    let settledLast = !stillOpenCount;
+    if (settledLast) {
+      const { data: finalAcct } = await admin.from("accounts").select("balance").eq("id", pos.account_id).maybeSingle();
+      settledLast = !!finalAcct && Number(finalAcct.balance) === newBalance;
+    }
+    // Pass only when flat — otherwise remaining positions would be orphaned on a passed account.
+    if (acct.phase === "challenge" && status === "active" && profit >= target && settledLast) {
       const tradingDaysOk = acct.trading_days >= cfg.min_trading_days;
       const consistencyOk = bestDay <= profit * (cfg.consistency_max_day_pct / 100) || profit <= 0;
       if (tradingDaysOk && consistencyOk) {
@@ -143,13 +150,13 @@ Deno.serve(async (req) => {
       }
     }
 
-    await admin.from("accounts").update({
-      balance: newBalance,
-      equity: newBalance,
-      best_day_profit: bestDay,
-      status,
-      result_reason: resultReason,
-    }).eq("id", pos.account_id);
+    // Write status only when this close changed it, so a concurrent close's pass/fail isn't reverted with a stale value.
+    const acctUpdate: Record<string, unknown> = { equity: newBalance, best_day_profit: bestDay };
+    if (status !== acct.status) {
+      acctUpdate.status = status;
+      acctUpdate.result_reason = resultReason;
+    }
+    await admin.from("accounts").update(acctUpdate).eq("id", pos.account_id);
 
     // Copy/news cluster: ≥3 traders same instrument sell within 20s → fail
     let clusterSelfFailed = false;
@@ -180,6 +187,11 @@ Deno.serve(async (req) => {
       }
 
       if (passed) {
+        const { data: existingFunded } = await admin.from("accounts")
+          .select("id").eq("parent_account_id", acct.id).limit(1);
+        if (existingFunded?.length) passed = false;
+      }
+      if (passed) {
         await admin.from("accounts").insert({
           user_id: acct.user_id,
           level: acct.level,
@@ -201,18 +213,30 @@ Deno.serve(async (req) => {
       if (status === "failed" && !clusterSelfFailed) {
         const { data: others } = await admin.from("positions")
           .select("id, instrument_id, avg_entry, lots").eq("account_id", pos.account_id).eq("is_open", true);
+        // Leftovers that fail here (no quote / concurrent resize) are swept by cron-monitor.
         for (const o of others ?? []) {
           const { data: opx } = await admin.from("live_prices").select("ltp").eq("instrument_id", o.instrument_id)
-            .single();
-          const oExit = Number(opx?.ltp ?? o.avg_entry);
-          const { netPnl: oPnl } = netRealizedPnl(Number(o.avg_entry), oExit, Number(o.lots), LOT_SIZE);
-          await admin.from("positions").update({
-            is_open: false,
-            exit_price: oExit,
-            realized_pnl: oPnl,
-            exit_reason: "rule_breach",
-            closed_at: new Date().toISOString(),
-          }).eq("id", o.id);
+            .maybeSingle();
+          const oExit = Number(opx?.ltp);
+          if (!Number.isFinite(oExit) || oExit <= 0) continue;
+          let lots = Number(o.lots);
+          for (let attempt = 0; attempt < 3 && lots > 0; attempt++) {
+            const { netPnl: oPnl } = netRealizedPnl(Number(o.avg_entry), oExit, lots, LOT_SIZE);
+            const { data: ob, error: oErr } = await admin.rpc("close_position_atomic", {
+              p_position_id: o.id, p_expected_lots: lots, p_close_lots: lots,
+              p_exit_price: oExit, p_pnl: oPnl, p_reason: "rule_breach",
+            });
+            if (oErr) { console.error("breach close failed", o.id, oErr); break; }
+            if (ob != null) {
+              await admin.from("orders").insert({
+                account_id: pos.account_id, instrument_id: o.instrument_id, side: "sell", order_type: "market",
+                lots, status: "filled", fill_price: oExit, market_ltp_at_fill: oExit, filled_at: new Date().toISOString(),
+              });
+              break;
+            }
+            const { data: fresh } = await admin.from("positions").select("lots, is_open").eq("id", o.id).maybeSingle();
+            lots = fresh?.is_open ? Number(fresh.lots) : 0;
+          }
         }
         await admin.from("audit_log").insert({
           account_id: pos.account_id,

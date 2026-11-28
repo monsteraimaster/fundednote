@@ -2232,7 +2232,7 @@ async function init() {
     const res = await FN.myAccounts(db, s.user.id);
     data = (res.data || []).filter(a => {
       const st = String(a.status || "").toLowerCase();
-      return !["failed", "disqualified", "banned", "expired"].includes(st);
+      return !["failed", "disqualified", "banned", "expired", "frozen", "passed"].includes(st);
     });
   }
   if (!data?.length) {
