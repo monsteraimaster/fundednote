@@ -44,6 +44,7 @@ Deno.serve(async (req) => {
         `${critical ? "🚨" : "⚠️"} Funded Note: ${toSend.length} alert(s)${recovered.length ? `, ${recovered.length} auto-fixed` : ""}`,
         issuesHtml(toSend, recovered),
       );
+      if (sent) await markSent(admin, toSend);
     }
     return json({ ok: true, issues: issues.length, emailed: toSend.length, recovered, sent });
   } catch (e) {
@@ -186,7 +187,7 @@ async function collectIssues(admin: SupabaseClient, recovered: string[]): Promis
   return issues;
 }
 
-/** Returns issues that should be emailed now; records state; clears resolved issues. */
+/** Returns issues that should be emailed now; clears resolved issues. Caller records sends via markSent. */
 async function dedupe(admin: SupabaseClient, issues: Issue[]): Promise<Issue[]> {
   const repeatH = Number(Deno.env.get("ALERT_REPEAT_HOURS") ?? 6) || 6;
   const keys = issues.map((i) => i.key);
@@ -196,14 +197,13 @@ async function dedupe(admin: SupabaseClient, issues: Issue[]): Promise<Issue[]> 
   if (stale.length) await admin.from("alert_state").delete().in("key", stale);
 
   const now = Date.now();
-  const due = issues.filter((i) => !last.has(i.key) || now - (last.get(i.key) ?? 0) > repeatH * 3600000);
-  if (due.length) {
-    await admin.from("alert_state").upsert(
-      due.map((i) => ({ key: i.key, last_sent: new Date(now).toISOString() })),
-      { onConflict: "key" },
-    );
-  }
-  return due;
+  return issues.filter((i) => !last.has(i.key) || now - (last.get(i.key) ?? 0) > repeatH * 3600000);
+}
+
+async function markSent(admin: SupabaseClient, sent: Issue[]): Promise<void> {
+  if (!sent.length) return;
+  const at = new Date().toISOString();
+  await admin.from("alert_state").upsert(sent.map((i) => ({ key: i.key, last_sent: at })), { onConflict: "key" });
 }
 
 async function digestHtml(admin: SupabaseClient, issues: Issue[], recovered: string[]): Promise<string> {
