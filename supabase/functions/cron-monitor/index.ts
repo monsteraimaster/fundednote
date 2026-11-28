@@ -68,12 +68,17 @@ Deno.serve(async (req) => {
         realized_pnl: Math.round(((Number(p.realized_pnl) || 0) + pnl) * 100) / 100,
         exit_reason: reason, closed_at: new Date().toISOString(),
       }).eq("id", p.id).eq("is_open", true).eq("lots", p.lots).select("id");
-      // Balance may have moved (close-position) since the snapshot — always work from the DB value.
-      const { data: fresh } = await admin.from("accounts").select("balance").eq("id", acct.id).single();
-      if (fresh) acct.balance = Number(fresh.balance);
       if (!claimed?.length) return;
-      acct.balance = Math.round((acct.balance + pnl) * 100) / 100;
-      await admin.from("accounts").update({ balance: acct.balance }).eq("id", acct.id);
+      // Atomic DB increment — never write a balance computed from a stale snapshot.
+      const { data: nb, error: balErr } = await admin.rpc("add_account_balance", { p_account_id: acct.id, p_delta: pnl });
+      if (balErr || nb == null) {
+        console.error("balance credit failed, reopening position", p.id, balErr);
+        await admin.from("positions").update({
+          is_open: true, exit_price: null, realized_pnl: p.realized_pnl ?? null, exit_reason: null, closed_at: null,
+        }).eq("id", p.id);
+        return;
+      }
+      acct.balance = Number(nb);
       await admin.from("orders").insert({
         account_id: p.account_id, instrument_id: p.instrument_id,
         side: "sell", order_type: "market", lots: p.lots,
@@ -103,7 +108,7 @@ Deno.serve(async (req) => {
     // ---- 4. Account-level checks (equity, daily loss, drawdown, pass) ----
     for (const acct of accounts ?? []) {
       const cfg = cfgOf(acct.level); if (!cfg) continue;
-      // closePosition persists balance immediately, so re-read to avoid overwriting a concurrent close-position.
+      // Re-read: close-position may have credited P&L since the snapshot.
       const { data: freshAcct } = await admin.from("accounts").select("balance").eq("id", acct.id).single();
       if (freshAcct) acct.balance = Number(freshAcct.balance);
       const LOT = cfg.lot_size;
@@ -161,7 +166,6 @@ Deno.serve(async (req) => {
       }
 
       await admin.from("accounts").update({
-        balance: acct.balance,
         equity: acct.balance + ((status === "failed" || status === "passed") ? 0 : unrealized),
         status,
         result_reason: reason,

@@ -55,7 +55,6 @@ Deno.serve(async (req) => {
 
     // ---- P&L (closed slice only) ----
     const pnl = Math.round((exitPrice - pos.avg_entry) * closeLots * LOT_SIZE * 100) / 100;
-    let newBalance = Number(acct.balance) + pnl;
     const totalRealized = Math.round(((Number(pos.realized_pnl) || 0) + pnl) * 100) / 100;
 
     // ---- Position close / reduce (atomic: only if still open with same lots) ----
@@ -70,6 +69,17 @@ Deno.serve(async (req) => {
     ).eq("id", position_id).eq("is_open", true).eq("lots", pos.lots).select("id");
     if (claimErr) return json({ error: "Position update fail: " + claimErr.message }, 500);
     if (!claimed?.length) return json({ error: "Position already closed / modified — refresh karo" }, 409);
+
+    // Atomic balance credit (cron-monitor may be crediting the same account concurrently)
+    const { data: nb, error: balErr } = await admin.rpc("add_account_balance", { p_account_id: pos.account_id, p_delta: pnl });
+    if (balErr || nb == null) {
+      await admin.from("positions").update({
+        is_open: true, lots: pos.lots, realized_pnl: pos.realized_pnl ?? null,
+        exit_price: null, exit_reason: null, closed_at: null,
+      }).eq("id", position_id);
+      return json({ error: "Balance update fail, dobara try karo" }, 500);
+    }
+    let newBalance = Number(nb);
 
     await admin.from("orders").insert({
       account_id: pos.account_id, instrument_id: pos.instrument_id,
@@ -148,7 +158,8 @@ Deno.serve(async (req) => {
           exit_reason: "rule_breach", closed_at: new Date().toISOString(),
         }).eq("id", o.id).eq("is_open", true).select("id");
         if (!oc?.length) continue;
-        newBalance = Math.round((newBalance + oPnl) * 100) / 100;
+        const { data: ob } = await admin.rpc("add_account_balance", { p_account_id: pos.account_id, p_delta: oPnl });
+        if (ob != null) newBalance = Number(ob);
         await admin.from("orders").insert({
           account_id: pos.account_id, instrument_id: o.instrument_id,
           side: "sell", order_type: "market", lots: o.lots,
@@ -162,7 +173,7 @@ Deno.serve(async (req) => {
     }
 
     await admin.from("accounts").update({
-      balance: newBalance, equity: newBalance,
+      equity: newBalance,
       best_day_profit: bestDay, status, result_reason: resultReason,
     }).eq("id", pos.account_id);
 
