@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
     }
     const amountPaise = Math.round(amountNum * 100);
     const firstname = String(name).trim().slice(0, 60);
-    const emailNorm = String(email).trim().toLowerCase().slice(0, 50);
+    const emailNorm = String(email).trim().toLowerCase().slice(0, 254);
     const receipt = makeReceipt();
     const productinfo = `Funded Note Level ${levelNum} Challenge`.slice(0, 100);
 
