@@ -126,12 +126,17 @@ Deno.serve(async (req) => {
         `Max Drawdown breach: total drawdown ₹${dd.toFixed(0)} >= limit ₹${ddLimit.toFixed(0)} (${ddPct}%)`;
     }
 
-    const profit = newBalance - acct.initial_balance;
+    let profit = newBalance - acct.initial_balance;
     const target = acct.initial_balance * (cfg.profit_target_pct / 100);
     let passed = false;
     const { count: stillOpenCount } = await admin.from("positions")
       .select("id", { count: "exact", head: true })
       .eq("account_id", pos.account_id).eq("is_open", true);
+    // Concurrent closes (Exit All) may have settled after our RPC — judge the pass on the final balance.
+    if (!stillOpenCount) {
+      const { data: finalAcct } = await admin.from("accounts").select("balance").eq("id", pos.account_id).maybeSingle();
+      if (finalAcct) profit = Number(finalAcct.balance) - acct.initial_balance;
+    }
     // Pass only when flat — otherwise remaining positions would be orphaned on a passed account.
     if (acct.phase === "challenge" && status === "active" && profit >= target && !stillOpenCount) {
       const tradingDaysOk = acct.trading_days >= cfg.min_trading_days;
