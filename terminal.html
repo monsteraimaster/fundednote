@@ -420,6 +420,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .lot-ctrl button:hover{border-color:var(--lilac)}
 .lot-ctrl button:disabled{opacity:.35;cursor:not-allowed}
 .lot-ctrl input{text-align:center;height:44px;font-size:1.05rem;font-weight:700}
+.amt-avail{font-weight:400;color:var(--muted,#8a8fa3);text-transform:none;letter-spacing:0}
 .pills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .pills button{
   padding:9px 4px;border-radius:8px;background:#0A0C10;border:1px solid var(--line);
@@ -817,7 +818,6 @@ html,body{background:var(--bg)}
     <span class="q-chg mono" id="spotChg">—</span>
     <div class="q-item"><div class="l">ATM</div><div class="v" id="atmEl">—</div></div>
     <div class="q-item"><div class="l">Expiry</div><div class="v" id="expEl">—</div></div>
-    <div class="q-item"><div class="l">Lot</div><div class="v" id="lotSizeEl">65</div></div>
     <div class="spacer"></div>
     <div class="q-item"><div class="l">Balance</div><div class="v" id="balEl">—</div></div>
     <div class="q-item"><div class="l">P&amp;L</div><div class="v" id="pnlEl">—</div></div>
@@ -947,7 +947,7 @@ html,body{background:var(--bg)}
       <div class="desk-head">
         <div class="eyebrow">Order window</div>
         <h2>NIFTY options · Buy</h2>
-        <p>Buy = budget ke andar nearest strike auto · lots decide size</p>
+        <p>Amount daalo · Buy dabao · strike aur quantity auto</p>
       </div>
       <div class="obody">
         <div class="atm-card" id="atmCard">
@@ -972,26 +972,26 @@ html,body{background:var(--bg)}
         <input type="hidden" id="bLimit" value="">
 
         <div class="field">
-          <label>Lots (<span id="lotHint">65</span> qty / 1 lot)</label>
+          <label>Amount (₹) <span class="amt-avail" id="amtAvail"></span></label>
           <div class="lot-ctrl">
-            <button type="button" id="lotMinus" aria-label="Decrease">−</button>
-            <input id="bLots" type="number" min="0.01" max="2" step="0.01" value="0.10" inputmode="decimal">
-            <button type="button" id="lotPlus" aria-label="Increase">+</button>
+            <button type="button" id="amtMinus" aria-label="Decrease">−</button>
+            <input id="bAmt" type="number" min="0" step="1000" value="10000" inputmode="numeric" placeholder="₹ amount">
+            <button type="button" id="amtPlus" aria-label="Increase">+</button>
           </div>
         </div>
-        <div class="pills" id="lotPills">
-          <button type="button" data-p="25">25%</button>
-          <button type="button" data-p="50">50%</button>
-          <button type="button" data-p="75">75%</button>
-          <button type="button" data-p="100">Max</button>
+        <div class="pills" id="amtPills">
+          <button type="button" data-a="5000">₹5K</button>
+          <button type="button" data-a="10000">₹10K</button>
+          <button type="button" data-a="25000">₹25K</button>
+          <button type="button" data-a="max">Max</button>
         </div>
-        <div class="cap" id="lotCap">Size → fill whole lots · ATM premium auto</div>
+        <div class="cap" id="lotCap">Strike aur quantity amount ke hisaab se auto</div>
 
         <div class="summary">
           <div class="sr"><span>Active</span><b id="sSide">ATM CALL</b></div>
           <div class="sr"><span>Premium</span><b id="sLtp">—</b></div>
           <div class="sr"><span>Quantity</span><b id="sQty">—</b></div>
-          <div class="sr"><span>Est. cost</span><b id="sCost">—</b></div>
+          <div class="sr"><span>Order value</span><b id="sCost">—</b></div>
           <div class="sr"><span>Daily loss left</span><b id="sMax">—</b></div>
         </div>
         <p class="warn" id="bWarn"></p>
@@ -1131,76 +1131,48 @@ function toast(m, ms = 3000) {
   toast._t = setTimeout(() => t.classList.remove("show"), ms);
 }
 
-const LOT_STEP = 0.01;
-const DEFAULT_LOTS = 0.1;
-let activeLotPct = null; // only one pill highlighted — null = manual edit
+const AMT_KEY = "fn_amt_v1";
+const AMT_STEP = 1000;
+const DEFAULT_AMT = 10000;
+let activeAmtPill = null;
 
 function maxLots() {
   return maxLotsForLevel(acct?.level);
 }
 
-function roundLotSize(n) {
-  return Math.round(Number(n) * 100) / 100;
+/** Rupees the trader wants to put into the next buy. Lots are derived, never shown. */
+function amountValue() {
+  const v = Number(String($("bAmt")?.value ?? "").trim());
+  return Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
 }
 
-/** Percent of max lots — unique decimals so pills don't collide. */
-function lotsFromPercent(pct) {
-  const max = maxLots();
-  if (pct >= 100) return roundLotSize(max);
-  return roundLotSize(Math.max(LOT_STEP, max * (pct / 100)));
+function tradeBudget() {
+  return Math.min(amountValue(), maxPremiumSpend());
 }
 
-/** Value in the editable box (may be fractional). */
-function parseLotsValue() {
-  const max = maxLots();
-  const raw = String($("bLots")?.value ?? "").trim();
-  if (raw === "" || raw === ".") return 0;
-  const v = Number(raw);
-  if (!Number.isFinite(v) || v < 0) return 0;
-  return Math.min(roundLotSize(v), max);
+/** Whole lots the amount buys at premium px (backend only fills integer lots). */
+function lotsForAmount(px) {
+  const perLot = Number(px) * lotSize();
+  if (!(perLot > 0)) return 0;
+  return Math.min(maxLots(), Math.floor(tradeBudget() / perLot));
 }
 
-/**
- * Whole lots sent to place-order (Nifty options = integer lots only).
- * 0.10 → 1, 1.4 → 1, 1.5 → 2, max capped.
- */
-function fillLots() {
-  const max = maxLots();
-  const v = parseLotsValue();
-  if (v <= 0) return 0;
-  return Math.max(1, Math.min(max, Math.round(v) || 1));
+function syncAmtUi() {
+  const avail = maxPremiumSpend();
+  const amt = amountValue();
+  document.querySelectorAll("#amtPills button").forEach(b =>
+    b.classList.toggle("on", activeAmtPill != null && b.dataset.a === activeAmtPill));
+  $("amtMinus").disabled = amt <= AMT_STEP;
+  $("amtPlus").disabled = !!acct && amt >= avail;
+  $("amtAvail").textContent = acct ? `· available ${inr(avail)}` : "";
 }
 
-function syncLotUi(lots, { pct } = {}) {
-  const max = maxLots();
-  const v = roundLotSize(Math.min(Math.max(lots ?? DEFAULT_LOTS, 0), max));
-  if (pct != null) activeLotPct = pct;
-  document.querySelectorAll("#lotPills button").forEach(btn => {
-    const p = Number(btn.dataset.p);
-    // Only the actively chosen pill — never reverse-match (fixes 25%+50% both on)
-    btn.classList.toggle("on", activeLotPct != null && p === activeLotPct);
-  });
-  $("lotMinus").disabled = v <= LOT_STEP;
-  $("lotPlus").disabled = v >= max;
-  $("lotCap").textContent = `Editable 0.01–${max} · L${acct?.level ?? "—"} max ${max} lots · 1 lot = ${lotSize()} qty`;
-  const el = $("bLots");
-  if (el) {
-    el.min = String(LOT_STEP);
-    el.max = String(max);
-    el.step = String(LOT_STEP);
-  }
-}
-
-function setLots(n, { silent, pct } = {}) {
-  const max = maxLots();
-  let v = roundLotSize(Number(n));
-  if (!Number.isFinite(v) || v < 0) v = 0;
-  if (v > 0 && v < LOT_STEP) v = LOT_STEP;
-  if (v > max) v = max;
-  activeLotPct = pct != null ? pct : null;
-  $("bLots").value = v === 0 ? "" : v.toFixed(2);
-  syncLotUi(v, { pct: activeLotPct });
-  // Don't re-force SL/TP or redraw chart overlays on every +/- click
+function setAmount(n, { silent, pill } = {}) {
+  const v = Math.max(0, Math.floor(Number(n) || 0));
+  activeAmtPill = pill ?? null;
+  $("bAmt").value = v ? String(v) : "";
+  try { localStorage.setItem(AMT_KEY, String(v)); } catch (_) {}
+  syncAmtUi();
   if (!silent) updateTicketLight();
   return v;
 }
@@ -1453,9 +1425,9 @@ function refreshAtmCard() {
   $("atmStrikeEl").textContent = tradeLbl;
   $("atmCeEl").textContent = ce != null ? `₹${ce.toFixed(2)}` : "—";
   $("atmPeEl").textContent = pe != null ? `₹${pe.toFixed(2)}` : "—";
-  const hintLots = fillLots() || 1;
-  $("buyCeSub").textContent = "Auto fit · " + hintLots + "L";
-  $("buyPeSub").textContent = "Auto fit · " + hintLots + "L";
+  const amtLbl = amountValue() ? "Auto · " + inr(amountValue()) : "Amount daalo";
+  $("buyCeSub").textContent = amtLbl;
+  $("buyPeSub").textContent = amtLbl;
   const openN = positions.length;
   const grid = document.querySelector(".action-grid");
   if (grid) grid.classList.toggle("has-multi", openN > 1);
@@ -1465,10 +1437,10 @@ function refreshAtmCard() {
     exitAll.disabled = openN < 2 || placing || [...closing].length > 0;
   }
   if (openN > 1) {
-    $("sellSub").textContent = `Close top · ${Number(positions[0]?.lots) || 1}L`;
+    $("sellSub").textContent = "Close top position";
     if ($("exitAllSub")) $("exitAllSub").textContent = `Close all ${openN} now`;
   } else if (openN === 1) {
-    $("sellSub").textContent = `1 open · exit ${Math.min(hintLots, Number(positions[0]?.lots) || 1)}L`;
+    $("sellSub").textContent = "1 open · exit full";
   } else {
     $("sellSub").textContent = "No open position";
   }
@@ -1488,79 +1460,51 @@ function maxPremiumSpend() {
 }
 
 /**
- * Lots ke hisab se strike auto-choose:
- * ATM prefer, warna nearest affordable OTM jiska premium budget mein ho.
+ * Amount ke hisab se strike auto-choose: ATM ke sabse paas wala strike jiska
+ * kam se kam 1 lot amount mein aaye; lots = jitne poore lot amount mein aayein.
  */
-function autoPickForBuy(type, lotsWanted) {
+function autoPickForBuy(type) {
   if (!chain?.strikes?.length) return { ok: false, reason: "Chain loading — 1s wait" };
   const atm = Number(chain.atm);
-  let want = Math.max(1, Math.floor(Number(lotsWanted)) || 1);
-  want = Math.min(want, maxLots());
-  const spend = maxPremiumSpend();
+  const amt = amountValue();
+  if (amt <= 0) return { ok: false, reason: "Amount daalo (jaise ₹5,000)" };
+  const spend = tradeBudget();
   if (spend < 5) {
-    return { ok: false, reason: `Premium budget khatam (max ${inr(spend)}). Size ghatáo ya position band karo.` };
+    return { ok: false, reason: `Premium budget khatam (available ${inr(maxPremiumSpend())}). Position band karo.` };
   }
+  const sized = px => Math.min(maxLots(), Math.floor(spend / (px * lotSize())));
 
   if (manualPick?.type === type) {
     const row = chain.strikes.find(s => s.strike === manualPick.strike);
     const px = Number(type === "CE" ? row?.ce : row?.pe);
     if (Number.isFinite(px) && px >= 0.5) {
-      const maxL = Math.min(want, Math.floor(spend / (px * lotSize())));
-      if (maxL < 1) return { ok: false, reason: `${manualPick.strike} ${type} budget mein fit nahi (max ${inr(spend)}).` };
+      const n = sized(px);
+      if (n < 1) return { ok: false, reason: `${manualPick.strike} ${type} ke liye kam se kam ${inr(px * lotSize())} chahiye. Amount badhao.` };
       pick(manualPick.strike, type, px, { silent: true });
-      return { ok: true, lots: maxL, strike: manualPick.strike, ltp: px, reduced: maxL < want, atm };
+      return { ok: true, lots: n, strike: manualPick.strike, ltp: px, atm };
     }
   }
 
   const cands = [];
   for (const s of chain.strikes) {
-    const raw = type === "CE" ? s.ce : s.pe;
-    const px = Number(raw);
+    const px = Number(type === "CE" ? s.ce : s.pe);
     if (!Number.isFinite(px) || px < 0.5) continue;
-    const costPerLot = px * lotSize();
-    const maxL = Math.min(want, maxLots(), Math.floor(spend / costPerLot));
-    if (maxL < 1) continue;
-    cands.push({
-      strike: s.strike,
-      ltp: px,
-      maxL,
-      dist: Math.abs(s.strike - atm)
-    });
+    const n = sized(px);
+    if (n < 1) continue;
+    cands.push({ strike: s.strike, ltp: px, n, dist: Math.abs(s.strike - atm) });
   }
   if (!cands.length) {
-    return {
-      ok: false,
-      reason: `Is balance pe 1 lot bhi fit nahi (budget ${inr(spend)}). Manual Strikes se sasta OTM lo.`
-    };
+    return { ok: false, reason: `${inr(spend)} mein koi strike nahi aata. Amount badhao.` };
   }
-
-  // Prefer full size near ATM; else best size near ATM
-  const full = cands.filter(c => c.maxL >= want).sort((a, b) => a.dist - b.dist || b.ltp - a.ltp);
-  let best;
-  let lots;
-  if (full.length) {
-    best = full[0];
-    lots = want;
-  } else {
-    cands.sort((a, b) => b.maxL - a.maxL || a.dist - b.dist);
-    best = cands[0];
-    lots = best.maxL;
-  }
-
+  cands.sort((a, b) => a.dist - b.dist || b.ltp - a.ltp);
+  const best = cands[0];
   pick(best.strike, type, best.ltp, { silent: true });
-  return {
-    ok: true,
-    lots,
-    strike: best.strike,
-    ltp: best.ltp,
-    reduced: lots < want,
-    atm: atm
-  };
+  return { ok: true, lots: best.n, strike: best.strike, ltp: best.ltp, atm };
 }
 
 /** @deprecated — use autoPickForBuy */
 function autoPickAtm(type) {
-  const r = autoPickForBuy(type, fillLots() || 1);
+  const r = autoPickForBuy(type);
   return r.ok;
 }
 
@@ -1628,82 +1572,60 @@ function flashAct(id) {
 
 function updateTicket() {
   refreshAtmCard();
-  const size = parseLotsValue();
-  const lots = fillLots();
+  syncAmtUi();
   $("sMax").textContent = acct ? inr(dayLossLeft()) : "—";
+  setActionBusy(placing || !chain);
+  if (positions.length && !placing) $("btnInstantSell").disabled = false;
+
+  const warn = $("bWarn");
+  const amt = amountValue();
+  const avail = maxPremiumSpend();
+  if (amt <= 0) {
+    warn.textContent = "Amount daalo (jaise ₹5,000 ya ₹10,000)";
+    warn.style.display = "block";
+  } else if (acct && amt > avail + 0.01) {
+    warn.textContent = `Available sirf ${inr(avail)} — utne ka hi order lagega`;
+    warn.style.display = "block";
+  } else {
+    warn.style.display = "none";
+  }
 
   if (!sel) {
     $("sSide").textContent = "ATM auto";
     ["sLtp", "sQty", "sCost"].forEach(id => $(id).textContent = "—");
-    setActionBusy(placing || !chain);
-    $("bWarn").style.display = "none";
     updateGreeksUi();
     return;
   }
 
   const px = sel.ltp;
-  const fillN = lots || 1;
-  const cost = px * fillN * lotSize();
-  const bal = Number(acct?.balance ?? 0);
-  const premiumOk = !acct || cost <= bal + 0.01;
-
+  const lots = lotsForAmount(px);
   $("sSide").textContent = `${sel.strike} ${optSide}`;
   $("sLtp").textContent = `₹${sel.ltp.toFixed(2)}`;
-  if (lots < 1) {
-    $("sQty").textContent = "Size too small — min fill 1 lot";
-  } else if (Math.abs(size - lots) > 0.001) {
-    $("sQty").textContent = `${size.toFixed(2)} → fill ${lots} × ${lotSize()}`;
-  } else {
-    $("sQty").textContent = `${lots} × ${lotSize()} = ${lots * lotSize()}`;
-  }
-  $("sCost").textContent = lots < 1 ? "—" : inr(cost);
-
-  setActionBusy(placing || lots < 1 || !chain);
-  if (positions.length && !placing) $("btnInstantSell").disabled = false;
-
-  updateGreeksUi();
-
-  const warn = $("bWarn");
-  if (lots < 1) {
-    warn.textContent = "Enter lot size above 0.01 (min fill 1 lot)";
+  $("sQty").textContent = lots < 1 ? "—" : `${lots * lotSize()} qty`;
+  $("sCost").textContent = lots < 1 ? "—" : inr(px * lots * lotSize());
+  if (lots >= 1 && lots >= maxLots() && tradeBudget() >= (lots + 1) * px * lotSize()) {
+    warn.textContent = `Level ${acct?.level ?? ""} limit: is strike pe max ${inr(px * lots * lotSize())} ka order lagega`;
     warn.style.display = "block";
-  } else {
-    warn.style.display = "none";
   }
+  updateGreeksUi();
 }
 
-$("bLots").addEventListener("input", () => {
-  activeLotPct = null;
-  document.querySelectorAll("#lotPills button").forEach(b => b.classList.remove("on"));
-  const raw = $("bLots").value.trim();
-  if (raw === "" || raw === ".") {
-    syncLotUi(0);
-    updateTicket();
-    return;
-  }
-  const n = Number(raw);
-  if (Number.isFinite(n)) {
-    const max = maxLots();
-    syncLotUi(Math.min(Math.max(n, 0), max));
-  }
+$("bAmt").addEventListener("input", () => {
+  activeAmtPill = null;
+  try { localStorage.setItem(AMT_KEY, String(amountValue())); } catch (_) {}
+  syncAmtUi();
   updateTicket();
 });
-$("bLots").addEventListener("blur", () => {
-  const v = parseLotsValue();
-  if (v <= 0) setLots(DEFAULT_LOTS, { silent: false });
-  else setLots(v, { silent: false });
+$("bAmt").addEventListener("blur", () => {
+  if (amountValue() <= 0) setAmount(DEFAULT_AMT);
 });
-$("bLots").addEventListener("keydown", e => {
-  if (e.key === "ArrowUp") { e.preventDefault(); setLots(parseLotsValue() + LOT_STEP); }
-  if (e.key === "ArrowDown") { e.preventDefault(); setLots(Math.max(LOT_STEP, parseLotsValue() - LOT_STEP)); }
-});
-$("lotMinus").addEventListener("click", () => setLots(Math.max(LOT_STEP, roundLotSize(parseLotsValue() - LOT_STEP))));
-$("lotPlus").addEventListener("click", () => setLots(roundLotSize(parseLotsValue() + LOT_STEP)));
-$("lotPills").addEventListener("click", e => {
-  const b = e.target.closest("button[data-p]");
+$("amtMinus").addEventListener("click", () => setAmount(Math.max(AMT_STEP, amountValue() - AMT_STEP)));
+$("amtPlus").addEventListener("click", () => setAmount(amountValue() + AMT_STEP));
+$("amtPills").addEventListener("click", e => {
+  const b = e.target.closest("button[data-a]");
   if (!b) return;
-  const pct = Number(b.dataset.p);
-  setLots(lotsFromPercent(pct), { pct });
+  const a = b.dataset.a;
+  setAmount(a === "max" ? Math.floor(maxPremiumSpend()) : Number(a), { pill: a });
 });
 ["bSl","bTp","bLimit","bTrail"].forEach(id => {
   $(id)?.addEventListener("input", () => updateTicketLight());
@@ -1782,7 +1704,7 @@ async function executeBuy({ lots, sl, tgt }) {
           new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 900))
         ]);
       } catch (_) { /* use whatever chain we have */ }
-      const again = autoPickForBuy(optSide, nLots);
+      const again = autoPickForBuy(optSide);
       if (!again.ok) throw new Error(again.reason);
       nLots = again.lots;
       data = await placeOrderOnce({ lots: nLots, sl, tgt });
@@ -1801,7 +1723,7 @@ async function executeBuy({ lots, sl, tgt }) {
       opened_at: new Date().toISOString()
     };
     upsertLocalPosition(localPos);
-    toast(`Filled ${localPos.lots}L ${sel?.strike || ""} ${optSide} @ ₹${data.fill_price}`, 2000);
+    toast(`Filled ${sel?.strike || ""} ${optSide} · ${Number(localPos.lots) * lotSize()} qty @ ₹${data.fill_price}`, 2000);
 
     pendingLimit = null;
     const ticks = trailTicks();
@@ -1844,9 +1766,7 @@ async function instantBuy(side) {
   if (placing) return;
   const err = $("bErr");
   err.style.display = "none";
-  let lots = fillLots();
-  if (lots < 1) { err.textContent = "Enter lot size (min fill 1 lot)."; err.style.display = "block"; return; }
-  if (lots > maxLots()) { err.textContent = `Max lots Level ${acct.level}: ${maxLots()}`; err.style.display = "block"; return; }
+  if (amountValue() <= 0) { err.textContent = "Amount daalo (jaise ₹5,000)."; err.style.display = "block"; return; }
 
   // Don't block buy on full get-chain — poll already keeps live_prices warm.
   // Only wait briefly if feed is cold (>2.5s old / missing).
@@ -1866,14 +1786,11 @@ async function instantBuy(side) {
     }
   }
 
-  const picked = autoPickForBuy(side, lots);
+  const picked = autoPickForBuy(side);
   if (!picked.ok) {
     err.textContent = picked.reason;
     err.style.display = "block";
     return;
-  }
-  if (picked.reduced) {
-    toast(`Budget fit: ${picked.lots}L @ ${picked.strike} ${side} (₹${picked.ltp.toFixed(2)})`, 1800);
   }
 
   flashAct(side === "CE" ? "btnBuyCe" : "btnBuyPe");
@@ -1889,11 +1806,7 @@ async function instantSell() {
   if (closing.has(pos.id)) return;
   flashAct("btnInstantSell");
   toast("Exiting…", 800);
-  let lots = fillLots();
-  const openLots = Number(pos.lots);
-  if (!lots || lots < 1) lots = openLots;
-  lots = Math.min(lots, openLots);
-  await closePos(pos.id, lots < openLots ? "partial" : "manual", lots);
+  await closePos(pos.id, "manual");
 }
 
 async function exitAllPositions() {
@@ -2036,7 +1949,7 @@ function renderBook() {
       const tpVal = p.target_price != null && Number(p.target_price) > 0 ? Number(p.target_price).toFixed(2) : "";
       return `<div class="pos-row" data-pos="${p.id}">
         <div class="nm">${strike} ${type}<small>
-          ${p.lots}L · Entry ₹${Number.isFinite(entry) ? entry.toFixed(2) : "—"}
+          ${Number(p.lots) * lotSize()} qty · Entry ₹${Number.isFinite(entry) ? entry.toFixed(2) : "—"}
           · LTP ₹<span data-ltp="${p.id}">${ltp != null ? ltp.toFixed(2) : "—"}</span>
           ${Number(p.sl_price) > 0 ? ` · SL ₹${Number(p.sl_price).toFixed(2)}` : ""}
           ${p.target_price != null && Number(p.target_price) > 0 ? ` · TP ₹${Number(p.target_price).toFixed(2)}` : ""}
@@ -2070,7 +1983,7 @@ function renderBook() {
     const pnl = p.realized_pnl ?? p.pnl ?? null;
     const exit = p.exit_price ?? p.avg_exit ?? null;
     return `<div class="hist-row">
-      <div class="nm">${strike} ${type}<small>${p.lots}L · Entry ₹${Number(p.avg_entry).toFixed(2)}${exit != null ? ` · Exit ₹${Number(exit).toFixed(2)}` : ""}</small></div>
+      <div class="nm">${strike} ${type}<small>${Number(p.lots) * lotSize()} qty · Entry ₹${Number(p.avg_entry).toFixed(2)}${exit != null ? ` · Exit ₹${Number(exit).toFixed(2)}` : ""}</small></div>
       <div class="pn ${pnl == null ? "" : Number(pnl) >= 0 ? "up" : "down"}">${pnl != null ? (Number(pnl) >= 0 ? "+" : "") + inr(pnl) : "—"}</div>
     </div>`;
   }).join("");
@@ -2296,7 +2209,7 @@ async function closePos(pid, reason, lotsOpt) {
       throw new Error(m);
     }
     if (data?.error) throw new Error(data.error);
-    const tag = data.partial ? ` · ${data.lots_closed}L closed` : "";
+    const tag = data.partial ? ` · ${Number(data.lots_closed) * lotSize()} qty closed` : "";
     toast(`${data.pnl >= 0 ? "+" : ""}${inr(data.pnl)} @ ₹${data.exit_price}${tag}`, 2000);
     Promise.all([loadPositions(), reloadAcct(), loadHistory()]).then(() => refreshAtmCard()).catch(() => {});
     if (data.account_status) {
@@ -2342,9 +2255,8 @@ function renderAcct() {
     <span class="sp ${nseSession().open ? "ok" : "closed"}" id="mktPill">${nseSession().open ? "Market open" : "Market closed"}</span>
     <span class="sp ok">Status: ${acct.status}</span>
     <span class="sp info">${acct.phase}</span>
-    <span class="sp gold">Level ${acct.level}</span>
-    <span class="sp info">Max ${maxLots()} lots</span>`;
-  syncLotUi(parseLotsValue());
+    <span class="sp gold">Level ${acct.level}</span>`;
+  syncAmtUi();
 }
 
 /* ── Market feed ── */
@@ -2500,7 +2412,7 @@ async function init() {
 
   syncLotSizeLabels();
   renderAcct();
-  setLots(DEFAULT_LOTS, { silent: true });
+  setAmount(Number(localStorage.getItem(AMT_KEY)) || DEFAULT_AMT, { silent: true });
   initBookSplit();
   initChart();
   await Promise.all([refreshChain(true), loadPositions(), loadHistory()]);
