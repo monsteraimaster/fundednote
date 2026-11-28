@@ -1504,8 +1504,8 @@ function autoPickForBuy(type) {
   if (spend < 5) {
     return { ok: false, reason: `Premium budget khatam (available ${inr(maxPremiumSpend())}). Position band karo.` };
   }
-  // Size on the backend fill price (LTP + 0.05% slippage, rounded up to 0.05) so the fill stays within the amount.
-  const fillPx = px => Math.ceil(px * 1.0005 * 20) / 20 + 0.05;
+  // Size on place-order's fill price (LTP + 0.05% slippage, rounded to 0.05).
+  const fillPx = px => Math.round(px * 1.0005 * 20) / 20;
   const sized = px => Math.min(maxLots(), Math.floor(spend / (fillPx(px) * lotSize())));
 
   if (manualPick?.type === type) {
