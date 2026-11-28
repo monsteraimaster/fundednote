@@ -1180,9 +1180,6 @@ footer{background:#080B12!important;border-top:1px solid var(--line)}
   const h = (location.hash || '').replace(/^#/, '').toLowerCase();
   if (map[h]) location.replace(map[h]);
 })();
-const mb=document.getElementById('menuBtn'),mm=document.getElementById('mobileMenu');
-mb?.addEventListener('click',()=>{const o=mm.classList.toggle('open');mb.setAttribute('aria-expanded',o)});
-mm?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mm.classList.remove('open');mb.setAttribute('aria-expanded','false')}));
 </script>
 </body>
 </html>
