@@ -200,13 +200,18 @@ async function collectIssues(admin: SupabaseClient, recovered: string[]): Promis
       detail: `Total ₹${total.toLocaleString("en-IN")}. Approve/reject in Admin → Payouts (UPI transfer + UTR is manual by design).`,
     });
   }
-  const { data: refunds } = await admin.from("payments").select("id, amount, razorpay_payment_id")
+  const { data: refunds } = await admin.from("payments").select("id, amount, provider, razorpay_payment_id, upi_utr, buyer_email")
     .eq("status", "paid_limit_exceeded").limit(50);
   for (const r of refunds ?? []) {
+    const how = r.provider === "manual_upi"
+      ? `UPI UTR ${r.upi_utr || r.razorpay_payment_id || "?"} from ${r.buyer_email ?? "?"} — send the refund back by UPI from your bank app`
+      : r.provider === "payu"
+      ? `PayU payment ${r.razorpay_payment_id ?? "?"} — refund from the PayU dashboard`
+      : `Razorpay payment ${r.razorpay_payment_id ?? "?"} — refund from the Razorpay dashboard`;
     issues.push({
       key: `refund_due:${r.id}`, severity: "action",
       title: "Refund due (buyer already had 3 active challenges)",
-      detail: `₹${r.amount}, Razorpay payment ${r.razorpay_payment_id ?? "?"} — refund from Razorpay dashboard, then set this payments row's status to 'refunded' (stops this alert).`,
+      detail: `₹${r.amount}, ${how}, then set this payments row's status to 'refunded' (stops this alert).`,
     });
   }
   const { count: flagCount } = await admin.from("flags").select("id", { count: "exact", head: true }).eq("status", "open");
