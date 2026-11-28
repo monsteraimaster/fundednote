@@ -2481,11 +2481,11 @@ init().catch(e => {
     const upnl = typeof unrealizedPnlTotal === "function" ? Number(unrealizedPnlTotal()?.total) || 0 : 0;
     const eq = Number(acct.balance ?? acct.equity ?? init) + upnl;
     const dayStart = Number(acct.day_start_equity ?? acct.balance ?? init);
-    const dayLim = init * (Number(c.daily_loss_pct ?? 4) / 100);
+    const dayLim = init * (Number(acct.daily_loss_pct ?? c.daily_loss_pct ?? 4) / 100);
     const dayLeft = Math.max(0, dayLim - Math.max(0, dayStart - eq));
     const dayPct = dayLim ? (dayLeft / dayLim) * 100 : 0;
     setRk("rkDay", `${inr(dayLeft)} / ${inr(dayLim)}`, dayPct, dayPct < 25 ? "bad" : dayPct < 60 ? "warn" : "");
-    const ddLim = init * (Number(c.max_drawdown_pct ?? 8) / 100);
+    const ddLim = init * (Number(acct.max_drawdown_pct ?? c.max_drawdown_pct ?? 8) / 100);
     const ddLeft = Math.max(0, eq - (init - ddLim));
     const ddPct = ddLim ? (ddLeft / ddLim) * 100 : 0;
     setRk("rkDd", `${inr(ddLeft)} / ${inr(ddLim)}`, ddPct, ddPct < 25 ? "bad" : ddPct < 60 ? "warn" : "");
