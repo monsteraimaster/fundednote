@@ -1013,6 +1013,7 @@ let chainInFlight = null;
 let skipPadSync = false;
 let padDrag = null;
 let pendingRiskBuy = null;
+let manualPick = null; // strike the trader chose from watchlist/chain; next buy of that side uses it
 
 const TRAIL_KEY = "fn_trail_sl_v1";
 
@@ -1385,6 +1386,17 @@ function autoPickForBuy(type, lotsWanted) {
     return { ok: false, reason: `Premium budget khatam (max ${inr(spend)}). Size ghatáo ya position band karo.` };
   }
 
+  if (manualPick?.type === type) {
+    const row = chain.strikes.find(s => s.strike === manualPick.strike);
+    const px = Number(type === "CE" ? row?.ce : row?.pe);
+    if (Number.isFinite(px) && px >= 0.5) {
+      const maxL = Math.min(want, Math.floor(spend / (px * lotSize())));
+      if (maxL < 1) return { ok: false, reason: `${manualPick.strike} ${type} budget mein fit nahi (max ${inr(spend)}).` };
+      pick(manualPick.strike, type, px, { silent: true });
+      return { ok: true, lots: maxL, strike: manualPick.strike, ltp: px, reduced: maxL < want, atm };
+    }
+  }
+
   const cands = [];
   for (const s of chain.strikes) {
     const raw = type === "CE" ? s.ce : s.pe;
@@ -1462,7 +1474,10 @@ function pick(strike, type, ltp, { silent } = {}) {
   updateTicket();
   renderChain();
   refreshAtmCard();
-  if (!silent) toast(`NIFTY ${strike} ${type} · ₹${Number(ltp).toFixed(2)}`, 1600);
+  if (!silent) {
+    manualPick = { strike, type };
+    toast(`NIFTY ${strike} ${type} · ₹${Number(ltp).toFixed(2)}`, 1600);
+  }
 }
 
 /* ── Instant order desk ── */
@@ -1746,6 +1761,7 @@ async function instantBuy(side) {
   }
 
   flashAct(side === "CE" ? "btnBuyCe" : "btnBuyPe");
+  manualPick = null;
   await executeBuy({ lots: picked.lots, sl: null, tgt: null });
 }
 
