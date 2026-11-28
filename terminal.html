@@ -980,10 +980,10 @@ html,body{background:var(--bg)}
           </div>
         </div>
         <div class="pills" id="amtPills">
-          <button type="button" data-a="5000">₹5K</button>
-          <button type="button" data-a="10000">₹10K</button>
-          <button type="button" data-a="25000">₹25K</button>
-          <button type="button" data-a="max">Max</button>
+          <button type="button" data-a="25">25%</button>
+          <button type="button" data-a="50">50%</button>
+          <button type="button" data-a="75">75%</button>
+          <button type="button" data-a="100">100%</button>
         </div>
         <div class="cap" id="lotCap">Strike aur quantity amount ke hisaab se auto</div>
 
@@ -1157,8 +1157,20 @@ function lotsForAmount(px) {
   return Math.min(maxLots(), Math.floor(tradeBudget() / perLot));
 }
 
+function amountForPct(pct) {
+  return Math.floor(maxPremiumSpend() * Number(pct) / 100);
+}
+
 function syncAmtUi() {
   const avail = maxPremiumSpend();
+  // A chosen % follows the available balance as positions open/close.
+  if (activeAmtPill != null && acct) {
+    const want = amountForPct(activeAmtPill);
+    if (want !== amountValue()) {
+      $("bAmt").value = want ? String(want) : "";
+      try { localStorage.setItem(AMT_KEY, String(want)); } catch (_) {}
+    }
+  }
   const amt = amountValue();
   document.querySelectorAll("#amtPills button").forEach(b =>
     b.classList.toggle("on", activeAmtPill != null && b.dataset.a === activeAmtPill));
@@ -1625,7 +1637,7 @@ $("amtPills").addEventListener("click", e => {
   const b = e.target.closest("button[data-a]");
   if (!b) return;
   const a = b.dataset.a;
-  setAmount(a === "max" ? Math.floor(maxPremiumSpend()) : Number(a), { pill: a });
+  setAmount(amountForPct(a), { pill: a });
 });
 ["bSl","bTp","bLimit","bTrail"].forEach(id => {
   $(id)?.addEventListener("input", () => updateTicketLight());
