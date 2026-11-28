@@ -648,7 +648,7 @@ window.selectAcct = async (id) => {
 };
 
 function runChecks(){
-  const profit = Number(selected.equity) - Number(selected.initial_balance);
+  const profit = Number(selected.balance) - Number(selected.initial_balance);
   const split = SPLIT[selected.level] || 95;
   const minNeed = minProfitFor(selected);
   const windowOk = isPayoutWindowIST();

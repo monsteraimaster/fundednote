@@ -50,6 +50,20 @@ Deno.serve(async (req) => {
       return json({ error: `Account ${acct.status} hai — trading allowed nahi` }, 400);
     }
 
+    // Challenge window over (cron-daily may not have run yet) → no new trades
+    if (phase === "challenge" && acct.expires_at && new Date(acct.expires_at).getTime() < Date.now()) {
+      return json({ error: "Challenge period khatam ho gaya — naye trades allowed nahi" }, 400);
+    }
+
+    // Funded: payout pending ho toh trading band (warna approve pe balance reset losses mita deta)
+    if (phase === "funded") {
+      const { data: pendingPayout } = await admin.from("payouts")
+        .select("id").eq("account_id", account_id).eq("status", "requested").limit(1);
+      if (pendingPayout?.length) {
+        return json({ error: "Payout request pending hai — process hone tak naye trades allowed nahi" }, 400);
+      }
+    }
+
     // Parallel: config + instrument + price + open premium
     const [cfgRes, instRes, pxRes, openRes] = await Promise.all([
       admin.from("level_config").select("*").eq("level", acct.level).single(),
@@ -83,7 +97,11 @@ Deno.serve(async (req) => {
 
     const nLots = Math.floor(Number(lots));
     const sl = Number(sl_price);
-    const tgt = target_price ? Number(target_price) : null;
+    const tgtRaw = target_price != null && target_price !== "" ? Number(target_price) : null;
+    if (tgtRaw !== null && !(Number.isFinite(tgtRaw) && tgtRaw >= 0)) {
+      return json({ error: "Target price invalid hai" }, 400);
+    }
+    const tgt = tgtRaw ? tgtRaw : null;
 
     if (!nLots || nLots < 1) return json({ error: "Lots kam se kam 1 hona chahiye" }, 400);
 
