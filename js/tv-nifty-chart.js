@@ -583,6 +583,13 @@
     }
   }
 
+  /** NSE cash session: Mon–Fri 09:15–15:30 IST. */
+  function inSession(ms) {
+    const d = new Date(ms + IST_SEC * 1000);
+    const wd = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+    return wd >= 1 && wd <= 5 && m >= 555 && m <= 930;
+  }
+
   function pushPrice(price, tsMs) {
     if (!api.candleSeries || price == null || !Number.isFinite(price)) return;
     const px = +Number(price).toFixed(2);
@@ -590,6 +597,7 @@
     const last = api.candles[api.candles.length - 1];
     let bar;
     if (!last || last.time !== time) {
+      if (!inSession(tsMs || Date.now())) return; // no bars for weekends / off-hours polls
       bar = { time, open: px, high: px, low: px, close: px, volume: 0 };
       api.candles.push(bar);
       // Keep ~1 month of 5m bars (or more for higher TF)
