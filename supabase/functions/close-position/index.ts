@@ -150,12 +150,13 @@ Deno.serve(async (req) => {
       }
     }
 
-    await admin.from("accounts").update({
-      equity: newBalance,
-      best_day_profit: bestDay,
-      status,
-      result_reason: resultReason,
-    }).eq("id", pos.account_id);
+    // Write status only when this close changed it, so a concurrent close's pass/fail isn't reverted with a stale value.
+    const acctUpdate: Record<string, unknown> = { equity: newBalance, best_day_profit: bestDay };
+    if (status !== acct.status) {
+      acctUpdate.status = status;
+      acctUpdate.result_reason = resultReason;
+    }
+    await admin.from("accounts").update(acctUpdate).eq("id", pos.account_id);
 
     // Copy/news cluster: ≥3 traders same instrument sell within 20s → fail
     let clusterSelfFailed = false;
