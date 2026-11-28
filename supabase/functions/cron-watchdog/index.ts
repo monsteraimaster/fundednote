@@ -66,16 +66,24 @@ async function collectIssues(admin: SupabaseClient, recovered: string[]): Promis
     .lt("created_at", new Date(now - 20 * 60000).toISOString())
     .gt("created_at", new Date(now - 24 * 3600000).toISOString())
     .order("created_at", { ascending: true }).limit(300);
-  const checkOrder = async (p: NonNullable<typeof pending>[number]) => {
+  type PendingRow = NonNullable<typeof pending>[number];
+  // Razorpay lookups run in parallel; fulfilment stays sequential so per-buyer active-challenge limits are counted correctly.
+  const findCaptured = async (p: PendingRow): Promise<string | null> => {
     try {
       const order = await fetchRazorpay(`/orders/${encodeURIComponent(p.razorpay_order_id)}`);
-      if (!order || order.status !== "paid") return;
+      if (!order || order.status !== "paid") return null;
       const pays = await fetchRazorpay(`/orders/${encodeURIComponent(p.razorpay_order_id)}/payments`);
       const items = (pays?.items ?? []) as Array<{ id: string; status: string }>;
-      const captured = items.find((x) => x.status === "captured");
-      if (!captured) return;
+      return items.find((x) => x.status === "captured")?.id ?? null;
+    } catch (e) {
+      console.warn("payment check failed", p.razorpay_order_id, e);
+      return null;
+    }
+  };
+  const recover = async (p: PendingRow, paymentId: string) => {
+    try {
       const r = await fulfillPaidOrder({
-        orderId: p.razorpay_order_id, paymentId: captured.id, email: "", name: "", phone: "", level: 0,
+        orderId: p.razorpay_order_id, paymentId, email: "", name: "", phone: "", level: 0,
       });
       if (r.ok && (r.status === "paid" || r.status === "limit")) {
         recovered.push(`Order ${p.razorpay_order_id} (₹${p.amount}, L${p.level}) → ${r.status}`);
@@ -87,11 +95,15 @@ async function collectIssues(admin: SupabaseClient, recovered: string[]): Promis
         });
       }
     } catch (e) {
-      console.warn("payment check failed", p.razorpay_order_id, e);
+      console.warn("payment recovery failed", p.razorpay_order_id, e);
     }
   };
   const rows = pending ?? [];
-  for (let i = 0; i < rows.length; i += 10) await Promise.all(rows.slice(i, i + 10).map(checkOrder));
+  for (let i = 0; i < rows.length; i += 10) {
+    const batch = rows.slice(i, i + 10);
+    const ids = await Promise.all(batch.map(findCaptured));
+    for (let j = 0; j < batch.length; j++) if (ids[j]) await recover(batch[j], ids[j]!);
+  }
 
   // ---- 2. Market data / cron-monitor stale (Mon–Fri 9:20–15:25 IST) ----
   if (isMarketHours(now)) {
