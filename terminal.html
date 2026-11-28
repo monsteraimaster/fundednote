@@ -749,6 +749,46 @@ html,body{background:var(--bg)}
   .chain td.iv,.chain th:nth-child(2),.chain th:nth-child(6){display:none}
 }
 
+
+/* watchlist hidden by default: trader trades with one-tap auto strike */
+.desk:not(.w-open){grid-template-columns:minmax(0,1fr) 310px}
+.desk:not(.w-open) .watch{display:none}
+@media(max-width:1180px){.desk:not(.w-open){grid-template-columns:minmax(0,1fr) 290px}}
+/* TradingView-style chart tools */
+.chart-bar{gap:4px;padding:5px 10px}
+.chart-bar .tool-btn{display:inline-flex;align-items:center;gap:6px;height:30px}
+.chart-bar .tool-btn.ic{width:30px;padding:0;justify-content:center}
+.chart-bar .tool-btn svg{flex:0 0 auto}
+.bar-sp{flex:1 1 auto}
+.dd{position:relative}
+.dd-btn .car{font-style:normal;font-size:.6rem;opacity:.7}
+.dd-menu{display:none;position:fixed;z-index:60;min-width:200px;background:#141922;border:1px solid #2A3140;border-radius:8px;padding:4px;box-shadow:0 16px 40px -12px rgba(0,0,0,.7)}
+.dd.open .dd-menu{display:block}
+.dd-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;padding:7px 10px 7px 30px;border:0;border-radius:6px;background:transparent;color:var(--ink);font-size:.74rem;position:relative}
+.dd-menu button small{color:var(--muted);font-size:.64rem}
+.dd-menu button:hover{background:#1E2533}
+.dd-menu button.on::before{content:"✓";position:absolute;left:10px;top:7px;color:var(--blue);font-weight:800}
+.ind-chips{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
+.ind-chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 4px 0 8px;border:1px solid var(--line);border-radius:6px;font-size:.64rem;color:var(--muted);font-family:'IBM Plex Mono',monospace;white-space:nowrap}
+.ind-chip button{border:0;background:transparent;color:var(--muted);font-size:.85rem;line-height:1;padding:0 3px;cursor:pointer}
+.ind-chip button:hover{color:var(--red)}
+.draw-bar{position:absolute;left:6px;top:8px;z-index:5;display:flex;flex-direction:column;gap:2px;padding:3px;background:rgba(20,25,34,.92);border:1px solid #2A3140;border-radius:8px}
+.draw-bar button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:#8B93A7;cursor:pointer}
+.draw-bar button:hover{background:#1E2533;color:var(--ink)}
+.draw-bar button.on{background:var(--blue);color:#fff}
+.draw-bar .db-sep{height:1px;background:#2A3140;margin:3px 2px}
+.chart-pnl{left:50px}
+.chart-host canvas.draw-layer{position:absolute;left:0;top:0;z-index:4;pointer-events:none}
+.chart-host canvas.draw-layer.drawing{pointer-events:auto;cursor:crosshair}
+.chart-wrap:fullscreen{width:100vw;height:100vh}
+.chart-wrap:fullscreen .chart-host{flex:1 1 auto;height:auto}
+@media(max-width:960px){
+  .bar-sp{display:none}
+  .ind-chips{display:none}
+  .draw-bar{flex-direction:row;top:auto;bottom:30px;left:6px;max-width:calc(100% - 70px);overflow-x:auto}
+  .draw-bar .db-sep{width:1px;height:auto;margin:2px 3px}
+  .chart-pnl{left:8px}
+}
 </style>
 </head>
 <body>
@@ -820,26 +860,61 @@ html,body{background:var(--bg)}
               <button type="button" data-i="25">25m</button>
               <button type="button" data-i="60">1H</button>
             </div>
+            <button type="button" class="chip-btn" id="btnWatch" title="Strike watchlist dikhao/chhupao">Watchlist</button>
             <button type="button" class="chip-btn" id="btnChain">Strikes</button>
           </div>
         </div>
         <div class="chart-bar" id="chartTools">
-          <span class="lab">Indicators</span>
-          <button type="button" class="tool-btn" data-ind="MA">MA</button>
-          <button type="button" class="tool-btn on" data-ind="EMA">EMA</button>
-          <button type="button" class="tool-btn" data-ind="BB">BB</button>
-          <button type="button" class="tool-btn" data-ind="VWAP">VWAP</button>
-          <button type="button" class="tool-btn" data-ind="RSI">RSI</button>
-          <button type="button" class="tool-btn on" data-ind="VOL">VOL</button>
-          <button type="button" class="tool-btn on" data-ind="ATM">ATM</button>
-          <span class="lab">Tools</span>
-          <button type="button" class="tool-btn" data-tool="fit" title="Fit">Fit</button>
-          <button type="button" class="tool-btn" data-tool="zin" title="Zoom in">+</button>
-          <button type="button" class="tool-btn" data-tool="zout" title="Zoom out">−</button>
-          <button type="button" class="tool-btn" data-tool="live" title="Go to live">Live</button>
+          <div class="dd">
+            <button type="button" class="tool-btn dd-btn" data-dd="type" title="Chart type"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M17 4v16"/><rect x="5" y="8" width="4" height="7" rx="1"/><rect x="15" y="6" width="4" height="9" rx="1"/></svg><span id="typeLbl">Candles</span><i class="car">▾</i></button>
+            <div class="dd-menu" data-menu="type">
+              <button type="button" data-type="candle">Candles</button>
+              <button type="button" data-type="ha">Heikin Ashi</button>
+              <button type="button" data-type="bar">Bars</button>
+              <button type="button" data-type="line">Line</button>
+              <button type="button" data-type="area">Area</button>
+            </div>
+          </div>
+          <div class="dd">
+            <button type="button" class="tool-btn dd-btn" data-dd="ind" title="Indicators"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c3-8 5-8 8-4s5 4 8-6"/></svg><span>Indicators</span><i class="car">▾</i></button>
+            <div class="dd-menu dd-ind" data-menu="ind">
+              <button type="button" data-ind="EMA"><b>EMA 9 / 21</b><small>Exponential moving average</small></button>
+              <button type="button" data-ind="MA"><b>SMA 9 / 21</b><small>Simple moving average</small></button>
+              <button type="button" data-ind="VWAP"><b>VWAP</b><small>Volume weighted avg price</small></button>
+              <button type="button" data-ind="ST"><b>Supertrend</b><small>10, 3 · trend follow</small></button>
+              <button type="button" data-ind="BB"><b>Bollinger Bands</b><small>20, 2</small></button>
+              <button type="button" data-ind="RSI"><b>RSI</b><small>14 · neeche alag pane</small></button>
+              <button type="button" data-ind="MACD"><b>MACD</b><small>12, 26, 9 · neeche alag pane</small></button>
+              <button type="button" data-ind="VOL"><b>Volume</b><small>Volume bars</small></button>
+              <button type="button" data-ind="ATM"><b>ATM line</b><small>Current ATM strike</small></button>
+            </div>
+          </div>
+          <div class="ind-chips" id="indChips"></div>
+          <span class="bar-sp"></span>
+          <button type="button" class="tool-btn ic" data-tool="zout" title="Zoom out"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M8 11h6M20 20l-4.5-4.5"/></svg></button>
+          <button type="button" class="tool-btn ic" data-tool="zin" title="Zoom in"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M8 11h6M11 8v6M20 20l-4.5-4.5"/></svg></button>
+          <button type="button" class="tool-btn ic" data-tool="fit" title="Fit all"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          <button type="button" class="tool-btn ic" data-tool="live" title="Go to live"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h12M13 6l6 6-6 6"/></svg></button>
+          <button type="button" class="tool-btn ic" data-tool="shot" title="Screenshot download"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+          <button type="button" class="tool-btn ic" data-tool="fs" title="Fullscreen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
         </div>
         <div class="chart-host" id="chartHost">
           <div id="tvChart"></div>
+          <div class="draw-bar" id="drawBar">
+            <button type="button" data-draw="cursor" title="Cursor (Esc)" class="on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l12 9-5.5 1L10 19z"/></svg></button>
+            <button type="button" data-draw="trend" title="Trend line (Alt+T)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L20 4"/><circle cx="4" cy="20" r="1.6"/><circle cx="20" cy="4" r="1.6"/></svg></button>
+            <button type="button" data-draw="ray" title="Ray"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L21 3"/><circle cx="4" cy="20" r="1.6"/><circle cx="10" cy="14" r="1.6"/></svg></button>
+            <button type="button" data-draw="hline" title="Horizontal line (Alt+H)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><circle cx="12" cy="12" r="1.6"/></svg></button>
+            <button type="button" data-draw="vline" title="Vertical line (Alt+V)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><circle cx="12" cy="12" r="1.6"/></svg></button>
+            <button type="button" data-draw="rect" title="Rectangle (Alt+R)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="1"/></svg></button>
+            <button type="button" data-draw="fib" title="Fib retracement (Alt+F)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 9.5h18M3 14h18M3 19h18"/><path d="M5 19L19 5" stroke-dasharray="2 2"/></svg></button>
+            <button type="button" data-draw="measure" title="Measure (Alt+M)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16"/><path d="M8 16l4-5 3 3 5-6"/></svg></button>
+            <i class="db-sep"></i>
+            <button type="button" data-act="magnet" title="Magnet: OHLC par snap"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v7a6 6 0 0012 0V4M6 8h4M14 8h4"/></svg></button>
+            <button type="button" data-act="hide" title="Drawings chhupao"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button type="button" data-act="clear" title="Saari drawings hatao"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+          </div>
+
           <div class="chart-pnl" id="chartPnl" aria-live="polite">
             <span class="cp-lbl">Unrealized P&amp;L</span>
             <span class="cp-val" id="chartPnlVal">—</span>
@@ -974,7 +1049,8 @@ html,body{background:var(--bg)}
 <div class="toast" id="toast"></div>
 
 <script src="/js/vendor/lightweight-charts.standalone.production.js"></script>
-<script src="/js/tv-nifty-chart.js?v=5"></script>
+<script src="/js/tv-nifty-chart.js?v=6"></script>
+<script src="/js/tv-draw.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/config.js?v=11"></script>
 <script>
@@ -1234,6 +1310,10 @@ $("tfBtns").addEventListener("click", async e => {
 });
 
 $("chartTools")?.addEventListener("click", e => {
+  const dd = e.target.closest("[data-dd]");
+  if (dd) { toggleDd(dd); return; }
+  const ty = e.target.closest("[data-type]");
+  if (ty && window.FNChart) { FNChart.setChartType(ty.dataset.type); closeDd(); return; }
   const ind = e.target.closest("[data-ind]");
   if (ind && window.FNChart) {
     FNChart.toggleInd(ind.dataset.ind);
@@ -1246,7 +1326,42 @@ $("chartTools")?.addEventListener("click", e => {
   else if (t === "zin") FNChart.zoom(-1);
   else if (t === "zout") FNChart.zoom(1);
   else if (t === "live") FNChart.goLive();
+  else if (t === "shot") FNChart.screenshot();
+  else if (t === "fs") {
+    const wrap = document.querySelector(".chart-wrap");
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else wrap?.requestFullscreen?.().catch(() => toast("Fullscreen is browser mein nahi chalega"));
+  }
 });
+
+function closeDd() {
+  document.querySelectorAll("#chartTools .dd.open").forEach(d => d.classList.remove("open"));
+}
+function toggleDd(btn) {
+  const dd = btn.closest(".dd");
+  const wasOpen = dd.classList.contains("open");
+  closeDd();
+  if (wasOpen) return;
+  const r = btn.getBoundingClientRect();
+  const menu = dd.querySelector(".dd-menu");
+  menu.style.top = (r.bottom + 4) + "px";
+  menu.style.left = Math.max(6, Math.min(r.left, innerWidth - 250)) + "px";
+  dd.classList.add("open");
+}
+document.addEventListener("click", e => { if (!e.target.closest("#chartTools .dd")) closeDd(); });
+document.addEventListener("fullscreenchange", () => {
+  document.querySelector('[data-tool="fs"]')?.classList.toggle("on", !!document.fullscreenElement);
+});
+
+const WATCH_KEY = "fn_watch_open_v1";
+function setWatchOpen(open) {
+  document.querySelector(".desk")?.classList.toggle("w-open", open);
+  $("btnWatch")?.classList.toggle("on", open);
+  try { localStorage.setItem(WATCH_KEY, open ? "1" : "0"); } catch (_) {}
+}
+$("btnWatch")?.addEventListener("click", () => setWatchOpen(!document.querySelector(".desk").classList.contains("w-open")));
+setWatchOpen(localStorage.getItem(WATCH_KEY) === "1");
+window.FNDraw?.init();
 
 
 /* ── Option chain UI ── */

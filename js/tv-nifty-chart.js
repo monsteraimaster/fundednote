@@ -21,7 +21,14 @@
     bbLower: null,
     vwapSeries: null,
     rsiSeries: null,
+    stUp: null,
+    stDn: null,
+    macdHist: null,
+    macdLine: null,
+    macdSig: null,
     atmLine: null,
+    chartType: "candle",
+    ha: [],
     candles: [],
     interval: 5,
     historyDays: 20,
@@ -34,7 +41,12 @@
     showBb: false,
     showVwap: false,
     showRsi: false,
+    showSt: false,
+    showMacd: false,
   };
+
+  const TYPE_KEY = "fn_lwc_type_v1";
+  const CHART_TYPES = { candle: "Candles", ha: "Heikin Ashi", bar: "Bars", line: "Line", area: "Area" };
 
   const IND_KEY = "fn_lwc_ind_v2";
 
@@ -49,7 +61,11 @@
         api.showBb = !!raw.BB;
         api.showVwap = !!raw.VWAP;
         api.showRsi = !!raw.RSI;
+        api.showSt = !!raw.ST;
+        api.showMacd = !!raw.MACD;
       }
+      const t = localStorage.getItem(TYPE_KEY);
+      if (CHART_TYPES[t]) api.chartType = t;
     } catch (_) {}
   }
 
@@ -57,8 +73,9 @@
     try {
       localStorage.setItem(IND_KEY, JSON.stringify({
         VOL: api.showVol, ATM: api.showAtm, MA: api.showMa, EMA: api.showEma,
-        BB: api.showBb, VWAP: api.showVwap, RSI: api.showRsi
+        BB: api.showBb, VWAP: api.showVwap, RSI: api.showRsi, ST: api.showSt, MACD: api.showMacd
       }));
+      localStorage.setItem(TYPE_KEY, api.chartType);
     } catch (_) {}
   }
 
@@ -238,6 +255,107 @@
     return out;
   }
 
+  function supertrend(data, period, mult) {
+    const up = [], dn = [];
+    let atr = 0, fUp = 0, fDn = 0, trend = 1;
+    for (let i = 0; i < data.length; i++) {
+      const b = data[i], pc = i ? data[i - 1].close : b.close;
+      const tr = Math.max(b.high - b.low, Math.abs(b.high - pc), Math.abs(b.low - pc));
+      atr = i < period ? (atr * i + tr) / (i + 1) : (atr * (period - 1) + tr) / period;
+      const mid = (b.high + b.low) / 2;
+      const bUp = mid - mult * atr, bDn = mid + mult * atr;
+      if (i === 0) { fUp = bUp; fDn = bDn; continue; }
+      fUp = pc > fUp ? Math.max(bUp, fUp) : bUp;
+      fDn = pc < fDn ? Math.min(bDn, fDn) : bDn;
+      if (trend === 1 && b.close < fUp) trend = -1;
+      else if (trend === -1 && b.close > fDn) trend = 1;
+      if (i < period) continue;
+      up.push(trend === 1 ? { time: b.time, value: +fUp.toFixed(2) } : { time: b.time });
+      dn.push(trend === -1 ? { time: b.time, value: +fDn.toFixed(2) } : { time: b.time });
+    }
+    return { up, dn };
+  }
+
+  function macd(data) {
+    const line = [], sig = [], hist = [];
+    let e12 = 0, e26 = 0, s9 = 0;
+    for (let i = 0; i < data.length; i++) {
+      const c = data[i].close;
+      e12 = i ? c * (2 / 13) + e12 * (11 / 13) : c;
+      e26 = i ? c * (2 / 27) + e26 * (25 / 27) : c;
+      const m = e12 - e26;
+      s9 = i ? m * 0.2 + s9 * 0.8 : m;
+      if (i < 26) continue;
+      const t = data[i].time, h = m - s9;
+      line.push({ time: t, value: +m.toFixed(2) });
+      sig.push({ time: t, value: +s9.toFixed(2) });
+      hist.push({ time: t, value: +h.toFixed(2), color: h >= 0 ? "rgba(0,200,83,.55)" : "rgba(255,59,74,.55)" });
+    }
+    return { line, sig, hist };
+  }
+
+  function haBar(i) {
+    const b = api.candles[i];
+    const p = api.ha[i - 1];
+    const close = (b.open + b.high + b.low + b.close) / 4;
+    const open = p ? (p.open + p.close) / 2 : (b.open + b.close) / 2;
+    return {
+      time: b.time, open: +open.toFixed(2), close: +close.toFixed(2),
+      high: +Math.max(b.high, open, close).toFixed(2), low: +Math.min(b.low, open, close).toFixed(2)
+    };
+  }
+
+  function mainPoint(i) {
+    const b = api.candles[i];
+    if (api.chartType === "line" || api.chartType === "area") return { time: b.time, value: b.close };
+    if (api.chartType === "ha") return (api.ha[i] = haBar(i));
+    return { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close };
+  }
+
+  function makeMainSeries() {
+    const t = api.chartType;
+    if (t === "line") return api.chart.addLineSeries({ color: "#4C8DFF", lineWidth: 2 });
+    if (t === "area") return api.chart.addAreaSeries({ lineColor: "#4C8DFF", topColor: "rgba(76,141,255,.35)", bottomColor: "rgba(76,141,255,0)", lineWidth: 2 });
+    if (t === "bar") return api.chart.addBarSeries({ upColor: "#00C853", downColor: "#FF3B4A", thinBars: false });
+    return api.chart.addCandlestickSeries({
+      upColor: "#00C853", downColor: "#FF3B4A", borderVisible: false,
+      wickUpColor: "#00C853", wickDownColor: "#FF3B4A"
+    });
+  }
+
+  function setMainData() {
+    if (!api.candleSeries) return;
+    api.ha = [];
+    const pts = [];
+    for (let i = 0; i < api.candles.length; i++) pts.push(mainPoint(i));
+    api.candleSeries.setData(pts);
+  }
+
+  function setChartType(t) {
+    if (!CHART_TYPES[t] || !api.chart) return;
+    api.chartType = t;
+    saveInd();
+    if (api.atmLine) { try { api.candleSeries.removePriceLine(api.atmLine); } catch (_) {} api.atmLine = null; }
+    try { api.chart.removeSeries(api.candleSeries); } catch (_) {}
+    api.candleSeries = makeMainSeries();
+    setMainData();
+    syncAtm(global.lastSpot, global.chain?.atm);
+    syncToolButtons();
+  }
+
+  function screenshot() {
+    if (!api.chart) return;
+    const shot = api.chart.takeScreenshot();
+    const overlay = document.querySelector("#chartHost canvas.draw-layer");
+    if (overlay && overlay.width) {
+      try { shot.getContext("2d").drawImage(overlay, 0, 0, shot.width, shot.height); } catch (_) {}
+    }
+    const a = document.createElement("a");
+    a.download = `nifty-${api.interval}m-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.png`;
+    a.href = shot.toDataURL("image/png");
+    a.click();
+  }
+
   function ensureLine(key, opts) {
     if (!api[key]) api[key] = api.chart.addLineSeries(opts);
     return api[key];
@@ -252,12 +370,18 @@
 
   function applyOverlays() {
     if (!api.candleSeries || !api.candles.length) return;
-    const bottom = api.showRsi ? 0.28 : (api.showVol ? 0.18 : 0.08);
+    const subs = [api.showRsi && "rsi", api.showMacd && "macd"].filter(Boolean);
+    const P = 0.16, subH = P * subs.length;
+    const bottom = subH + (api.showVol ? 0.16 : 0.05);
     try {
       api.chart.priceScale("right").applyOptions({
         scaleMargins: { top: 0.06, bottom }
       });
     } catch (_) {}
+    const subMargins = key => {
+      const i = subs.indexOf(key);
+      return { top: 1 - P * (i + 1) + 0.025, bottom: P * i + 0.005 };
+    };
 
     if (api.showMa) {
       ensureLine("maFast", { color: "#E0B34E", lineWidth: 1, priceFormat: { type: "price", precision: 2 } }).setData(sma(api.candles, 9));
@@ -300,14 +424,33 @@
           priceScaleId: "rsi",
           priceFormat: { type: "price", precision: 1 }
         });
-        api.chart.priceScale("rsi").applyOptions({
-          scaleMargins: { top: 0.82, bottom: 0 },
-          borderVisible: false
-        });
       }
+      api.chart.priceScale("rsi").applyOptions({ scaleMargins: subMargins("rsi"), borderVisible: false });
       api.rsiSeries.setData(rsi(api.candles, 14));
     } else {
       dropSeries("rsiSeries");
+    }
+
+    if (api.showMacd) {
+      if (!api.macdHist) api.macdHist = api.chart.addHistogramSeries({ priceScaleId: "macd", priceLineVisible: false, lastValueVisible: false, priceFormat: { type: "price", precision: 2 } });
+      const m = macd(api.candles);
+      api.macdHist.setData(m.hist);
+      ensureLine("macdLine", { color: "#4C8DFF", lineWidth: 1, priceScaleId: "macd", priceLineVisible: false, lastValueVisible: false }).setData(m.line);
+      ensureLine("macdSig", { color: "#FF9F43", lineWidth: 1, priceScaleId: "macd", priceLineVisible: false, lastValueVisible: false }).setData(m.sig);
+      api.chart.priceScale("macd").applyOptions({ scaleMargins: subMargins("macd"), borderVisible: false });
+    } else {
+      dropSeries("macdHist");
+      dropSeries("macdLine");
+      dropSeries("macdSig");
+    }
+
+    if (api.showSt) {
+      const st = supertrend(api.candles, 10, 3);
+      ensureLine("stUp", { color: "#00C853", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }).setData(st.up);
+      ensureLine("stDn", { color: "#FF3B4A", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }).setData(st.dn);
+    } else {
+      dropSeries("stUp");
+      dropSeries("stDn");
     }
 
     if (api.volumeSeries) {
@@ -317,10 +460,8 @@
           value: b.volume || 0,
           color: b.close >= b.open ? "rgba(0,200,83,.35)" : "rgba(255,59,74,.35)"
         })));
-        api.volumeSeries.applyOptions({
-          visible: true,
-          scaleMargins: { top: api.showRsi ? 0.72 : 0.82, bottom: api.showRsi ? 0.18 : 0 }
-        });
+        api.volumeSeries.applyOptions({ visible: true });
+        api.chart.priceScale("").applyOptions({ scaleMargins: { top: 1 - subH - 0.13, bottom: subH } });
       } else {
         api.volumeSeries.applyOptions({ visible: false });
       }
@@ -351,7 +492,7 @@
   function setData(rows) {
     api.candles = rows;
     if (!api.candleSeries) return;
-    api.candleSeries.setData(rows.map(({ time, open, high, low, close }) => ({ time, open, high, low, close })));
+    setMainData();
     applyOverlays();
     updateOhlc();
     try { api.chart.timeScale().fitContent(); } catch (_) {}
@@ -409,7 +550,10 @@
       api.candles.push(bar);
       // Keep ~1 month of 5m bars (or more for higher TF)
       const maxBars = api.interval <= 1 ? 2500 : api.interval <= 5 ? 2200 : 1800;
-      if (api.candles.length > maxBars) api.candles.splice(0, api.candles.length - maxBars);
+      if (api.candles.length > maxBars) {
+        api.candles.splice(0, api.candles.length - maxBars);
+        if (api.chartType === "ha") { setMainData(); }
+      }
     } else {
       last.high = Math.max(last.high, px);
       last.low = Math.min(last.low, px);
@@ -417,7 +561,7 @@
       bar = last;
     }
     // Hot path: only update candle + OHLC (skip full indicator recompute)
-    api.candleSeries.update({ time: bar.time, open: bar.open, high: bar.high, low: bar.low, close: bar.close });
+    api.candleSeries.update(mainPoint(api.candles.length - 1));
     if (api.showVol && api.volumeSeries) {
       api.volumeSeries.update({
         time: bar.time,
@@ -429,15 +573,33 @@
     setStatus(null);
   }
 
+  const IND_LABEL = {
+    EMA: "EMA 9/21", MA: "SMA 9/21", BB: "BB 20,2", VWAP: "VWAP", ST: "Supertrend 10,3",
+    RSI: "RSI 14", MACD: "MACD 12,26,9", VOL: "Volume", ATM: "ATM line"
+  };
+
+  function indState() {
+    return {
+      VOL: api.showVol, ATM: api.showAtm, MA: api.showMa, EMA: api.showEma,
+      BB: api.showBb, VWAP: api.showVwap, RSI: api.showRsi, ST: api.showSt, MACD: api.showMacd
+    };
+  }
+
   function syncToolButtons() {
+    const map = indState();
     document.querySelectorAll("#chartTools [data-ind]").forEach(btn => {
-      const k = btn.dataset.ind;
-      const map = {
-        VOL: api.showVol, ATM: api.showAtm, MA: api.showMa, EMA: api.showEma,
-        BB: api.showBb, VWAP: api.showVwap, RSI: api.showRsi
-      };
-      btn.classList.toggle("on", !!map[k]);
+      btn.classList.toggle("on", !!map[btn.dataset.ind]);
     });
+    document.querySelectorAll("#chartTools [data-type]").forEach(btn => {
+      btn.classList.toggle("on", btn.dataset.type === api.chartType);
+    });
+    const lbl = $("typeLbl");
+    if (lbl) lbl.textContent = CHART_TYPES[api.chartType];
+    const chips = $("indChips");
+    if (chips) {
+      chips.innerHTML = Object.keys(IND_LABEL).filter(k => map[k] && k !== "ATM" && k !== "VOL")
+        .map(k => `<span class="ind-chip">${IND_LABEL[k]}<button type="button" data-ind="${k}" title="Remove">×</button></span>`).join("");
+    }
   }
 
   function toggleInd(name) {
@@ -448,6 +610,8 @@
     else if (name === "BB") api.showBb = !api.showBb;
     else if (name === "VWAP") api.showVwap = !api.showVwap;
     else if (name === "RSI") api.showRsi = !api.showRsi;
+    else if (name === "ST") api.showSt = !api.showSt;
+    else if (name === "MACD") api.showMacd = !api.showMacd;
     else return;
     saveInd();
     syncToolButtons();
@@ -516,17 +680,13 @@
       handleScroll: { vertTouchDrag: false }
     });
 
-    api.candleSeries = api.chart.addCandlestickSeries({
-      upColor: "#00C853",
-      downColor: "#FF3B4A",
-      borderVisible: false,
-      wickUpColor: "#00C853",
-      wickDownColor: "#FF3B4A"
-    });
+    api.candleSeries = makeMainSeries();
 
     api.volumeSeries = api.chart.addHistogramSeries({
       priceFormat: { type: "volume" },
       priceScaleId: "",
+      priceLineVisible: false,
+      lastValueVisible: false,
       scaleMargins: { top: 0.82, bottom: 0 }
     });
 
@@ -569,6 +729,11 @@
     fit,
     zoom,
     goLive,
+    setChartType,
+    screenshot,
+    get chart() { return api.chart; },
+    get series() { return api.candleSeries; },
+    get candles() { return api.candles; },
     get interval() { return api.interval; },
     get lastLoadAt() { return api.lastLoadAt; },
     get ready() { return !!api.chart; }
