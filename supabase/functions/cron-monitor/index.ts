@@ -128,13 +128,13 @@ Deno.serve(async (req) => {
         reason = `Max Drawdown breach: ₹${dd.toFixed(0)} >= ₹${ddLim.toFixed(0)} (${cfg.max_drawdown_pct}%)`;
       }
 
-      // Breach → sab positions band
-      if (status === "failed" && wasLive) {
+      // Breach → sab positions band (also sweeps leftovers on already-failed accounts)
+      if (status === "failed" && (wasLive || stillOpen?.length)) {
         for (const p of stillOpen ?? []) {
           const l = px.get(p.instrument_id) ?? p.avg_entry;
           await closePosition(p, acct, l, "rule_breach");
         }
-        await admin.from("audit_log").insert({ account_id: acct.id, event: "account_failed", detail: { reason } });
+        if (wasLive) await admin.from("audit_log").insert({ account_id: acct.id, event: "account_failed", detail: { reason } });
       }
 
       // PASS → funded when challenge is flat and targets met

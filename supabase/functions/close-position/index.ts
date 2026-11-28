@@ -132,23 +132,33 @@ Deno.serve(async (req) => {
     // ---- Rule breach pe baaki open positions bhi band karo (P&L balance mein add) ----
     if (status === "failed") {
       const { data: others } = await admin.from("positions")
-        .select("id, instrument_id, avg_entry, lots, realized_pnl").eq("account_id", pos.account_id).eq("is_open", true);
-      for (const o of others ?? []) {
-        const { data: opx } = await admin.from("live_prices").select("ltp").eq("instrument_id", o.instrument_id).maybeSingle();
-        const oExit = Number(opx?.ltp ?? o.avg_entry);
-        const oPnl = Math.round((oExit - o.avg_entry) * o.lots * LOT_SIZE * 100) / 100;
-        const { data: ob, error: obErr } = await admin.rpc("close_position_atomic", {
-          p_position_id: o.id, p_expected_lots: Number(o.lots), p_close_lots: Number(o.lots),
-          p_exit_price: oExit, p_pnl: oPnl, p_reason: "rule_breach",
-        });
-        if (obErr || ob == null) continue;
-        newBalance = Number(ob);
-        await admin.from("orders").insert({
-          account_id: pos.account_id, instrument_id: o.instrument_id,
-          side: "sell", order_type: "market", lots: o.lots,
-          status: "filled", fill_price: oExit, market_ltp_at_fill: oExit,
-          filled_at: new Date().toISOString(),
-        });
+        .select("id, instrument_id, avg_entry, lots, realized_pnl, is_open").eq("account_id", pos.account_id).eq("is_open", true);
+      for (const o0 of others ?? []) {
+        const { data: opx } = await admin.from("live_prices").select("ltp").eq("instrument_id", o0.instrument_id).maybeSingle();
+        const oExit = Number(opx?.ltp ?? o0.avg_entry);
+        // Retry with fresh lots if the trader resized it concurrently (close_position_atomic → null).
+        let o = o0;
+        for (let attempt = 0; attempt < 3 && o?.is_open !== false; attempt++) {
+          const oPnl = Math.round((oExit - o.avg_entry) * o.lots * LOT_SIZE * 100) / 100;
+          const { data: ob, error: obErr } = await admin.rpc("close_position_atomic", {
+            p_position_id: o.id, p_expected_lots: Number(o.lots), p_close_lots: Number(o.lots),
+            p_exit_price: oExit, p_pnl: oPnl, p_reason: "rule_breach",
+          });
+          if (!obErr && ob != null) {
+            newBalance = Number(ob);
+            await admin.from("orders").insert({
+              account_id: pos.account_id, instrument_id: o.instrument_id,
+              side: "sell", order_type: "market", lots: o.lots,
+              status: "filled", fill_price: oExit, market_ltp_at_fill: oExit,
+              filled_at: new Date().toISOString(),
+            });
+            break;
+          }
+          const { data: fresh } = await admin.from("positions")
+            .select("id, instrument_id, avg_entry, lots, realized_pnl, is_open").eq("id", o.id).maybeSingle();
+          if (!fresh) break;
+          o = fresh;
+        }
       }
       await admin.from("audit_log").insert({
         account_id: pos.account_id, event: "account_failed", detail: { reason: resultReason },
