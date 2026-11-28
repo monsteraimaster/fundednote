@@ -37,6 +37,7 @@ body{
   color:var(--ink);
   -webkit-font-smoothing:antialiased;
   min-height:100vh;
+  overscroll-behavior-y:auto;
   background-image:radial-gradient(ellipse 70% 40% at 50% 0%, rgba(138,124,188,.12), transparent 55%);
 }
 .mono{font-family:'IBM Plex Mono',monospace}

@@ -87,8 +87,9 @@
 .app-nav .nav-ghost:hover{border-color:var(--nav-accent, #8A7CBC);color:#fff}
 
 @media (max-width:720px){
-  .app-nav .nav-shell{padding:0 16px}
-  .app-nav .logo{margin-right:12px}
-  .app-nav .nav-links{gap:6px}
-  .app-nav .nav-btn{padding:0 10px;font-size:.72rem}
+  .app-nav .nav-shell{padding:0 12px}
+  .app-nav .logo{margin-right:10px;font-size:.98rem}
+  .app-nav .nav-links{gap:5px;flex:1 1 auto}
+  .app-nav .nav-btn{padding:0 10px;font-size:.7rem;min-height:36px}
+  .app-nav .nav-ghost{min-height:36px}
 }

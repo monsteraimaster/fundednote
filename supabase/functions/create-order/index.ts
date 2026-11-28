@@ -1,9 +1,10 @@
 // ============================================================
 // FUNDED NOTE — Edge Function: create-order
-// Razorpay Orders API → card-only Checkout on frontend
+// Prefer manual UPI when MANUAL_UPI_VPA is set; else Razorpay
 // ============================================================
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { orderCreatedEmail, sendEmail } from "../_shared/email.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,7 +16,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { name, email, phone, level } = await req.json();
+    const { name, email, phone, level, referral_code } = await req.json();
+    const refCode = String(referral_code || "").trim().slice(0, 40) || null;
 
     if (!name || !email || !phone || level == null) {
       return json({ error: "Name, email, phone and level are required" }, 400);
@@ -30,12 +32,6 @@ Deno.serve(async (req) => {
     }
     if (!/^\S+@\S+\.\S+$/.test(email)) {
       return json({ error: "Enter a valid email" }, 400);
-    }
-
-    const keyId = Deno.env.get("RAZORPAY_KEY_ID");
-    const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET");
-    if (!keyId || !keySecret) {
-      return json({ error: "Razorpay keys are not set on the server" }, 503);
     }
 
     const supabase = createClient(
@@ -75,12 +71,118 @@ Deno.serve(async (req) => {
     const receipt = makeReceipt();
     const productinfo = `Funded Note Level ${levelNum} Challenge`.slice(0, 100);
 
+    const manualVpa = String(Deno.env.get("MANUAL_UPI_VPA") || "").trim();
+    const forced = String(Deno.env.get("PAYMENT_PROVIDER") || "").trim().toLowerCase();
+    const useManual = forced === "manual_upi" || (!!manualVpa && forced !== "razorpay");
+
+    if (useManual) {
+      if (!manualVpa || !manualVpa.includes("@")) {
+        return json({
+          error: "Manual UPI not configured — set MANUAL_UPI_VPA secret (e.g. name@okaxis)",
+        }, 503);
+      }
+      const payeeName = String(Deno.env.get("MANUAL_UPI_NAME") || "Funded Note").trim().slice(0, 50);
+
+      const { data: payRow, error: payErr } = await supabase.from("payments").insert({
+        user_id: null,
+        level: levelNum,
+        amount: amountNum,
+        payu_txnid: receipt,
+        status: "created",
+        provider: "manual_upi",
+        buyer_name: firstname,
+        buyer_email: emailNorm,
+        buyer_phone: phone10,
+        referral_code: refCode,
+      }).select("id").single();
+      if (payErr || !payRow) {
+        console.error("payments insert failed:", payErr);
+        return json({ error: "Could not create payment record" }, 500);
+      }
+
+      // Stable order key for fulfill lookup (same column used by Razorpay path)
+      await supabase.from("payments").update({
+        razorpay_order_id: receipt,
+      }).eq("id", payRow.id);
+
+      const amountStr = amountNum.toFixed(2);
+      const upiLink =
+        `upi://pay?pa=${encodeURIComponent(manualVpa)}` +
+        `&pn=${encodeURIComponent(payeeName)}` +
+        `&am=${encodeURIComponent(amountStr)}` +
+        `&cu=INR` +
+        `&tn=${encodeURIComponent(receipt)}`;
+
+      // Build QR on the server so the VPA never appears in browser JS / network URLs.
+      let qrUrl = String(Deno.env.get("MANUAL_UPI_QR_URL") || "").trim();
+      if (!qrUrl) {
+        try {
+          const qrApi =
+            `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiLink)}`;
+          const qrRes = await fetch(qrApi);
+          if (qrRes.ok) {
+            const buf = new Uint8Array(await qrRes.arrayBuffer());
+            let bin = "";
+            for (let i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i]);
+            qrUrl = `data:image/png;base64,${btoa(bin)}`;
+          }
+        } catch (e) {
+          console.error("QR generate failed:", e);
+        }
+      }
+      if (!qrUrl) {
+        return json({ error: "Could not generate UPI QR — try again" }, 502);
+      }
+
+      // Branded order email — non-fatal
+      try {
+        const tpl = orderCreatedEmail({
+          name: firstname,
+          amount: amountNum,
+          level: levelNum,
+        });
+        const sent = await sendEmail({ to: emailNorm, subject: tpl.subject, html: tpl.html });
+        if (!sent.ok) console.error("order created email failed", sent.error);
+      } catch (e) {
+        console.error("order created email failed", e);
+      }
+
+      // Never send raw VPA / upi_link to the browser — only the QR image.
+      return json({
+        provider: "manual_upi",
+        payment_id: payRow.id,
+        receipt,
+        amount: amountNum,
+        amount_paise: amountPaise,
+        currency: "INR",
+        upi_name: payeeName,
+        qr_url: qrUrl,
+        description: productinfo,
+        level: levelNum,
+        prefill: { name: firstname, email: emailNorm, contact: phone10 },
+      });
+    }
+
+    // ── Razorpay fallback ──
+    const keyId = Deno.env.get("RAZORPAY_KEY_ID");
+    const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET");
+    if (!keyId || !keySecret) {
+      return json({
+        error: "No payment method ready — set MANUAL_UPI_VPA or Razorpay keys",
+      }, 503);
+    }
+
     const { data: payRow, error: payErr } = await supabase.from("payments").insert({
       user_id: null,
       level: levelNum,
       amount: amountNum,
       payu_txnid: receipt,
       status: "created",
+      provider: "razorpay",
+      buyer_name: firstname,
+      buyer_email: emailNorm,
+      buyer_phone: phone10,
+      referral_code: refCode,
     }).select("id").single();
     if (payErr || !payRow) {
       console.error("payments insert failed:", payErr);
@@ -136,7 +238,6 @@ Deno.serve(async (req) => {
       notes: {
         level: String(levelNum),
       },
-      // Card only — hide UPI / netbanking / wallet / EMI
       method: {
         card: true,
         netbanking: false,

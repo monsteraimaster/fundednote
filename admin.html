@@ -136,6 +136,50 @@ button.pill.on{box-shadow:0 0 0 1px currentColor}
   background:#0A0C10;border:1px solid var(--line);border-radius:8px;color:var(--ink);
   padding:8px 10px;font-size:.78rem;font-family:'IBM Plex Mono',monospace;
 }
+.seg{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px;
+}
+.seg.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg.cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1100px){.seg.cols-5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.seg.cols-4{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.seg,.seg.cols-4,.seg.cols-5{grid-template-columns:1fr}}
+.seg-btn.held.on{border-color:rgba(224,179,78,.45);background:rgba(224,179,78,.08);box-shadow:inset 0 0 0 1px rgba(224,179,78,.2)}
+.seg-btn.held .seg-v{color:var(--gold)}
+.seg-btn.all.on{border-color:rgba(138,124,188,.45);background:rgba(138,124,188,.08)}
+.seg-btn.all .seg-v{color:var(--lilac-glow)}
+.chip .limit-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.drawer .limit-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip .limit-row input,
+.drawer .limit-row input{
+  width:72px;background:#0A0C10;border:1px solid var(--line);border-radius:8px;
+  color:var(--ink);padding:6px 8px;font-size:.74rem;font-family:'IBM Plex Mono',monospace;
+}
+.seg-btn{
+  appearance:none;cursor:pointer;text-align:left;
+  background:#0C0F14;border:1px solid var(--line);border-radius:14px;
+  padding:14px 16px;color:var(--ink);transition:border-color .15s, background .15s, transform .15s;
+  font-family:'Inter',sans-serif;
+}
+.seg-btn:hover{border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+.seg-btn .seg-l{
+  font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);
+  display:flex;align-items:center;gap:7px;
+}
+.seg-btn .seg-v{
+  font-family:'Sora',sans-serif;font-weight:800;font-size:1.65rem;letter-spacing:-.03em;margin-top:6px;line-height:1;
+}
+.seg-btn .seg-h{font-size:.72rem;color:var(--muted);margin-top:6px}
+.seg-btn.on{border-color:rgba(138,124,188,.55);background:rgba(138,124,188,.1);box-shadow:inset 0 0 0 1px rgba(138,124,188,.25)}
+.seg-btn.challenge.on,.seg-btn.queue.on{border-color:rgba(0,200,83,.45);background:rgba(0,200,83,.08);box-shadow:inset 0 0 0 1px rgba(0,200,83,.2)}
+.seg-btn.funded.on,.seg-btn.paid.on{border-color:rgba(224,179,78,.45);background:rgba(224,179,78,.08);box-shadow:inset 0 0 0 1px rgba(224,179,78,.2)}
+.seg-btn.failed.on,.seg-btn.rejected.on{border-color:rgba(255,59,74,.45);background:rgba(255,59,74,.08);box-shadow:inset 0 0 0 1px rgba(255,59,74,.2)}
+.seg-btn.other.on{border-color:rgba(138,124,188,.45);background:rgba(138,124,188,.08);box-shadow:inset 0 0 0 1px rgba(138,124,188,.2)}
+.seg-btn.challenge .seg-v,.seg-btn.queue .seg-v{color:var(--green)}
+.seg-btn.funded .seg-v,.seg-btn.paid .seg-v{color:var(--gold)}
+.seg-btn.failed .seg-v,.seg-btn.rejected .seg-v{color:var(--red)}
+.seg-btn.other .seg-v{color:var(--lilac-glow)}
+@media(max-width:700px){.seg{grid-template-columns:1fr}}
 .table-wrap{overflow:auto;max-height:calc(100vh - 220px)}
 .panel .table-wrap{max-height:calc(100vh - 280px)}
 table.adm{width:100%;border-collapse:collapse;font-size:.78rem;min-width:900px}
@@ -148,7 +192,8 @@ table.adm{width:100%;border-collapse:collapse;font-size:.78rem;min-width:900px}
 .adm .acts{display:flex;gap:5px;flex-wrap:wrap}
 
 .health-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px}
-@media(max-width:900px){.health-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:1100px){.health-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.health-grid{grid-template-columns:1fr}}
 .health-card{background:#0A0C10;border:1px solid var(--line);border-radius:12px;padding:14px}
 .health-card .k{font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
 .health-card .v{font-family:'IBM Plex Mono',monospace;font-weight:600;margin-top:6px;font-size:.95rem}
@@ -187,6 +232,7 @@ table.adm{width:100%;border-collapse:collapse;font-size:.78rem;min-width:900px}
   width:min(560px,100%);background:#0E1117;border-left:1px solid var(--line);
   overflow:auto;padding:18px 20px 48px;animation:slideIn .2s ease;
 }
+.drawer.wide{width:min(760px,100%)}
 @keyframes slideIn{from{transform:translateX(28px);opacity:.5}to{transform:none;opacity:1}}
 .drawer h2{font-size:1.15rem;margin:8px 0 4px}
 .drawer .meta{color:var(--muted);font-size:.76rem;margin-bottom:14px;line-height:1.5}
@@ -199,6 +245,25 @@ table.adm{width:100%;border-collapse:collapse;font-size:.78rem;min-width:900px}
 .drawer .chip small{color:var(--muted)}
 .drawer-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .drawer-close{float:right}
+.drawer .snap-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:14px;
+}
+.drawer .snap{
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#0A0C10;
+}
+.drawer .snap .k{font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);margin-bottom:4px}
+.drawer .snap .v{font-family:'IBM Plex Mono',monospace;font-size:.88rem;color:#fff}
+.drawer .tabs-mini{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.drawer .tabs-mini button{
+  border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;
+  padding:5px 11px;font-size:.72rem;font-weight:600;cursor:pointer;
+}
+.drawer .tabs-mini button.on{border-color:var(--lilac);color:#fff;background:rgba(167,139,250,.12)}
+.drawer .dossier-pane{display:none}
+.drawer .dossier-pane.on{display:block}
+tr[data-open-account],tr[data-open-trader-row]{cursor:pointer}
+tr[data-open-account]:hover,tr[data-open-trader-row]:hover{background:rgba(167,139,250,.06)}
+.hint-dbl{font-size:.7rem;color:var(--dim)}
 
 .toast{
   position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
@@ -232,17 +297,26 @@ details.report summary{cursor:pointer;font-size:.72rem;color:var(--lilac-glow);f
 .legend{font-size:.7rem;color:var(--dim);padding:0 2px 10px}
 .legend b{color:var(--muted);font-weight:600}
 
+.side-scrim{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55;
+}
+.side-scrim.show{display:block}
+.menu-btn{
+  display:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+  border-radius:9px;padding:8px 11px;font-size:.78rem;font-weight:700;cursor:pointer;
+}
 @media(max-width:860px){
   .shell{grid-template-columns:1fr}
   .side{display:none}
-  .side.mobile-open{display:flex;position:fixed;inset:0 auto 0 0;width:min(260px,85vw);z-index:60}
+  .side.mobile-open{display:flex;position:fixed;inset:0 auto 0 0;width:min(260px,85vw);z-index:60;box-shadow:8px 0 32px rgba(0,0,0,.45)}
+  .menu-btn{display:inline-flex;align-items:center}
 }
 </style>
 </head>
 <body>
 
 <div id="boot">
-  <div class="blocked">Checking admin access…</div>
+  <div class="blocked">Opening ops…</div>
 </div>
 
 <div class="drawer-bg" id="drawerBg" aria-hidden="true">
@@ -251,17 +325,33 @@ details.report summary{cursor:pointer;font-size:.72rem;color:var(--lilac-glow);f
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/config.js?v=6"></script>
+<script src="/js/config.js?v=10"></script>
 <script>
 const db = FN.client();
 const $ = id => document.getElementById(id);
 const inr = FN.inr;
 
-let TAB = "overview";
+const IS_SUB_OPS = window.FN_OPS_MODE === "sub"
+  || new URLSearchParams(location.search).get("ops") === "sub"
+  || /\/sub-admin\/?$/i.test(location.pathname);
+const SUB_OPS_TABS = new Set(["accounts", "payments"]);
+const SUB_OPS_ACTIONS = new Set([
+  "get_desk_snapshot", "get_trader",
+  "freeze_account", "unfreeze_account", "fail_account", "delete_account",
+  "delete_payment", "delete_payments_bulk",
+  "approve_manual_payment", "reject_manual_payment",
+]);
+
+let TAB = IS_SUB_OPS ? "accounts" : "overview";
+let ACCT_BUCKET = "challenge";
+let PAY_BUCKET = "queue";
+let TRADER_BUCKET = "all";
 let CACHE = null;
 let RENDER_SEQ = 0;
 let AUTH_BOUND = false;
 let TRADER = null;
+let ACCOUNT_DOSSIER = null;
+let DOSSIER_TIMER = null;
 let GLOBAL_Q = "";
 let ADMIN_LABEL = "Admin";
 
@@ -331,7 +421,7 @@ function badgeForStatus(st) {
   if (s === "frozen") return "frozen";
   if (["failed","disqualified","banned","expired"].includes(s)) return "fail";
   if (s === "paid") return "paid";
-  if (s === "requested" || s === "created") return "pend";
+  if (s === "requested" || s === "created" || s === "awaiting_review") return "pend";
   if (s === "rejected") return "rej";
   return "pend";
 }
@@ -355,17 +445,39 @@ function clearPoll() {
   }
 }
 
+const PAID_STATUSES = new Set(["paid", "captured", "success", "completed", "paid_limit_exceeded"]);
+
+function payStatus(p) { return String(p?.status || "").toLowerCase(); }
+function isPayQueue(p) {
+  const s = payStatus(p);
+  if (s === "awaiting_review") return true;
+  if (s === "created" && p.provider === "manual_upi" && p.upi_utr) return true;
+  // Affiliate signup drafts need desk visibility even before UTR
+  if (s === "created" && p.payment_type === "affiliate_signup") return true;
+  return false;
+}
+function isPayPaid(p) { return PAID_STATUSES.has(payStatus(p)); }
+function isPayRejected(p) { return payStatus(p) === "rejected"; }
+
 function counts() {
-  if (!CACHE) return { pending: 0, flags: 0, challenge: 0, funded: 0, failed: 0, openPos: 0 };
-  const { accounts, payouts, flags, openPos } = CACHE;
+  if (!CACHE) return { pending: 0, payQueue: 0, flags: 0, challenge: 0, funded: 0, failed: 0, openPos: 0, bookUpnl: 0 };
+  const { accounts, payouts, payments, flags, openPos } = CACHE;
   return {
     pending: payouts.filter(p => p.status === "requested").length,
+    payQueue: (payments || []).filter(isPayQueue).length,
     flags: flags.length,
     challenge: accounts.filter(isChallengeLive).length,
     funded: accounts.filter(isFundedLive).length,
     failed: accounts.filter(isFailed).length,
     openPos: openPos.length,
+    bookUpnl: (openPos || []).reduce((s, p) => s + (Number(p.upnl) || 0), 0),
   };
+}
+function pnlHtml(n) {
+  if (n == null || !Number.isFinite(Number(n))) return `<span class="mono">—</span>`;
+  const v = Number(n);
+  const col = v > 0 ? "var(--green)" : v < 0 ? "var(--red)" : "inherit";
+  return `<span class="mono" style="color:${col}">${v >= 0 ? "+" : ""}${inr(v)}</span>`;
 }
 
 function navBadge(n, hot) {
@@ -377,19 +489,52 @@ function shellHtml(bodyInner) {
   const c = counts();
   const feed = feedStatus(CACHE?.lastPx);
   const sess = marketSession();
-  return `
-  <div class="shell">
-    <aside class="side" id="sideNav">
-      <div class="side-brand">Funded<span>Note</span> Ops</div>
-      <nav class="side-nav">
+  const navSub = `
+        <button type="button" class="nav-item ${TAB==="accounts"?"on":""}" data-tab="accounts">Accounts ${navBadge(c.challenge+c.funded+c.failed)}</button>
+        <button type="button" class="nav-item ${TAB==="payments"?"on":""}" data-tab="payments">Payments ${navBadge(c.payQueue, c.payQueue>0)}</button>`;
+  const navFull = `
         <button type="button" class="nav-item ${TAB==="overview"?"on":""}" data-tab="overview">Overview</button>
+        <button type="button" class="nav-item ${TAB==="live"?"on":""}" data-tab="live">Live book ${navBadge(c.openPos, c.openPos>0)}</button>
         <button type="button" class="nav-item ${TAB==="queue"?"on":""}" data-tab="queue">Payouts ${navBadge(c.pending, c.pending>0)}</button>
         <button type="button" class="nav-item ${TAB==="flags"?"on":""}" data-tab="flags">Risk flags ${navBadge(c.flags, c.flags>0)}</button>
         <button type="button" class="nav-item ${TAB==="accounts"?"on":""}" data-tab="accounts">Accounts ${navBadge(c.challenge+c.funded)}</button>
-        <button type="button" class="nav-item ${TAB==="traders"?"on":""}" data-tab="traders">Traders / Help</button>
-        <button type="button" class="nav-item ${TAB==="payments"?"on":""}" data-tab="payments">Payments</button>
+        <button type="button" class="nav-item ${TAB==="traders"?"on":""}" data-tab="traders">Trader control</button>
+        <button type="button" class="nav-item ${TAB==="payments"?"on":""}" data-tab="payments">Payments ${navBadge(c.payQueue, c.payQueue>0)}</button>
+        <button type="button" class="nav-item ${TAB==="affiliates"?"on":""}" data-tab="affiliates">Affiliates ${navBadge((CACHE?.affiliates||[]).filter(a=>a.status==="pending_review").length + new Set((CACHE?.affCommissions||[]).filter(c=>c.status==="requested").map(c=>c.affiliate_id)).size, true)}</button>
         <button type="button" class="nav-item ${TAB==="developer"?"on":""}" data-tab="developer">Developer</button>
-        <button type="button" class="nav-item ${TAB==="system"?"on":""}" data-tab="system">System</button>
+        <button type="button" class="nav-item ${TAB==="system"?"on":""}" data-tab="system">System</button>`;
+  const pillsSub = `
+          <button type="button" class="pill ${c.payQueue?"warn":"ok"}" data-goto="payments" title="Open UPI payment queue">
+            ${c.payQueue ? `${c.payQueue} UPI` : "UPI clear"}
+          </button>
+          <button type="button" class="pill info" data-toast="Sub-ops desk · Accounts + Payments only" title="Limited sub-admin desk">
+            Sub-ops
+          </button>`;
+  const pillsFull = `
+          <button type="button" class="pill ${c.payQueue?"warn":"ok"}" data-goto="payments" title="Open UPI payment queue">
+            ${c.payQueue ? `${c.payQueue} UPI` : "UPI clear"}
+          </button>
+          <button type="button" class="pill ${c.pending?"warn":"ok"}" data-goto="queue" title="Open payout queue">
+            ${c.pending ? `${c.pending} payouts` : "Payouts clear"}
+          </button>
+          <button type="button" class="pill ${c.flags?"warn":"ok"}" data-goto="flags" title="Open risk flags">
+            ${c.flags ? `${c.flags} flags` : "No flags"}
+          </button>
+          <button type="button" class="pill ${c.openPos?"info":"ok"}" data-goto="live" title="Open live positions book">
+            ${c.openPos ? `${c.openPos} open · ${c.bookUpnl>=0?"+":""}${inr(c.bookUpnl)}` : "Book flat"}
+          </button>
+          <button type="button" class="pill ${(!sess.open && (feed.label==="closed"||feed.label==="n/a"))?"info":(feed.ok?"ok":"warn")}" data-goto="system" data-toast="${esc(feed.detail)}" title="${esc(feed.detail)}">
+            Feed ${esc(feed.label)}
+          </button>
+          <button type="button" class="pill info" data-goto="system" data-toast="${esc(sess.label)} · IST session" title="Market session (IST)">
+            ${esc(sess.label)}
+          </button>`;
+  return `
+  <div class="shell">
+    <aside class="side" id="sideNav">
+      <div class="side-brand">Funded<span>Note</span> ${IS_SUB_OPS ? "Sub-Ops" : "Ops"}</div>
+      <nav class="side-nav">
+        ${IS_SUB_OPS ? navSub : navFull}
       </nav>
       <div class="side-foot">
         <div class="who mono">${esc(ADMIN_LABEL)}</div>
@@ -399,27 +544,18 @@ function shellHtml(bodyInner) {
         </div>
       </div>
     </aside>
+    <div class="side-scrim" id="sideScrim" aria-hidden="true"></div>
     <div class="main">
       <header class="topbar">
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu">☰ Menu</button>
         <div>
           <h1 id="pageTitle">${esc(pageTitle())}</h1>
-          <div class="sub">Track · help traders · enforce rules</div>
+          <div class="sub">${IS_SUB_OPS ? "Accounts desk · UPI payments · limited access" : "Track · help traders · enforce rules"}</div>
         </div>
         <div class="grow"></div>
         <input class="search" id="globalSearch" placeholder="Search trader / #account / phone…" value="${esc(GLOBAL_Q)}">
         <div class="pills">
-          <button type="button" class="pill ${c.pending?"warn":"ok"}" data-goto="queue" title="Open payout queue">
-            ${c.pending ? `${c.pending} payouts` : "Payouts clear"}
-          </button>
-          <button type="button" class="pill ${c.flags?"warn":"ok"}" data-goto="flags" title="Open risk flags">
-            ${c.flags ? `${c.flags} flags` : "No flags"}
-          </button>
-          <button type="button" class="pill ${(!sess.open && (feed.label==="closed"||feed.label==="n/a"))?"info":(feed.ok?"ok":"warn")}" data-goto="system" data-toast="${esc(feed.detail)}" title="${esc(feed.detail)}">
-            Feed ${esc(feed.label)}
-          </button>
-          <button type="button" class="pill info" data-goto="system" data-toast="${esc(sess.label)} · IST session" title="Market session (IST)">
-            ${esc(sess.label)}
-          </button>
+          ${IS_SUB_OPS ? pillsSub : pillsFull}
         </div>
       </header>
       <div class="content" id="tabBody">${bodyInner}</div>
@@ -428,13 +564,18 @@ function shellHtml(bodyInner) {
 }
 
 function pageTitle() {
+  if (IS_SUB_OPS) {
+    return ({ accounts: "Accounts desk", payments: "Payments" })[TAB] || "Sub-ops desk";
+  }
   return ({
     overview: "Command overview",
+    live: "Live positions book",
     queue: "Payout queue",
     flags: "Risk & abuse",
     accounts: "Accounts desk",
-    traders: "Trader help desk",
+    traders: "Trader control desk",
     payments: "Payments",
+    affiliates: "Affiliate partners",
     system: "System health",
     developer: "Developer CMS",
   })[TAB] || "Ops";
@@ -447,10 +588,10 @@ function showAdminLogin() {
   enterAdmin._uid = null;
   $("boot").innerHTML = `<div class="blocked">
     <div class="login-card">
-      <h2>Admin login</h2>
-      <p class="sub">Use your admin email. Magic link opens Ops command on this page.</p>
+      <h2>${IS_SUB_OPS ? "Sub-ops login" : "Admin login"}</h2>
+      <p class="sub">${IS_SUB_OPS ? "Sub-admin email only · Accounts + Payments desk." : "Use your admin email. Magic link opens Ops command on this page."}</p>
       <label for="adminEmail">Email</label>
-      <input id="adminEmail" type="email" placeholder="jaidcrack3@gmail.com" autocomplete="email">
+      <input id="adminEmail" type="email" placeholder="ops@example.com" autocomplete="email">
       <button type="button" class="btn btn-primary" id="adminSendLink">Send login link</button>
       <div class="msg" id="adminLoginMsg"></div>
     </div>
@@ -472,9 +613,10 @@ function showAdminLogin() {
     }
     btn.disabled = true;
     btn.textContent = "Sending…";
+    const redirectTo = window.location.origin + (IS_SUB_OPS ? "/sub-admin" : "/admin");
     const { error } = await db.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: window.location.origin + "/admin" }
+      options: { emailRedirectTo: redirectTo }
     });
     btn.disabled = false;
     btn.textContent = "Send login link";
@@ -495,12 +637,63 @@ async function enterAdmin(session) {
   enterAdmin._booting = true;
   try {
   const email = session.user.email || "";
-  const { data: prof, error: pErr } = await db.from("profiles").select("is_admin, full_name").eq("id", session.user.id).maybeSingle();
+  const emailAdmin = isAdminEmail(email);
+  ADMIN_LABEL = email || "Admin";
+
+  // Allowlisted admins: paint desk immediately (don't wait on profiles round-trip)
+  const profP = db.from("profiles").select("is_admin, is_sub_admin, full_name").eq("id", session.user.id).maybeSingle();
+
+  if (emailAdmin && !IS_SUB_OPS) {
+    paintShellFast();
+    const renderP = render(true, { preferLight: true });
+    const { data: prof } = await profP;
+    if (prof?.full_name) {
+      ADMIN_LABEL = prof.full_name;
+      const who = document.querySelector(".side-foot .who");
+      if (who) who.textContent = ADMIN_LABEL;
+    }
+    if (prof && prof.is_admin !== true) {
+      db.from("profiles").update({ is_admin: true }).eq("id", session.user.id).then(() => {});
+    }
+    await renderP;
+    ensurePoll();
+    return;
+  }
+
+  const { data: prof, error: pErr } = await profP;
   if (pErr) console.warn("profiles", pErr);
 
   const dbAdmin = prof?.is_admin === true;
-  const emailAdmin = isAdminEmail(email);
-  if (!dbAdmin && !emailAdmin) {
+  const dbSub = prof?.is_sub_admin === true;
+
+  if (IS_SUB_OPS) {
+    if (!emailAdmin && !dbSub && !dbAdmin) {
+      ADMIN_LABEL = email || "Ops";
+      $("boot").innerHTML = `<div class="blocked">
+        <h2>Sub-ops access denied</h2>
+        <p class="mono" style="margin-top:8px">${esc(email || session.user.id)}</p>
+        <p style="max-width:28rem;margin-top:10px">This account is not enabled as sub-admin. Ask the owner to set <code>is_sub_admin = true</code> on your profile.</p>
+        <button type="button" class="btn btn-ghost" style="margin-top:8px" id="adminRetryLogin">Use another email</button>
+      </div>`;
+      $("adminRetryLogin")?.addEventListener("click", async () => {
+        await db.auth.signOut();
+        showAdminLogin();
+      });
+      return;
+    }
+    ADMIN_LABEL = prof?.full_name || email || "Sub-ops";
+    paintShellFast();
+    await render(true, { preferLight: true });
+    ensurePoll();
+    return;
+  }
+
+  if (dbSub && !dbAdmin && !emailAdmin) {
+    window.location.replace("/sub-admin");
+    return;
+  }
+
+  if (!dbAdmin) {
     ADMIN_LABEL = email || "Admin";
     $("boot").innerHTML = `<div class="blocked">
       <h2>Access denied</h2>
@@ -516,37 +709,64 @@ async function enterAdmin(session) {
   }
 
   ADMIN_LABEL = prof?.full_name || email || "Admin";
-  await render(false);
-  if (!enterAdmin._poll) {
-    enterAdmin._poll = setInterval(() => {
-      if (document.visibilityState === "visible") render(true);
-    }, 60000);
-  }
+  paintShellFast();
+  await render(true, { preferLight: true });
+  ensurePoll();
   } finally {
     enterAdmin._booting = false;
   }
 }
 
+function paintShellFast() {
+  // Instant UI from session cache, else empty shell — never blank "Loading…" full screen
+  if (!CACHE) {
+    try {
+      const raw = sessionStorage.getItem("fn_admin_snap_v2");
+      if (raw) {
+        const cached = JSON.parse(raw);
+        if (cached?.data && Date.now() - Number(cached.ts || 0) < 180000) {
+          CACHE = cached.data;
+        }
+      }
+    } catch (_) {}
+  }
+  if (!$("sideNav")) {
+    $("boot").innerHTML = shellHtml(CACHE ? tabHtml() : `<div class="empty">Refreshing desk…</div>`);
+    bindShell();
+  }
+}
+
+function ensurePoll() {
+  clearPoll();
+  const ms = TAB === "live" ? 20000 : 60000;
+  enterAdmin._poll = setInterval(() => {
+    if (document.visibilityState === "visible") render(true);
+  }, ms);
+}
+
 function bindAuthOnce() {
   if (AUTH_BOUND) return;
   AUTH_BOUND = true;
+  // Defer async work — awaiting inside onAuthStateChange can deadlock getSession().
   db.auth.onAuthStateChange((event, sess) => {
     if (event === "TOKEN_REFRESHED") return;
     if (event === "SIGNED_OUT" || !sess) {
-      showAdminLogin();
+      setTimeout(() => showAdminLogin(), 0);
       return;
     }
-    if (event === "SIGNED_IN" || event === "USER_UPDATED" || event === "INITIAL_SESSION") {
-      enterAdmin(sess).catch(e => {
-        $("boot").innerHTML = `<div class="blocked"><h2>Admin init failed</h2><p>${esc(e.message)}</p></div>`;
-      });
+    if (event === "SIGNED_IN" || event === "USER_UPDATED") {
+      setTimeout(() => {
+        enterAdmin(sess).catch(e => {
+          $("boot").innerHTML = `<div class="blocked"><h2>Admin init failed</h2><p>${esc(e.message)}</p></div>`;
+        });
+      }, 0);
     }
   });
 }
 
 async function init() {
-  bindAuthOnce();
   const { data: { session } } = await db.auth.getSession();
+  bindAuthOnce();
   if (!session) {
     showAdminLogin();
     return;
@@ -556,19 +776,33 @@ async function init() {
 
 function paintTabsOnly() {
   if (!CACHE) return;
+  const prevLive = paintTabsOnly._wasLive;
   $("boot").innerHTML = shellHtml(tabHtml());
   bindShell();
+  // Only retune poll interval when crossing live tab
+  if (prevLive !== (TAB === "live")) ensurePoll();
+  paintTabsOnly._wasLive = TAB === "live";
 }
 
 function bindShell() {
   document.querySelectorAll("[data-tab]").forEach(btn => {
     btn.addEventListener("click", (ev) => {
       if (btn.hasAttribute("data-jump") || btn.hasAttribute("data-goto")) return;
-      TAB = btn.dataset.tab;
+      const next = btn.dataset.tab;
+      if (IS_SUB_OPS && !SUB_OPS_TABS.has(next)) return;
+      TAB = next;
+      closeMobileNav();
       paintTabsOnly();
     });
   });
-  $("refreshBtn")?.addEventListener("click", () => render());
+  $("menuBtn")?.addEventListener("click", () => {
+    $("sideNav")?.classList.add("mobile-open");
+    $("sideScrim")?.classList.add("show");
+    $("sideScrim")?.setAttribute("aria-hidden", "false");
+  });
+  $("sideScrim")?.addEventListener("click", closeMobileNav);
+  $("refreshBtn")?.addEventListener("click", () => render(false));
+  $("refreshBtn2")?.addEventListener("click", () => render(false));
   $("signOutBtn")?.addEventListener("click", async () => {
     clearPoll();
     await db.auth.signOut();
@@ -589,7 +823,14 @@ function bindShell() {
   }
   bindAcctFilters();
   bindTraderSearch();
+  bindPaySearch();
   applyGlobalFilter();
+}
+
+function closeMobileNav() {
+  $("sideNav")?.classList.remove("mobile-open");
+  $("sideScrim")?.classList.remove("show");
+  $("sideScrim")?.setAttribute("aria-hidden", "true");
 }
 
 function applyGlobalFilter() {
@@ -600,68 +841,329 @@ function applyGlobalFilter() {
   });
 }
 
-async function render(silent) {
-  const seq = ++RENDER_SEQ;
-  if (!silent) $("boot").innerHTML = '<div class="blocked">Loading ops command…</div>';
-
-  let accounts, payments, payouts, flags, openPos, lastPx, names;
+function applySnap(snap) {
+  CACHE = {
+    accounts: snap.accounts || [],
+    payments: snap.payments || [],
+    payouts: snap.payouts || [],
+    flags: snap.flags || [],
+    openPos: snap.openPos || [],
+    lastPx: snap.lastPx || null,
+    names: snap.names || {},
+    cms: CACHE?.cms || null,
+    affiliates: snap.affiliates || [],
+    affCommissions: snap.affCommissions || [],
+  };
   try {
-    const snap = await invoke({ action: "get_desk_snapshot" });
-    if (seq !== RENDER_SEQ) return;
-    accounts = snap.accounts || [];
-    payments = snap.payments || [];
-    payouts = snap.payouts || [];
-    flags = snap.flags || [];
-    openPos = snap.openPos || [];
-    lastPx = snap.lastPx || null;
-    names = snap.names || {};
-  } catch (e) {
-    if (seq !== RENDER_SEQ) return;
-    $("boot").innerHTML = `<div class="blocked"><h2>Data load error</h2><p class="mono" style="margin-top:8px;font-size:.8rem">${esc(e.message)}</p><button class="btn btn-primary" style="margin-top:14px" type="button" id="retryLoad">Retry</button></div>`;
-    $("retryLoad")?.addEventListener("click", () => render());
-    return;
+    sessionStorage.setItem("fn_admin_snap_v2", JSON.stringify({
+      ts: Date.now(),
+      data: {
+        accounts: CACHE.accounts,
+        payments: CACHE.payments,
+        payouts: CACHE.payouts,
+        flags: CACHE.flags,
+        openPos: CACHE.openPos,
+        lastPx: CACHE.lastPx,
+        names: CACHE.names,
+      },
+    }));
+  } catch (_) {}
+}
+
+function paintDesk() {
+  if ($("tabBody") && $("sideNav")) {
+    // Soft update — keep shell mounted, swap content + refresh nav badges via full shell
+    // (nav badges live in shell; rebuild is still cheap vs network)
+    const scrollY = $("tabBody").scrollTop;
+    $("boot").innerHTML = shellHtml(tabHtml());
+    bindShell();
+    const tb = $("tabBody");
+    if (tb) tb.scrollTop = scrollY;
+  } else {
+    $("boot").innerHTML = shellHtml(tabHtml());
+    bindShell();
+  }
+}
+
+async function fetchDeskSnapshot(opts = {}) {
+  const light = !!opts.light;
+  if (IS_SUB_OPS) {
+    const [
+      { data: accounts, error: aErr },
+      { data: payments, error: payErr },
+      { data: levels, error: lvlErr },
+    ] = await Promise.all([
+      db.from("accounts").select("id,level,phase,status,user_id,balance,equity,initial_balance,trading_days,result_reason,created_at,expires_at,day_start_equity,daily_loss_pct,max_drawdown_pct").order("created_at", { ascending: false }).limit(220),
+      db.from("payments").select("id,amount,status,created_at,user_id,level,provider,buyer_name,buyer_email,buyer_phone,upi_utr,payu_txnid,admin_note,payment_type,referral_code,affiliate_tier_pct").order("created_at", { ascending: false }).limit(120),
+      db.from("level_config").select("level,lot_size"),
+    ]);
+    const err = aErr || payErr || lvlErr;
+    if (err) throw new Error(err.message || "Desk load failed");
+
+    const lotByLevel = {};
+    (levels || []).forEach((l) => { lotByLevel[String(l.level)] = Number(l.lot_size) || 65; });
+
+    const uids = [...new Set([
+      ...(accounts || []).map((a) => a.user_id),
+      ...(payments || []).map((p) => p.user_id),
+    ].filter(Boolean))];
+
+    const names = {};
+    for (let i = 0; i < uids.length; i += 200) {
+      const chunk = uids.slice(i, i + 200);
+      const { data: profs } = await db.from("profiles")
+        .select("id, full_name, phone, email, upi_id, pan, payout_locked, is_admin, is_banned")
+        .in("id", chunk);
+      (profs || []).forEach((p) => { names[p.id] = p; });
+    }
+
+    return {
+      ok: true,
+      accounts: accounts || [],
+      payments: payments || [],
+      payouts: [],
+      flags: [],
+      openPos: [],
+      lastPx: null,
+      names,
+      lotByLevel,
+      affiliates: [],
+      affCommissions: [],
+      light: !!light,
+    };
+  }
+  // Direct DB reads via RLS (is_admin) — no edge function needed for desk load
+  const [
+    { data: accounts, error: aErr },
+    { data: payments, error: payErr },
+    { data: payouts, error: poErr },
+    { data: flags, error: fErr },
+    { data: openPos, error: posErr },
+    { data: pxRows, error: pxErr },
+    { data: levels, error: lvlErr },
+  ] = await Promise.all([
+    db.from("accounts").select("id,level,phase,status,user_id,balance,equity,initial_balance,trading_days,result_reason,created_at,expires_at,day_start_equity,daily_loss_pct,max_drawdown_pct").order("created_at", { ascending: false }).limit(220),
+    db.from("payments").select("id,amount,status,created_at,user_id,level,provider,buyer_name,buyer_email,buyer_phone,upi_utr,payu_txnid,admin_note,payment_type,referral_code,affiliate_tier_pct").order("created_at", { ascending: false }).limit(80),
+    db.from("payouts").select("id,user_id,account_id,status,payout_amount,gross_profit,split_pct,requested_at,processed_at,utr,compliance_report").order("requested_at", { ascending: false }).limit(50),
+    db.from("flags").select("id,user_id,account_id,type,status,evidence,created_at").eq("status", "open").order("created_at", { ascending: false }).limit(40),
+    db.from("positions").select("id,account_id,instrument_id,lots,avg_entry,sl_price,target_price,is_open,opened_at").eq("is_open", true).order("opened_at", { ascending: false }).limit(light ? 80 : 250),
+    db.from("live_prices").select("updated_at").order("updated_at", { ascending: false }).limit(1),
+    db.from("level_config").select("level,lot_size"),
+  ]);
+  const err = aErr || payErr || poErr || fErr || posErr || pxErr || lvlErr;
+  if (err) throw new Error(err.message || "Desk load failed");
+
+  let affiliates = [];
+  let affCommissions = [];
+  try {
+    const [{ data: affRows }, { data: commRows }] = await Promise.all([
+      db.from("affiliates").select("*").order("created_at", { ascending: false }).limit(120),
+      db.from("affiliate_commissions").select("*").order("created_at", { ascending: false }).limit(200),
+    ]);
+    affiliates = affRows || [];
+    affCommissions = commRows || [];
+  } catch (_) { /* migration pending */ }
+
+  const lotByLevel = {};
+  (levels || []).forEach((l) => { lotByLevel[String(l.level)] = Number(l.lot_size) || 65; });
+  const acctMap = Object.fromEntries((accounts || []).map((a) => [a.id, a]));
+
+  const uids = [...new Set([
+    ...(accounts || []).map((a) => a.user_id),
+    ...(payouts || []).map((p) => p.user_id),
+    ...(flags || []).map((f) => f.user_id),
+    ...(payments || []).map((p) => p.user_id),
+    ...(affiliates || []).map((a) => a.user_id),
+  ].filter(Boolean))];
+
+  const names = {};
+  for (let i = 0; i < uids.length; i += 200) {
+    const chunk = uids.slice(i, i + 200);
+    const { data: profs } = await db.from("profiles")
+      .select("id, full_name, phone, email, upi_id, pan, payout_locked, is_admin, is_banned")
+      .in("id", chunk);
+    (profs || []).forEach((p) => { names[p.id] = p; });
   }
 
-  CACHE = { accounts, payments, payouts, flags, openPos, lastPx, names };
-  $("boot").innerHTML = shellHtml(tabHtml());
-  bindShell();
+  const priceMap = {};
+  // Always mark open book to LTP — even on "light" polls (otherwise book uPnL shows ₹0)
+  {
+    const instIds = [...new Set((openPos || []).map((p) => p.instrument_id).filter(Boolean))];
+    for (let i = 0; i < instIds.length; i += 200) {
+      const chunk = instIds.slice(i, i + 200);
+      const { data: prices } = await db.from("live_prices").select("instrument_id,ltp").in("instrument_id", chunk);
+      (prices || []).forEach((r) => {
+        if (r.ltp != null) priceMap[r.instrument_id] = Number(r.ltp);
+      });
+    }
+  }
+
+  const enrichedPos = (openPos || []).map((p) => {
+    const acct = acctMap[p.account_id];
+    const lotSize = lotByLevel[String(acct?.level ?? "")] || 65;
+    const entry = Number(p.avg_entry);
+    const ltp = priceMap[p.instrument_id];
+    const lots = Number(p.lots) || 0;
+    const upnl = Number.isFinite(ltp) && Number.isFinite(entry)
+      ? Math.round((ltp - entry) * lots * lotSize * 100) / 100
+      : null;
+    const parts = String(p.instrument_id || "").split("-");
+    const opt = parts[parts.length - 1] || "";
+    const strike = parts.length >= 3 ? parts[parts.length - 2] : "";
+    return {
+      ...p,
+      ltp: Number.isFinite(ltp) ? ltp : null,
+      upnl,
+      lot_size: lotSize,
+      label: strike && (opt === "CE" || opt === "PE") ? `${strike} ${opt}` : String(p.instrument_id || "").slice(0, 28),
+      user_id: acct?.user_id || null,
+      level: acct?.level ?? null,
+      phase: acct?.phase ?? null,
+      status: acct?.status ?? null,
+    };
+  });
+
+  return {
+    ok: true,
+    accounts: accounts || [],
+    payments: payments || [],
+    payouts: payouts || [],
+    flags: flags || [],
+    openPos: enrichedPos,
+    lastPx: pxRows?.[0]?.updated_at || null,
+    names,
+    lotByLevel,
+    affiliates,
+    affCommissions,
+    light: !!light,
+  };
+}
+
+async function render(silent, opts = {}) {
+  const seq = ++RENDER_SEQ;
+  const preferLight = !!opts.preferLight;
+
+  if (!silent && !$("sideNav")) paintShellFast();
+
+  try {
+    if (preferLight) {
+      const snap = await fetchDeskSnapshot({ light: true });
+      if (seq !== RENDER_SEQ) return;
+      applySnap(snap);
+      paintDesk();
+      fetchDeskSnapshot({ light: false }).then((full) => {
+        if (seq !== RENDER_SEQ) return;
+        applySnap(full);
+        paintDesk();
+      }).catch(() => {});
+    } else {
+      const snap = await fetchDeskSnapshot({ light: false });
+      if (seq !== RENDER_SEQ) return;
+      applySnap(snap);
+      paintDesk();
+    }
+  } catch (e) {
+    if (seq !== RENDER_SEQ) return;
+    if (CACHE) {
+      toast("Refresh failed: " + e.message);
+      paintDesk();
+      return;
+    }
+    $("boot").innerHTML = `<div class="blocked"><h2>Data load error</h2><p class="mono" style="margin-top:8px;font-size:.8rem">${esc(e.message)}</p><button class="btn btn-primary" style="margin-top:14px" type="button" id="retryLoad">Retry</button></div>`;
+    $("retryLoad")?.addEventListener("click", () => render(false));
+  }
 }
 
 function tabHtml() {
   if (!CACHE) return "";
+  if (IS_SUB_OPS && !SUB_OPS_TABS.has(TAB)) TAB = "accounts";
   if (TAB === "overview") return overviewHtml();
+  if (TAB === "live") return liveBookHtml();
   if (TAB === "queue") return payoutHtml();
   if (TAB === "flags") return flagsHtml();
   if (TAB === "accounts") return accountsHtml();
   if (TAB === "traders") return tradersHtml();
   if (TAB === "payments") return paymentsHtml();
+  if (TAB === "affiliates") return affiliatesHtml();
   if (TAB === "developer") return developerHtml();
   return systemHtml();
 }
 
 function overviewHtml() {
   const { accounts, payments, payouts, flags, openPos, lastPx, names } = CACHE;
-  const paidStatuses = new Set(["paid", "captured", "success", "completed"]);
-  const revenue = payments.filter(p => paidStatuses.has(String(p.status || "").toLowerCase())).reduce((s, p) => s + Number(p.amount || 0), 0);
+  const revenue = payments.filter(isPayPaid).reduce((s, p) => s + Number(p.amount || 0), 0);
   const paidOut = payouts.filter(p => p.status === "paid").reduce((s, p) => s + Number(p.payout_amount || 0), 0);
   const c = counts();
   const feed = feedStatus(lastPx);
   const pending = payouts.filter(p => p.status === "requested").slice(0, 5);
+  const upiQueue = payments.filter(isPayQueue).slice(0, 5);
   const openFlags = flags.slice(0, 5);
+  const liveEquity = accounts.filter(a => isLive(a) && !isFailed(a)).reduce((s, a) => s + Number(a.equity ?? a.balance ?? 0), 0);
+  const topBook = [...openPos].sort((a, b) => Math.abs(Number(b.upnl) || 0) - Math.abs(Number(a.upnl) || 0)).slice(0, 8);
 
   return `
   <div class="kpis">
     <div class="kpi"><div class="l">Revenue</div><div class="v">${inr(revenue)}</div><div class="h">Paid fees</div></div>
     <div class="kpi"><div class="l">Paid out</div><div class="v" style="color:var(--gold)">${inr(paidOut)}</div><div class="h">Net ${inr(revenue - paidOut)}</div></div>
-    <div class="kpi"><div class="l">Challenge</div><div class="v" style="color:var(--green)">${c.challenge}</div><div class="h">Live active</div></div>
-    <div class="kpi"><div class="l">Funded</div><div class="v" style="color:var(--gold)">${c.funded}</div><div class="h">Live funded</div></div>
+    <div class="kpi"><div class="l">Live equity</div><div class="v">${inr(liveEquity)}</div><div class="h">${c.challenge + c.funded} active accts</div></div>
+    <div class="kpi"><div class="l">Open book</div><div class="v">${openPos.length}</div><div class="h">Feed ${esc(feed.label)}</div></div>
+    <div class="kpi"><div class="l">Unrealized P&amp;L</div><div class="v">${pnlHtml(c.bookUpnl)}</div><div class="h">All open positions</div></div>
     <div class="kpi"><div class="l">Failed / frozen</div><div class="v" style="color:var(--red)">${c.failed}</div><div class="h">Enforcement</div></div>
-    <div class="kpi"><div class="l">Open positions</div><div class="v">${openPos.length}</div><div class="h">Feed ${esc(feed.label)}</div></div>
   </div>
 
-  <p class="legend"><b>Workflow:</b> Help via Traders drawer · Freeze = block new orders · Fail = flatten + mark failed · Confirm flag = freeze linked accounts</p>
+  <p class="legend"><b>Workflow:</b> Live book = who is trading now · Traders = balance + P&amp;L + delete · Freeze = block orders · Fail = flatten</p>
+
+  <div class="panel">
+    <div class="panel-h">
+      <h3><span class="dot g"></span>Live book preview (${openPos.length})</h3>
+      <button type="button" class="btn btn-ghost" data-tab="live">Full book →</button>
+    </div>
+    ${topBook.length ? `
+    <div class="table-wrap" style="max-height:28vh">
+      <table class="adm">
+        <thead><tr><th>Trader</th><th>Acct</th><th>Contract</th><th>Lots</th><th>Entry</th><th>LTP</th><th>uPnL</th><th></th></tr></thead>
+        <tbody>
+          ${topBook.map(p => {
+            const u = names[p.user_id] || {};
+            return `<tr data-q="${esc((u.full_name||'')+' '+p.account_id+' '+(p.label||'')).toLowerCase()}">
+              <td>${esc(u.full_name || shortId(p.user_id))}</td>
+              <td class="mono">#${shortId(p.account_id)} · L${esc(p.level)}</td>
+              <td class="mono">${esc(p.label || p.instrument_id)}</td>
+              <td class="mono">${esc(p.lots)}</td>
+              <td class="mono">${esc(p.avg_entry)}</td>
+              <td class="mono">${p.ltp != null ? esc(p.ltp) : "—"}</td>
+              <td>${pnlHtml(p.upnl)}</td>
+              <td class="acts"><button class="btn help" type="button" data-open-trader="${esc(p.user_id)}">Control</button></td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>` : '<div class="empty">No open positions — book is flat</div>'}
+  </div>
 
   <div class="grid-2">
+    <div class="panel">
+      <div class="panel-h">
+        <h3>Needs action — UPI payments</h3>
+        <button type="button" class="btn btn-ghost" data-tab="payments">Open payments →</button>
+      </div>
+      ${upiQueue.length ? upiQueue.map(p => {
+        const u = names[p.user_id] || {};
+        const label = u.full_name || p.buyer_name || "Buyer";
+        return `<div class="attn gold" data-q="${esc((label)+' '+(p.upi_utr||'')+' '+(p.buyer_email||'')).toLowerCase()}">
+          <div class="tag">UPI</div>
+          <div class="info grow">
+            <b>${esc(label)} — ${inr(p.amount)} · L${esc(p.level ?? "—")}</b>
+            <small>UTR ${esc(p.upi_utr || "—")} · ${esc(p.buyer_email || p.buyer_phone || "—")} · ${ago(p.created_at)}</small>
+          </div>
+          <div class="acts">
+            <button class="btn btn-primary" type="button" data-approve-pay="${esc(p.id)}">Approve</button>
+            <button class="btn btn-ghost" type="button" data-reject-pay="${esc(p.id)}">Reject</button>
+          </div>
+        </div>`;
+      }).join("") : '<div class="empty">UPI queue clear</div>'}
+    </div>
+
     <div class="panel">
       <div class="panel-h">
         <h3>Needs action — payouts</h3>
@@ -678,39 +1180,130 @@ function overviewHtml() {
           <div class="acts">
             <button class="btn btn-soft" type="button" data-copy-upi="${esc(u.upi_id||"")}">Copy UPI</button>
             <button class="btn btn-primary" type="button" data-approve="${esc(p.id)}">Paid + UTR</button>
-            <button class="btn help" type="button" data-open-trader="${esc(p.user_id)}">Help</button>
+            <button class="btn help" type="button" data-open-trader="${esc(p.user_id)}">Control</button>
           </div>
         </div>`;
       }).join("") : '<div class="empty">Payout queue clear</div>'}
     </div>
+  </div>
 
-    <div class="panel">
-      <div class="panel-h">
-        <h3>Needs action — risk</h3>
-        <button type="button" class="btn btn-soft" id="scanHedgesBtn">Scan hedging</button>
-      </div>
-      ${openFlags.length ? openFlags.map(f => {
-        const u = names[f.user_id] || {};
-        return `<div class="attn" data-q="${esc((u.full_name||'')+' '+f.user_id).toLowerCase()}">
-          <div class="tag">FLAG</div>
-          <div class="info grow">
-            <b><span class="badge hedge">${esc(f.type)}</span>${esc(u.full_name || shortId(f.user_id))}</b>
-            <small class="mono">${esc(JSON.stringify(f.evidence).slice(0,160))}</small>
-          </div>
-          <div class="acts">
-            <button class="btn btn-ghost" type="button" data-resolve="${esc(f.id)}" data-status="cleared">Clear</button>
-            <button class="btn danger" type="button" data-resolve="${esc(f.id)}" data-status="confirmed">Punish</button>
-            <button class="btn help" type="button" data-open-trader="${esc(f.user_id)}">Help</button>
-          </div>
-        </div>`;
-      }).join("") : '<div class="empty">No open flags</div>'}
+  <div class="panel">
+    <div class="panel-h">
+      <h3>Needs action — risk</h3>
+      <button type="button" class="btn btn-soft" id="scanHedgesBtn">Scan hedging</button>
     </div>
+    ${openFlags.length ? openFlags.map(f => {
+      const u = names[f.user_id] || {};
+      return `<div class="attn" data-q="${esc((u.full_name||'')+' '+f.user_id).toLowerCase()}">
+        <div class="tag">FLAG</div>
+        <div class="info grow">
+          <b><span class="badge hedge">${esc(f.type)}</span>${esc(u.full_name || shortId(f.user_id))}</b>
+          <small class="mono">${esc(JSON.stringify(f.evidence).slice(0,160))}</small>
+        </div>
+        <div class="acts">
+          <button class="btn btn-ghost" type="button" data-resolve="${esc(f.id)}" data-status="cleared">Clear</button>
+          <button class="btn danger" type="button" data-resolve="${esc(f.id)}" data-status="confirmed">Punish</button>
+          <button class="btn help" type="button" data-open-trader="${esc(f.user_id)}">Control</button>
+        </div>
+      </div>`;
+    }).join("") : '<div class="empty">No open flags</div>'}
   </div>
 
   <div class="grid-3">
     ${bucketPreview("challenge", "Challenge live", accounts.filter(isChallengeLive), "g")}
     ${bucketPreview("funded", "Funded live", accounts.filter(isFundedLive), "y")}
     ${bucketPreview("failed", "Failed / frozen", accounts.filter(isFailed), "r")}
+  </div>`;
+}
+
+function liveBookHtml() {
+  const { openPos, names, lastPx, accounts } = CACHE;
+  const feed = feedStatus(lastPx);
+  const c = counts();
+  const sorted = [...openPos].sort((a, b) => new Date(b.opened_at || 0) - new Date(a.opened_at || 0));
+
+  const byAcct = {};
+  openPos.forEach(p => {
+    if (!byAcct[p.account_id]) byAcct[p.account_id] = { lots: 0, upnl: 0, n: 0, user_id: p.user_id, level: p.level };
+    const b = byAcct[p.account_id];
+    b.n++;
+    b.lots += Number(p.lots) || 0;
+    b.upnl += Number(p.upnl) || 0;
+  });
+  const acctRowsLive = Object.keys(byAcct).map(id => {
+    const a = accounts.find(x => x.id === id) || {};
+    const b = byAcct[id];
+    const u = names[b.user_id] || {};
+    const pnl = Number(a.equity) - Number(a.initial_balance);
+    return { id, u, a, b, pnl };
+  }).sort((x, y) => Math.abs(y.b.upnl) - Math.abs(x.b.upnl));
+
+  return `
+  <div class="kpis">
+    <div class="kpi"><div class="l">Open positions</div><div class="v">${openPos.length}</div><div class="h">${esc(feed.detail)}</div></div>
+    <div class="kpi"><div class="l">Book uPnL</div><div class="v">${pnlHtml(c.bookUpnl)}</div><div class="h">Marked to live LTP</div></div>
+    <div class="kpi"><div class="l">Accounts in market</div><div class="v">${Object.keys(byAcct).length}</div><div class="h">With open risk</div></div>
+    <div class="kpi"><div class="l">Refresh</div><div class="v" style="font-size:1rem">20s</div><div class="h">Auto while on this tab</div></div>
+  </div>
+  <p class="legend"><b>Live book:</b> Every open trade across the desk · MTM uses live_prices · Help opens trader drawer</p>
+
+  <div class="panel">
+    <div class="panel-h">
+      <h3><span class="dot g"></span>Open positions (${sorted.length})</h3>
+      <button type="button" class="btn btn-ghost" id="refreshBtn2">↻ Refresh now</button>
+    </div>
+    <div class="table-wrap" style="max-height:48vh">
+      <table class="adm">
+        <thead><tr>
+          <th>Opened</th><th>Trader</th><th>Acct</th><th>Phase</th><th>Contract</th>
+          <th>Lots</th><th>Entry</th><th>LTP</th><th>uPnL</th><th>SL / TGT</th><th></th>
+        </tr></thead>
+        <tbody>
+          ${sorted.length ? sorted.map(p => {
+            const u = names[p.user_id] || {};
+            const q = esc((u.full_name||"")+" "+p.account_id+" "+(p.label||"")+" "+(u.phone||"")).toLowerCase();
+            return `<tr data-q="${q}">
+              <td>${ago(p.opened_at)}</td>
+              <td>${esc(u.full_name || shortId(p.user_id))}<div class="mono" style="font-size:.68rem;color:var(--dim)">${esc(u.phone||"")}</div></td>
+              <td class="mono">#${shortId(p.account_id)} · L${esc(p.level)}</td>
+              <td><span class="badge ${String(p.phase)==="funded"?"fund":"live"}">${esc(p.phase || "—")}</span></td>
+              <td class="mono">${esc(p.label || p.instrument_id)}</td>
+              <td class="mono">${esc(p.lots)}</td>
+              <td class="mono">${esc(p.avg_entry)}</td>
+              <td class="mono">${p.ltp != null ? esc(p.ltp) : "—"}</td>
+              <td>${pnlHtml(p.upnl)}</td>
+              <td class="mono" style="font-size:.7rem">${p.sl_price != null ? esc(p.sl_price) : "—"} / ${p.target_price != null ? esc(p.target_price) : "—"}</td>
+              <td class="acts">
+                <button class="btn help" type="button" data-open-trader="${esc(p.user_id)}">Control</button>
+                <button class="btn warn" type="button" data-freeze="${esc(p.account_id)}">Freeze</button>
+                <button class="btn danger" type="button" data-fail="${esc(p.account_id)}">Fail</button>
+              </td>
+            </tr>`;
+          }).join("") : `<tr><td colspan="11" class="empty">No open positions</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Accounts with open risk (${acctRowsLive.length})</h3></div>
+    <div class="table-wrap" style="max-height:32vh">
+      <table class="adm">
+        <thead><tr><th>Trader</th><th>Acct</th><th>Equity</th><th>Total P&amp;L</th><th>Open</th><th>uPnL</th><th></th></tr></thead>
+        <tbody>
+          ${acctRowsLive.length ? acctRowsLive.map(({ id, u, a, b, pnl }) => `
+            <tr data-q="${esc((u.full_name||'')+' '+id).toLowerCase()}">
+              <td>${esc(u.full_name || "—")}</td>
+              <td class="mono">#${shortId(id)} · L${esc(a.level ?? b.level)}</td>
+              <td class="mono">${inr(a.equity ?? a.balance)}</td>
+              <td>${pnlHtml(pnl)}</td>
+              <td class="mono">${b.n} · ${b.lots} lots</td>
+              <td>${pnlHtml(b.upnl)}</td>
+              <td class="acts"><button class="btn help" type="button" data-open-trader="${esc(b.user_id)}">Control</button></td>
+            </tr>`).join("") : `<tr><td colspan="7" class="empty">Flat</td></tr>`}
+        </tbody>
+      </table>
+    </div>
   </div>`;
 }
 
@@ -730,7 +1323,7 @@ function bucketPreview(key, title, list, dot) {
           <small>${inr(a.equity ?? a.balance)} · ${esc(a.status)} · ${a.trading_days ?? 0}d</small>
         </div>
         <div class="acts">
-          <button class="btn help" type="button" data-open-trader="${esc(a.user_id)}">Help</button>
+          <button class="btn help" type="button" data-open-trader="${esc(a.user_id)}">Control</button>
           ${punishActs(a)}
         </div>
       </div>`;
@@ -740,12 +1333,15 @@ function bucketPreview(key, title, list, dot) {
 
 function punishActs(a) {
   const st = String(a.status || "").toLowerCase();
+  let acts = "";
   if (st === "frozen") {
-    return `<button class="btn btn-soft" type="button" data-unfreeze="${esc(a.id)}">Unfreeze</button>`;
-  }
-  if (["failed","disqualified","banned","expired"].includes(st)) return "";
-  return `<button class="btn warn" type="button" data-freeze="${esc(a.id)}" title="Block new orders">Freeze</button>
+    acts = `<button class="btn btn-soft" type="button" data-unfreeze="${esc(a.id)}">Unfreeze</button>`;
+  } else if (!["failed","disqualified","banned","expired"].includes(st)) {
+    acts = `<button class="btn warn" type="button" data-freeze="${esc(a.id)}" title="Block new orders">Freeze</button>
           <button class="btn danger" type="button" data-fail="${esc(a.id)}" title="Flatten + fail">Fail</button>`;
+  }
+  return `${acts}
+          <button class="btn danger" type="button" data-delete-acct="${esc(a.id)}" title="Permanently delete account">Delete</button>`;
 }
 
 function payoutHtml() {
@@ -770,7 +1366,7 @@ function payoutHtml() {
           <button class="btn btn-soft" type="button" data-copy-upi="${esc(upi)}">Copy UPI</button>
           <button class="btn btn-primary" type="button" data-approve="${esc(p.id)}">Paid + UTR</button>
           <button class="btn btn-ghost" type="button" data-reject="${esc(p.id)}">Reject</button>
-          <button class="btn help" type="button" data-open-trader="${esc(p.user_id)}">Help</button>
+          <button class="btn help" type="button" data-open-trader="${esc(p.user_id)}">Control</button>
         </div>
       </div>
       <details class="report"><summary>Compliance report</summary>${formatReport(p.compliance_report)}</details>`;
@@ -783,7 +1379,7 @@ function payoutHtml() {
       return `<div class="row" data-q="${esc((u.full_name||'')+' '+ (p.utr||'')).toLowerCase()}">
         <div class="info"><b><span class="badge ${badgeForStatus(p.status)}">${esc(p.status)}</span>${esc(u.full_name || "Trader")} — ${inr(p.payout_amount)}</b>
         <small>${p.utr ? "UTR " + esc(p.utr) + " · " : ""}${new Date(p.processed_at || p.requested_at).toLocaleString("en-IN")}</small></div>
-        <div class="acts"><button class="btn help" type="button" data-open-trader="${esc(p.user_id)}">Help</button></div>
+        <div class="acts"><button class="btn help" type="button" data-open-trader="${esc(p.user_id)}">Control</button></div>
       </div>`;
     }).join("") : '<div class="empty">No payout history yet</div>'}
   </div>`;
@@ -808,7 +1404,7 @@ function flagsHtml() {
         <div class="acts">
           <button class="btn btn-ghost" type="button" data-resolve="${esc(f.id)}" data-status="cleared">Clear</button>
           <button class="btn danger" type="button" data-resolve="${esc(f.id)}" data-status="confirmed">Punish + freeze</button>
-          <button class="btn help" type="button" data-open-trader="${esc(f.user_id)}">Help</button>
+          <button class="btn help" type="button" data-open-trader="${esc(f.user_id)}">Control</button>
         </div>
       </div>
       <details class="report"><summary>Full evidence</summary>${formatReport(f.evidence)}</details>`;
@@ -823,16 +1419,18 @@ function acctRows(list) {
     const u = names[a.user_id] || {};
     const q = esc((u.full_name || "") + " " + a.id + " " + (u.phone || "")).toLowerCase();
     const pnl = Number(a.equity) - Number(a.initial_balance);
-    return `<tr data-q="${q}" data-bucket="${isFailed(a)?"failed":(isFunded(a)?"funded":"challenge")}">
+    return `<tr data-q="${q}" data-bucket="${isFailed(a)?"failed":(isFunded(a)?"funded":"challenge")}"
+      data-open-account="${esc(a.id)}" title="Double-click for full dossier">
       <td class="mono">#${shortId(a.id)}</td>
       <td>L${esc(a.level)}</td>
-      <td>${esc(u.full_name || "—")}<div class="mono" style="font-size:.68rem;color:var(--dim)">${esc(u.phone||"")}</div></td>
+      <td>${esc(u.full_name || "—")}<div class="mono" style="font-size:.68rem;color:var(--dim)">${esc(u.email || u.phone || "")}</div></td>
       <td><span class="badge ${isFunded(a)?"fund":"live"}">${esc(a.phase || "—")}</span></td>
       <td><span class="badge ${badgeForStatus(a.status)}">${esc(a.status || "—")}</span></td>
       <td class="mono">${inr(a.equity ?? a.balance)}<div style="font-size:.68rem;color:${pnl>=0?"var(--green)":"var(--red)"}">${pnl>=0?"+":""}${inr(pnl)}</div></td>
       <td class="mono">${a.trading_days ?? 0}</td>
       <td class="acts">
-        <button class="btn help" type="button" data-open-trader="${esc(a.user_id)}">Help</button>
+        <button class="btn help" type="button" data-open-account-btn="${esc(a.id)}">Dossier</button>
+        ${IS_SUB_OPS ? "" : `<button class="btn btn-ghost" type="button" data-open-trader="${esc(a.user_id)}">Trader</button>`}
         ${punishActs(a)}
       </td>
     </tr>`;
@@ -841,132 +1439,388 @@ function acctRows(list) {
 
 function accountsHtml() {
   const { accounts } = CACHE;
-  const challenge = accounts.filter(a => !isFailed(a) && !isFunded(a));
-  const funded = accounts.filter(a => !isFailed(a) && isFunded(a));
+  // Align with nav / overview KPIs (live only — not passed/idle challenge leftovers)
+  const challenge = accounts.filter(isChallengeLive);
+  const funded = accounts.filter(isFundedLive);
   const failed = accounts.filter(isFailed);
+  const bucket = ["challenge", "funded", "failed"].includes(ACCT_BUCKET) ? ACCT_BUCKET : "challenge";
+  ACCT_BUCKET = bucket;
 
-  const table = (cls, title, dot, list) => `
-  <div class="panel ${cls}" id="bucket-${cls}">
+  const meta = {
+    challenge: { title: "Challenge", dot: "g", list: challenge, hint: "Live challenge accounts (active)" },
+    funded: { title: "Funded", dot: "y", list: funded, hint: "Live funded accounts" },
+    failed: { title: "Failed / frozen", dot: "r", list: failed, hint: "Failed · frozen · expired" },
+  }[bucket];
+
+  return `
+  <div class="seg" role="tablist" aria-label="Account buckets">
+    <button type="button" class="seg-btn challenge ${bucket==="challenge"?"on":""}" data-acct-bucket="challenge" role="tab" aria-selected="${bucket==="challenge"}">
+      <div class="seg-l"><span class="dot g"></span>Challenge</div>
+      <div class="seg-v">${challenge.length}</div>
+      <div class="seg-h">Active challenge</div>
+    </button>
+    <button type="button" class="seg-btn funded ${bucket==="funded"?"on":""}" data-acct-bucket="funded" role="tab" aria-selected="${bucket==="funded"}">
+      <div class="seg-l"><span class="dot y"></span>Funded</div>
+      <div class="seg-v">${funded.length}</div>
+      <div class="seg-h">Live funded</div>
+    </button>
+    <button type="button" class="seg-btn failed ${bucket==="failed"?"on":""}" data-acct-bucket="failed" role="tab" aria-selected="${bucket==="failed"}">
+      <div class="seg-l"><span class="dot r"></span>Failed</div>
+      <div class="seg-v">${failed.length}</div>
+      <div class="seg-h">Frozen / failed</div>
+    </button>
+  </div>
+
+  <div class="panel ${bucket}" id="bucket-${bucket}">
     <div class="panel-h">
-      <h3><span class="dot ${dot}"></span>${title} (${list.length})</h3>
-      <small>Help · Freeze (pause) · Fail (punish)</small>
+      <h3><span class="dot ${meta.dot}"></span>${meta.title} (${meta.list.length})</h3>
+      <div class="filters" style="padding:0;border:0;gap:8px">
+        <input class="search-inline" id="acctSearch" placeholder="Filter this list…" style="min-width:200px">
+        <small class="hint-dbl">${esc(meta.hint)} · Double-click row = full dossier</small>
+      </div>
     </div>
-    <div class="table-wrap" style="max-height:42vh">
+    <div class="table-wrap" style="max-height:calc(100vh - 320px)">
       <table class="adm">
         <thead><tr><th>ID</th><th>Lvl</th><th>Trader</th><th>Phase</th><th>Status</th><th>Equity / PnL</th><th>Days</th><th>Actions</th></tr></thead>
-        <tbody>${acctRows(list)}</tbody>
+        <tbody>${acctRows(meta.list)}</tbody>
       </table>
     </div>
   </div>`;
-
-  return `
-  <div class="filters">
-    <input class="search-inline" id="acctSearch" placeholder="Filter this page…" style="min-width:200px">
-    <button type="button" class="pill ok" data-jump="challenge" data-tab="accounts" title="Jump to Challenge accounts">Challenge ${challenge.length}</button>
-    <button type="button" class="pill gold" data-jump="funded" data-tab="accounts" title="Jump to Funded accounts">Funded ${funded.length}</button>
-    <button type="button" class="pill warn" data-jump="failed" data-tab="accounts" title="Jump to Failed / frozen">Failed ${failed.length}</button>
-  </div>
-  ${table("challenge", "Challenge", "g", challenge)}
-  ${table("funded", "Funded", "y", funded)}
-  ${table("failed", "Failed / frozen", "r", failed)}`;
 }
 
 function tradersHtml() {
-  const { accounts, names } = CACHE;
+  const { accounts, names, openPos } = CACHE;
   const byUser = {};
   accounts.forEach(a => {
-    if (!byUser[a.user_id]) byUser[a.user_id] = { live: 0, total: 0, funded: 0, failed: 0 };
-    byUser[a.user_id].total++;
-    if (isLive(a) && !isFailed(a)) byUser[a.user_id].live++;
-    if (isFundedLive(a)) byUser[a.user_id].funded++;
-    if (isFailed(a)) byUser[a.user_id].failed++;
+    if (!byUser[a.user_id]) {
+      byUser[a.user_id] = {
+        live: 0, total: 0, funded: 0, failed: 0, challenge: 0,
+        equity: 0, initial: 0, openLots: 0, openUpnl: 0, openN: 0,
+      };
+    }
+    const b = byUser[a.user_id];
+    b.total++;
+    if (isLive(a) && !isFailed(a)) b.live++;
+    if (isChallengeLive(a)) b.challenge++;
+    if (isFundedLive(a)) b.funded++;
+    if (isFailed(a)) b.failed++;
+    b.equity += Number(a.equity ?? a.balance) || 0;
+    b.initial += Number(a.initial_balance) || 0;
   });
-  const list = Object.keys(byUser).map(uid => ({
-    uid,
-    name: names[uid]?.full_name || shortId(uid),
-    phone: names[uid]?.phone || "",
-    upi: names[uid]?.upi_id || "",
-    ...byUser[uid],
-  })).sort((a, b) => a.name.localeCompare(b.name));
+  (openPos || []).forEach(p => {
+    const b = byUser[p.user_id];
+    if (!b) return;
+    b.openN++;
+    b.openLots += Number(p.lots) || 0;
+    b.openUpnl += Number(p.upnl) || 0;
+  });
+  // Include traders who only appear in names via payments? Stick to account holders.
+  const list = Object.keys(byUser).map(uid => {
+    const b = byUser[uid];
+    const n = names[uid] || {};
+    return {
+      uid,
+      name: n.full_name || shortId(uid),
+      phone: n.phone || "",
+      email: n.email || "",
+      upi: n.upi_id || "",
+      isAdmin: !!n.is_admin,
+      held: !!n.payout_locked,
+      ...b,
+      pnl: b.equity - b.initial,
+    };
+  }).sort((a, b) => {
+    if (b.openN !== a.openN) return b.openN - a.openN;
+    return a.name.localeCompare(b.name);
+  });
+
+  const counts = {
+    all: list.length,
+    challenge: list.filter(t => t.challenge > 0).length,
+    funded: list.filter(t => t.funded > 0).length,
+    failed: list.filter(t => t.failed > 0).length,
+    held: list.filter(t => t.held).length,
+  };
+  const bucket = ["all", "challenge", "funded", "failed", "held"].includes(TRADER_BUCKET) ? TRADER_BUCKET : "all";
+  TRADER_BUCKET = bucket;
+  const filtered = list.filter(t => {
+    if (bucket === "all") return true;
+    if (bucket === "challenge") return t.challenge > 0;
+    if (bucket === "funded") return t.funded > 0;
+    if (bucket === "failed") return t.failed > 0;
+    if (bucket === "held") return t.held;
+    return true;
+  });
 
   const q0 = (GLOBAL_Q || "").toLowerCase().trim();
 
   return `
-  <p class="legend"><b>Help desk:</b> Open trader → see accounts, positions, payouts, audit · then Freeze / Fail from the same drawer</p>
+  <p class="legend"><b>Trader control:</b> Open drawer → Funded shift · Loss limits · Fail · Freeze · Payout hold · Delete. Yeh poora ops desk hai — sirf help nahi.</p>
+
+  <div class="seg cols-5" role="tablist" aria-label="Trader buckets">
+    <button type="button" class="seg-btn all ${bucket==="all"?"on":""}" data-trader-bucket="all">
+      <div class="seg-l">All</div><div class="seg-v">${counts.all}</div><div class="seg-h">Every trader</div>
+    </button>
+    <button type="button" class="seg-btn challenge ${bucket==="challenge"?"on":""}" data-trader-bucket="challenge">
+      <div class="seg-l"><span class="dot g"></span>Challenge</div><div class="seg-v">${counts.challenge}</div><div class="seg-h">In challenge</div>
+    </button>
+    <button type="button" class="seg-btn funded ${bucket==="funded"?"on":""}" data-trader-bucket="funded">
+      <div class="seg-l"><span class="dot y"></span>Funded</div><div class="seg-v">${counts.funded}</div><div class="seg-h">Live funded</div>
+    </button>
+    <button type="button" class="seg-btn failed ${bucket==="failed"?"on":""}" data-trader-bucket="failed">
+      <div class="seg-l"><span class="dot r"></span>Failed</div><div class="seg-v">${counts.failed}</div><div class="seg-h">Failed / frozen</div>
+    </button>
+    <button type="button" class="seg-btn held ${bucket==="held"?"on":""}" data-trader-bucket="held">
+      <div class="seg-l"><span class="dot y"></span>Hold</div><div class="seg-v">${counts.held}</div><div class="seg-h">Payout locked</div>
+    </button>
+  </div>
+
   <div class="panel">
     <div class="panel-h">
-      <h3>Traders (${list.length})</h3>
-      <small>Support + enforcement in one place</small>
+      <h3>Traders (${filtered.length})</h3>
+      <input id="traderSearch" placeholder="Search name / phone / email / id" style="min-width:220px" value="${esc(GLOBAL_Q)}">
     </div>
-    <div class="filters">
-      <input id="traderSearch" placeholder="Search name / phone / id" style="min-width:240px" value="${esc(GLOBAL_Q)}">
-    </div>
-    <div class="table-wrap">
+    <div class="table-wrap" style="max-height:calc(100vh - 340px)">
       <table class="adm" id="traderTable">
-        <thead><tr><th>Trader</th><th>Phone</th><th>Accounts</th><th>Live</th><th>Funded</th><th>Failed</th><th></th></tr></thead>
+        <thead><tr>
+          <th>Trader</th><th>Phone</th><th>Equity</th><th>Total P&amp;L</th>
+          <th>Open</th><th>uPnL</th><th>Accts</th><th>Live</th><th>Funded</th><th>Failed</th><th>Hold</th><th></th>
+        </tr></thead>
         <tbody>
-          ${list.map(t => {
-            const q = esc((t.name + " " + t.phone + " " + t.uid + " " + t.upi).toLowerCase());
+          ${filtered.map(t => {
+            const q = esc((t.name + " " + t.phone + " " + t.email + " " + t.uid + " " + t.upi).toLowerCase());
             const hide = q0 && !q.includes(q0);
-            return `<tr data-q="${q}" style="${hide?"display:none":""}">
-              <td>${esc(t.name)}</td>
+            return `<tr data-q="${q}" data-open-trader-row="${esc(t.uid)}" style="${hide?"display:none":""}" title="Double-click for trader control">
+              <td>${esc(t.name)}${t.isAdmin ? ' <span class="badge fund">admin</span>' : ""}${t.held ? ' <span class="badge pend">hold</span>' : ""}
+                <div class="mono" style="font-size:.68rem;color:var(--dim)">${esc(t.email || shortId(t.uid))}</div></td>
               <td class="mono">${esc(t.phone || "—")}</td>
+              <td class="mono">${inr(t.equity)}</td>
+              <td>${pnlHtml(t.pnl)}</td>
+              <td class="mono">${t.openN ? `${t.openN} · ${t.openLots}L` : "—"}</td>
+              <td>${t.openN ? pnlHtml(t.openUpnl) : "—"}</td>
               <td class="mono">${t.total}</td>
               <td class="mono">${t.live}</td>
               <td class="mono">${t.funded}</td>
               <td class="mono" style="color:${t.failed?"var(--red)":"inherit"}">${t.failed}</td>
+              <td>${t.held ? '<span class="badge pend">ON</span>' : "—"}</td>
               <td class="acts">
-                <button class="btn help" type="button" data-open-trader="${esc(t.uid)}">Help</button>
-                <button class="btn btn-primary" type="button" data-open-trader="${esc(t.uid)}">Open desk</button>
+                <button class="btn help" type="button" data-open-trader="${esc(t.uid)}">Control</button>
+                ${t.isAdmin ? "" : `<button class="btn danger" type="button" data-delete-trader="${esc(t.uid)}">Delete</button>`}
               </td>
             </tr>`;
-          }).join("") || `<tr><td colspan="7" class="empty">No traders yet</td></tr>`}
+          }).join("") || `<tr><td colspan="12" class="empty">No traders in this bucket</td></tr>`}
         </tbody>
       </table>
     </div>
   </div>`;
 }
 
+function affiliatesHtml() {
+  const { affiliates, affCommissions, names } = CACHE;
+  const pending = (affiliates || []).filter(a => a.status === "pending_review");
+  const active = (affiliates || []).filter(a => a.status === "active");
+  const earned = (affCommissions || []).filter(c => c.status === "earned");
+  const requested = (affCommissions || []).filter(c => c.status === "requested");
+  const owed = earned.reduce((s, c) => s + Number(c.commission_amount || 0), 0);
+  const reqTotal = requested.reduce((s, c) => s + Number(c.commission_amount || 0), 0);
+
+  // Group requested by affiliate for one-shot pay
+  const reqByAff = {};
+  requested.forEach(c => {
+    if (!reqByAff[c.affiliate_id]) reqByAff[c.affiliate_id] = { rows: [], total: 0 };
+    reqByAff[c.affiliate_id].rows.push(c);
+    reqByAff[c.affiliate_id].total += Number(c.commission_amount || 0);
+  });
+
+  const affRows = (affiliates || []).map(a => {
+    const u = names[a.user_id] || {};
+    const comms = (affCommissions || []).filter(c => c.affiliate_id === a.id);
+    const e = comms.filter(c => c.status === "earned").reduce((s, c) => s + Number(c.commission_amount || 0), 0);
+    const r = comms.filter(c => c.status === "requested").reduce((s, c) => s + Number(c.commission_amount || 0), 0);
+    const acts = [];
+    if (a.status === "pending_review") acts.push(`<button class="btn btn-primary" type="button" data-aff-activate="${esc(a.id)}">Activate</button>`);
+    if (a.status === "active") acts.push(`<button class="btn btn-ghost" type="button" data-aff-suspend="${esc(a.id)}">Suspend</button>`);
+    if (a.status !== "rejected") acts.push(`<button class="btn btn-ghost" type="button" data-aff-rate="${esc(a.id)}" data-pct="${esc(a.commission_pct)}">Edit %</button>`);
+    acts.push(`<button class="btn danger" type="button" data-aff-reject="${esc(a.id)}">Reject</button>`);
+    return `<tr>
+      <td>${esc(u.full_name || u.email || shortId(a.user_id))}${a.social_handle ? `<div class="mono" style="font-size:.65rem;color:var(--dim)">${esc(a.social_handle)}</div>` : ""}</td>
+      <td class="mono">${a.status === "active" ? esc(a.code) : "—"}</td>
+      <td class="mono">${esc(a.commission_pct)}%${a.custom_rate ? " *" : ""}</td>
+      <td class="mono">${esc(a.payout_upi || "—")}</td>
+      <td><span class="badge ${a.status==="active"?"ok":a.status==="pending_review"?"warn":"bad"}">${esc(a.status)}</span>${a.application_note ? `<div style="font-size:.65rem;color:var(--dim);max-width:12rem;margin-top:4px">${esc(a.application_note.slice(0,80))}</div>` : ""}</td>
+      <td class="mono">${inr(e)}${r ? `<div style="color:var(--gold);font-size:.68rem">req ${inr(r)}</div>` : ""}</td>
+      <td class="acts">${acts.join("")}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="7" class="empty">No affiliates yet — approve affiliate signup payments first</td></tr>`;
+
+  const reqRows = Object.keys(reqByAff).map(aid => {
+    const aff = (affiliates || []).find(a => a.id === aid);
+    const u = aff ? names[aff.user_id] : {};
+    const pack = reqByAff[aid];
+    const when = pack.rows.map(c => c.requested_at).filter(Boolean).sort().pop();
+    return `<tr>
+      <td>${esc(u.full_name || u.email || "—")}</td>
+      <td class="mono">${aff ? esc(aff.code) : "—"}</td>
+      <td class="mono">${esc(aff?.payout_upi || "—")}</td>
+      <td class="mono">${inr(pack.total)} <span style="color:var(--dim);font-size:.68rem">(${pack.rows.length} rows)</span></td>
+      <td class="mono">${when ? ago(when) : "—"}</td>
+      <td class="acts">
+        <button class="btn btn-primary" type="button" data-aff-pay-req="${esc(aid)}">Pay UPI → mark paid</button>
+        <button class="btn danger" type="button" data-aff-reject-req="${esc(aid)}">Reject</button>
+      </td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="6" class="empty">No partner withdraw requests</td></tr>`;
+
+  const earnedRows = earned.slice(0, 40).map(c => {
+    const aff = (affiliates || []).find(a => a.id === c.affiliate_id);
+    const u = aff ? names[aff.user_id] : {};
+    return `<tr>
+      <td>${esc(u.full_name || u.email || "—")}</td>
+      <td class="mono">${aff ? esc(aff.code) : "—"}</td>
+      <td class="mono">L${esc(c.challenge_level)} · ${inr(c.challenge_amount)}</td>
+      <td class="mono">${inr(c.commission_amount)} (${esc(c.commission_pct)}%)</td>
+      <td class="mono" style="color:var(--dim)">Waiting for partner request</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="5" class="empty">No available (unrequested) commissions</td></tr>`;
+
+  return `
+  <div class="kpis">
+    <div class="kpi"><div class="l">Pending review</div><div class="v">${pending.length}</div><div class="h">Paid signup · awaiting activate</div></div>
+    <div class="kpi"><div class="l">Withdraw requests</div><div class="v" style="color:var(--gold)">${Object.keys(reqByAff).length}</div><div class="h">${inr(reqTotal)} to pay</div></div>
+    <div class="kpi"><div class="l">Available (not requested)</div><div class="v">${inr(owed)}</div><div class="h">${earned.length} earned rows</div></div>
+  </div>
+  <p class="legend"><b>Flow:</b> Partner earns commission → requests withdraw on <b>/affiliate</b> → you pay their UPI → <b>Pay UPI → mark paid</b>. Activate partners after AFF payment approve.</p>
+  <div class="panel">
+    <div class="panel-h"><h3>Withdraw requests (pay these first)</h3></div>
+    <div class="table-wrap"><table class="adm"><thead><tr><th>Partner</th><th>Code</th><th>UPI</th><th>Amount</th><th>Requested</th><th></th></tr></thead><tbody>${reqRows}</tbody></table></div>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <div class="panel-h"><h3>Partners</h3></div>
+    <div class="table-wrap"><table class="adm"><thead><tr><th>Trader</th><th>Code</th><th>Rate</th><th>Payout UPI</th><th>Status</th><th>Unpaid</th><th></th></tr></thead><tbody>${affRows}</tbody></table></div>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <div class="panel-h"><h3>Available commissions (partner has not requested yet)</h3></div>
+    <div class="table-wrap"><table class="adm"><thead><tr><th>Partner</th><th>Code</th><th>Sale</th><th>Commission</th><th></th></tr></thead><tbody>${earnedRows}</tbody></table></div>
+  </div>`;
+}
+
 function paymentsHtml() {
   const { payments, names } = CACHE;
+  const queue = payments.filter(isPayQueue).sort((a, b) => {
+    const pa = payStatus(a) === "awaiting_review" ? 0 : 1;
+    const pb = payStatus(b) === "awaiting_review" ? 0 : 1;
+    if (pa !== pb) return pa - pb;
+    return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+  });
+  const paid = payments.filter(isPayPaid);
+  const rejected = payments.filter(isPayRejected);
+  const other = payments.filter(p => !isPayQueue(p) && !isPayPaid(p) && !isPayRejected(p));
+
+  const bucket = ["queue", "paid", "rejected", "other"].includes(PAY_BUCKET) ? PAY_BUCKET : "queue";
+  PAY_BUCKET = bucket;
+  const meta = {
+    queue: { title: "UPI queue", hint: "UTR review + AFF partner fees (created / awaiting) → Approve", list: queue },
+    paid: { title: "Paid", hint: "Successful fee payments", list: paid },
+    rejected: { title: "Rejected", hint: "Failed / rejected UPI — safe to delete junk", list: rejected },
+    other: { title: "Other / abandoned", hint: "Created drafts & leftover junk — delete to clean desk", list: other },
+  }[bucket];
+
+  const rows = (list, mode) => {
+    if (!list.length) return `<tr><td colspan="8" class="empty">Nothing in this bucket</td></tr>`;
+    return list.map(p => {
+      const u = names[p.user_id] || {};
+      const label = u.full_name || p.buyer_name || "—";
+      const q = esc((label + " " + (p.buyer_email || "") + " " + (p.buyer_phone || "") + " " + p.id + " " + (p.upi_utr || "")).toLowerCase());
+      const acts = [];
+      if (mode === "queue") {
+        acts.push(`<button class="btn btn-primary" type="button" data-approve-pay="${esc(p.id)}">Approve</button>`);
+        acts.push(`<button class="btn btn-ghost" type="button" data-reject-pay="${esc(p.id)}">Reject</button>`);
+      }
+      if (mode === "paid" && p.buyer_email) {
+        acts.push(`<button class="btn help" type="button" data-email-pay="${esc(p.id)}">Resend email</button>`);
+      }
+      if (p.user_id) acts.push(`<button class="btn help" type="button" data-open-trader="${esc(p.user_id)}">Control</button>`);
+      acts.push(`<button class="btn danger" type="button" data-delete-pay="${esc(p.id)}">Delete</button>`);
+      return `<tr data-q="${q}">
+        <td>${ago(p.created_at)}</td>
+        <td>${esc(label)}${p.buyer_email ? `<div class="mono" style="font-size:.68rem;color:var(--dim)">${esc(p.buyer_email)}</div>` : ""}${p.buyer_phone ? `<div class="mono" style="font-size:.68rem;color:var(--dim)">${esc(p.buyer_phone)}</div>` : ""}</td>
+        <td class="mono">${p.payment_type === "affiliate_signup" ? `<span style="color:var(--gold)">AFF ${esc(p.affiliate_tier_pct||"?")}%</span>` : `L${esc(p.level ?? "—")}`}${p.referral_code ? `<div class="mono" style="font-size:.65rem;color:var(--dim)">ref ${esc(p.referral_code)}</div>` : ""}</td>
+        <td class="mono">${inr(p.amount)}</td>
+        <td class="mono">${esc(p.provider || "—")}</td>
+        <td class="mono">${esc(p.upi_utr || "—")}</td>
+        <td><span class="badge ${badgeForStatus(p.status)}">${esc(p.status)}</span>${p.admin_note ? `<div class="mono" style="font-size:.65rem;color:var(--dim);margin-top:2px">${esc(p.admin_note)}</div>` : ""}</td>
+        <td class="acts">${acts.join("")}</td>
+      </tr>`;
+    }).join("");
+  };
+
   return `
+  <div class="seg cols-4" role="tablist" aria-label="Payment buckets">
+    <button type="button" class="seg-btn queue ${bucket==="queue"?"on":""}" data-pay-bucket="queue" role="tab" aria-selected="${bucket==="queue"}">
+      <div class="seg-l"><span class="dot g"></span>Queue</div>
+      <div class="seg-v">${queue.length}</div>
+      <div class="seg-h">Awaiting review</div>
+    </button>
+    <button type="button" class="seg-btn paid ${bucket==="paid"?"on":""}" data-pay-bucket="paid" role="tab" aria-selected="${bucket==="paid"}">
+      <div class="seg-l"><span class="dot y"></span>Paid</div>
+      <div class="seg-v">${paid.length}</div>
+      <div class="seg-h">Successful fees</div>
+    </button>
+    <button type="button" class="seg-btn rejected ${bucket==="rejected"?"on":""}" data-pay-bucket="rejected" role="tab" aria-selected="${bucket==="rejected"}">
+      <div class="seg-l"><span class="dot r"></span>Rejected</div>
+      <div class="seg-v">${rejected.length}</div>
+      <div class="seg-h">Rejected / failed</div>
+    </button>
+    <button type="button" class="seg-btn other ${bucket==="other"?"on":""}" data-pay-bucket="other" role="tab" aria-selected="${bucket==="other"}">
+      <div class="seg-l"><span class="dot" style="background:var(--lilac-glow)"></span>Other</div>
+      <div class="seg-v">${other.length}</div>
+      <div class="seg-h">Abandoned junk</div>
+    </button>
+  </div>
+
   <div class="panel">
-    <div class="panel-h"><h3>Recent payments</h3><small>Challenge fees · Razorpay (card)</small></div>
-    ${payments.length ? `
-    <div class="table-wrap"><table class="adm">
-      <thead><tr><th>When</th><th>Trader</th><th>Level</th><th>Amount</th><th>Status</th><th></th></tr></thead>
-      <tbody>
-        ${payments.map(p => {
-          const u = names[p.user_id] || {};
-          return `<tr data-q="${esc((u.full_name||'')+' '+p.id).toLowerCase()}">
-            <td>${ago(p.created_at)}</td>
-            <td>${esc(u.full_name || "—")}</td>
-            <td>L${esc(p.level ?? "—")}</td>
-            <td class="mono">${inr(p.amount)}</td>
-            <td><span class="badge ${badgeForStatus(p.status)}">${esc(p.status)}</span></td>
-            <td><button class="btn help" type="button" data-open-trader="${esc(p.user_id)}">Help</button></td>
-          </tr>`;
-        }).join("")}
-      </tbody>
-    </table></div>` : '<div class="empty">No payments yet</div>'}
+    <div class="panel-h">
+      <h3>${esc(meta.title)} (${meta.list.length})</h3>
+      <div class="acts" style="gap:8px;flex-wrap:wrap">
+        <input class="search-inline" id="paySearch" placeholder="Filter email / UTR / name…" style="min-width:200px">
+        ${(bucket === "rejected" || bucket === "other") && meta.list.length
+          ? `<button type="button" class="btn danger" data-delete-pay-bulk="${esc(bucket)}">Delete all ${meta.list.length}</button>`
+          : ""}
+      </div>
+    </div>
+    <p class="legend" style="padding:10px 14px 0">${esc(meta.hint)} · Delete needs typing <b>DELETE</b></p>
+    <div class="table-wrap" style="max-height:calc(100vh - 340px)">
+      <table class="adm">
+        <thead><tr><th>When</th><th>Trader / Buyer</th><th>Lvl</th><th>Amount</th><th>Provider</th><th>UTR</th><th>Status</th><th></th></tr></thead>
+        <tbody>${rows(meta.list, bucket)}</tbody>
+      </table>
+    </div>
   </div>`;
 }
 
 function systemHtml() {
-  const { lastPx, openPos, flags, payouts } = CACHE;
+  const { lastPx, openPos, flags, payouts, payments, accounts } = CACHE;
   const pending = payouts.filter(p => p.status === "requested").length;
+  const payQ = (payments || []).filter(isPayQueue).length;
   const feed = feedStatus(lastPx);
   const sess = marketSession();
+  const c = counts();
+  const liveAccts = accounts.filter(a => isLive(a) && !isFailed(a)).length;
   return `
   <div class="panel">
     <div class="panel-h"><h3>System health</h3><small>IST ${todayKey()} · ${esc(sess.label)}</small></div>
     <div class="health-grid">
       <div class="health-card"><div class="k">Live prices</div><div class="v" style="color:${feed.ok?"var(--green)":"var(--red)"}">${esc(feed.label.toUpperCase())}</div><div class="s">${esc(feed.detail)}</div></div>
-      <div class="health-card"><div class="k">Open positions</div><div class="v">${openPos.length}</div><div class="s">Monitor during market hours</div></div>
+      <div class="health-card"><div class="k">Market session</div><div class="v" style="color:${sess.open?"var(--green)":"var(--muted)"}">${sess.open?"OPEN":"CLOSED"}</div><div class="s">${esc(sess.label)} · Asia/Kolkata</div></div>
+      <div class="health-card"><div class="k">Open positions</div><div class="v">${openPos.length}</div><div class="s">Book uPnL ${c.bookUpnl>=0?"+":""}${inr(c.bookUpnl)}</div></div>
+      <div class="health-card"><div class="k">Live accounts</div><div class="v">${liveAccts}</div><div class="s">Challenge ${c.challenge} · Funded ${c.funded}</div></div>
+      <div class="health-card"><div class="k">UPI queue</div><div class="v">${payQ}</div><div class="s">Awaiting review / UTR</div></div>
       <div class="health-card"><div class="k">Payout queue</div><div class="v">${pending}</div><div class="s">Same-day processing target</div></div>
       <div class="health-card"><div class="k">Open flags</div><div class="v">${flags.length}</div><div class="s">Hedge / abuse review</div></div>
+      <div class="health-card"><div class="k">Failed / frozen</div><div class="v" style="color:var(--red)">${c.failed}</div><div class="s">Enforcement desk</div></div>
     </div>
-  </div>`;
+  </div>
+  <p class="legend"><b>Tip:</b> Live book auto-refreshes every 20s · other tabs every 60s · Feed pill jumps here with last-tick age.</p>`;
 }
 
 /* ── Developer CMS ── */
@@ -981,7 +1835,7 @@ function developerHtml() {
 
   return `
   <p class="legend" style="margin-bottom:12px">
-    <b>Note:</b> Changes sync to landing (#levels) + checkout + trader config within ~30s (<code>get-site-config</code> cache).
+    <b>Note:</b> Changes sync to landing pricing page + checkout + trader config within ~30s (<code>get-site-config</code> cache).
   </p>
 
   <div class="panel">
@@ -1036,6 +1890,7 @@ function developerHtml() {
             <td style="max-width:260px;font-size:.74rem;color:var(--muted)">${esc(f.description || '—')}</td>
             <td>${f.enabled ? '<span class="badge live">ON</span>' : '<span class="badge fail">OFF</span>'}</td>
             <td class="acts">
+              <button class="btn btn-soft" type="button" data-cms-edit-feature="${esc(f.key)}">Edit</button>
               <button class="btn ${f.enabled ? 'warn' : 'help'}" type="button"
                 data-cms-toggle-feature="${esc(f.key)}" data-enabled="${f.enabled ? 'false' : 'true'}">
                 ${f.enabled ? 'Disable' : 'Enable'}
@@ -1071,8 +1926,9 @@ async function loadCms() {
 
 function levelFormFields(lv) {
   lv = lv || {};
-  const f = (key, label, val, type) => {
+  const f = (key, label, val, type, opts = {}) => {
     const v = val ?? '';
+    const ro = opts.readonly ? "readonly" : "";
     if (type === 'bool') {
       return `<label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:.78rem">
         <input type="checkbox" name="${key}" ${v ? 'checked' : ''}> ${label}</label>`;
@@ -1085,11 +1941,12 @@ function levelFormFields(lv) {
     }
     return `<label style="display:block;margin-bottom:8px">
       <span style="font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:700">${label}</span>
-      <input name="${key}" type="${type || 'text'}" value="${esc(v)}" style="width:100%;background:#0A0C10;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font-size:.78rem;margin-top:4px">
+      <input name="${key}" type="${type || 'text'}" value="${esc(v)}" ${ro} style="width:100%;background:#0A0C10;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font-size:.78rem;margin-top:4px${opts.readonly ? ";opacity:.7" : ""}">
     </label>`;
   };
+  const levelLocked = lv.level != null;
   return `
-    ${f('level', 'Level number', lv.level, 'number')}
+    ${f('level', levelLocked ? 'Level number (locked)' : 'Level number', lv.level, 'number', { readonly: levelLocked })}
     ${f('title', 'Title', lv.title)}
     ${f('blurb', 'Blurb', lv.blurb, 'textarea')}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
@@ -1183,37 +2040,46 @@ function openLevelEditor(levelNum) {
   });
 }
 
-function openFeatureEditor() {
+function openFeatureEditor(editKey) {
+  const existing = editKey
+    ? (CACHE.cms?.features || []).find(f => f.key === editKey)
+    : null;
+  const isEdit = !!existing;
   const bg = $('drawerBg');
   const drawer = $('drawer');
   drawer.innerHTML = `
     <button type="button" class="btn btn-ghost drawer-close" id="drawerClose">Close</button>
-    <h2>Add feature flag</h2>
-    <p class="meta">Create a new feature toggle</p>
+    <h2>${isEdit ? 'Edit feature flag' : 'Add feature flag'}</h2>
+    <p class="meta">${isEdit ? 'Update label / description / status' : 'Create a new feature toggle'}</p>
     <form id="featureForm" style="max-width:460px">
       <label style="display:block;margin-bottom:8px">
         <span style="font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:700">Key (snake_case)</span>
-        <input name="key" type="text" pattern="[a-z][a-z0-9_]*" required style="width:100%;background:#0A0C10;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font-size:.78rem;margin-top:4px" placeholder="e.g. my_feature_enabled">
+        <input name="key" type="text" pattern="[a-z][a-z0-9_]*" required ${isEdit ? "readonly" : ""}
+          value="${esc(existing?.key || "")}"
+          style="width:100%;background:#0A0C10;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font-size:.78rem;margin-top:4px" placeholder="e.g. my_feature_enabled">
       </label>
       <label style="display:block;margin-bottom:8px">
         <span style="font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:700">Label</span>
-        <input name="label" type="text" style="width:100%;background:#0A0C10;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font-size:.78rem;margin-top:4px" placeholder="Human-readable name">
+        <input name="label" type="text" value="${esc(existing?.label || "")}" style="width:100%;background:#0A0C10;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font-size:.78rem;margin-top:4px" placeholder="Human-readable name">
       </label>
       <label style="display:block;margin-bottom:8px">
         <span style="font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:700">Description</span>
-        <textarea name="description" rows="2" style="width:100%;background:#0A0C10;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font-size:.78rem;font-family:inherit;resize:vertical;margin-top:4px"></textarea>
+        <textarea name="description" rows="2" style="width:100%;background:#0A0C10;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font-size:.78rem;font-family:inherit;resize:vertical;margin-top:4px">${esc(existing?.description || "")}</textarea>
       </label>
       <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:.78rem">
-        <input type="checkbox" name="enabled"> Enabled by default
+        <input type="checkbox" name="enabled" ${existing?.enabled || (!isEdit && false) ? (existing?.enabled ? "checked" : "") : ""} ${isEdit && existing?.enabled ? "checked" : (!isEdit ? "" : "")}> Enabled
       </label>
       <div class="acts">
-        <button type="submit" class="btn btn-primary">Create feature</button>
+        <button type="submit" class="btn btn-primary">${isEdit ? "Save changes" : "Create feature"}</button>
         <button type="button" class="btn btn-ghost" id="drawerClose2">Cancel</button>
       </div>
       <div class="msg" id="featureFormMsg" style="font-size:.8rem;margin-top:8px;min-height:1.2em"></div>
     </form>`;
   bg.classList.add('show');
   bg.setAttribute('aria-hidden', 'false');
+  // Fix checkbox checked state cleanly
+  const en = drawer.querySelector('[name="enabled"]');
+  if (en) en.checked = isEdit ? !!existing.enabled : false;
   const closeFn = () => closeDrawer();
   $('drawerClose')?.addEventListener('click', closeFn);
   document.getElementById('drawerClose2')?.addEventListener('click', closeFn);
@@ -1228,16 +2094,16 @@ function openFeatureEditor() {
     const enabled = !!form.querySelector('[name="enabled"]')?.checked;
     if (!key) { msg.textContent = 'Key is required'; msg.style.color = 'var(--red)'; return; }
     const btn = form.querySelector('[type="submit"]');
-    btn.disabled = true; btn.textContent = 'Creating…';
+    btn.disabled = true; btn.textContent = isEdit ? 'Saving…' : 'Creating…';
     try {
       await invoke({ action: 'cms_upsert_feature', key, label, description, enabled });
-      toast('Feature created');
+      toast(isEdit ? 'Feature updated' : 'Feature created');
       closeDrawer();
       await loadCms();
     } catch (e) {
       msg.textContent = e.message; msg.style.color = 'var(--red)';
     } finally {
-      btn.disabled = false; btn.textContent = 'Create feature';
+      btn.disabled = false; btn.textContent = isEdit ? 'Save changes' : 'Create feature';
     }
   });
 }
@@ -1290,18 +2156,355 @@ function bindTraderSearch() {
   };
 }
 
+function bindPaySearch() {
+  const q = document.getElementById("paySearch");
+  if (!q) return;
+  q.oninput = () => {
+    const s = (q.value || "").toLowerCase().trim();
+    document.querySelectorAll(".panel tbody tr[data-q]").forEach(tr => {
+      tr.style.display = !s || (tr.dataset.q || "").includes(s) ? "" : "none";
+    });
+  };
+}
+
+function paymentBucketIds(bucket) {
+  if (!CACHE?.payments) return [];
+  return CACHE.payments.filter(p => {
+    if (bucket === "queue") return isPayQueue(p);
+    if (bucket === "paid") return isPayPaid(p);
+    if (bucket === "rejected") return isPayRejected(p);
+    if (bucket === "other") return !isPayQueue(p) && !isPayPaid(p) && !isPayRejected(p);
+    return false;
+  }).map(p => p.id);
+}
+
 function closeDrawer() {
   const bg = $("drawerBg");
   bg.classList.remove("show");
   bg.setAttribute("aria-hidden", "true");
+  const drawer = $("drawer");
+  drawer?.classList.remove("wide");
   TRADER = null;
+  ACCOUNT_DOSSIER = null;
+  if (DOSSIER_TIMER) { clearInterval(DOSSIER_TIMER); DOSSIER_TIMER = null; }
+}
+
+function instrumentLabel(id) {
+  const parts = String(id || "").split("-");
+  const opt = parts[parts.length - 1] || "";
+  const strike = parts.length >= 3 ? parts[parts.length - 2] : "";
+  if (strike && (opt === "CE" || opt === "PE")) return `${strike} ${opt}`;
+  return String(id || "").slice(0, 32) || "—";
+}
+
+function snapCard(k, v, extra = "") {
+  return `<div class="snap"><div class="k">${esc(k)}</div><div class="v">${v}</div>${extra}</div>`;
+}
+
+async function fetchAccountDossier(accountId) {
+  if (!accountId) throw new Error("account_id required");
+  const { data: account, error: aErr } = await db.from("accounts").select("*").eq("id", accountId).maybeSingle();
+  if (aErr) throw new Error(aErr.message);
+  if (!account) throw new Error("Account not found");
+
+  const [
+    { data: profile },
+    { data: positions },
+    { data: orders },
+    { data: days },
+    { data: audit },
+    { data: flags },
+    { data: payouts },
+    { data: payments },
+    { data: lvls },
+  ] = await Promise.all([
+    db.from("profiles").select("id, full_name, phone, email, upi_id, pan, payout_locked, is_admin, is_banned, created_at").eq("id", account.user_id).maybeSingle(),
+    db.from("positions").select("id, account_id, instrument_id, lots, avg_entry, sl_price, target_price, is_open, realized_pnl, opened_at, closed_at, exit_reason, exit_price").eq("account_id", accountId).order("opened_at", { ascending: false }).limit(120),
+    db.from("orders").select("id, account_id, instrument_id, side, order_type, lots, limit_price, sl_price, target_price, status, reject_reason, fill_price, market_ltp_at_fill, filled_at, created_at").eq("account_id", accountId).order("created_at", { ascending: false }).limit(120),
+    db.from("daily_stats").select("trade_date, day_pnl, trades_count").eq("account_id", accountId).order("trade_date", { ascending: false }).limit(40),
+    db.from("audit_log").select("id, event, detail, created_at").eq("account_id", accountId).order("created_at", { ascending: false }).limit(50),
+    db.from("flags").select("id, type, status, evidence, created_at").eq("account_id", accountId).order("created_at", { ascending: false }).limit(20),
+    db.from("payouts").select("id, status, payout_amount, gross_profit, split_pct, requested_at, processed_at, utr, admin_note").eq("account_id", accountId).order("requested_at", { ascending: false }).limit(20),
+    db.from("payments").select("id, amount, status, level, provider, created_at, upi_utr, payu_txnid").eq("user_id", account.user_id).order("created_at", { ascending: false }).limit(20),
+    db.from("level_config").select("level, lot_size, daily_loss_pct, max_drawdown_pct, profit_target_pct"),
+  ]);
+
+  const posList = positions || [];
+  const ordList = orders || [];
+  const instIds = [...new Set([
+    ...posList.map((p) => p.instrument_id),
+    ...ordList.map((o) => o.instrument_id),
+  ].filter(Boolean))];
+
+  const pxMap = {};
+  if (instIds.length) {
+    for (let i = 0; i < instIds.length; i += 200) {
+      const chunk = instIds.slice(i, i + 200);
+      const { data: prices } = await db.from("live_prices").select("instrument_id, ltp, updated_at").in("instrument_id", chunk);
+      (prices || []).forEach((r) => {
+        pxMap[r.instrument_id] = { ltp: r.ltp != null ? Number(r.ltp) : null, updated_at: r.updated_at };
+      });
+    }
+  }
+
+  const lotMap = {};
+  const levelMap = {};
+  (lvls || []).forEach((l) => {
+    lotMap[String(l.level)] = Number(l.lot_size) || 65;
+    levelMap[l.level] = l;
+  });
+  const lotSize = lotMap[String(account.level)] || 65;
+
+  const enrichPos = (p) => {
+    const label = instrumentLabel(p.instrument_id);
+    let ltp = null;
+    let upnl = null;
+    if (p.is_open) {
+      ltp = pxMap[p.instrument_id]?.ltp ?? null;
+      if (ltp != null && Number.isFinite(Number(p.avg_entry))) {
+        upnl = Math.round((ltp - Number(p.avg_entry)) * Number(p.lots) * lotSize * 100) / 100;
+      }
+    }
+    return { ...p, label, ltp, upnl, lot_size: lotSize };
+  };
+
+  const openPos = posList.filter((p) => p.is_open).map(enrichPos);
+  const closedPos = posList.filter((p) => !p.is_open).map((p) => ({ ...p, label: instrumentLabel(p.instrument_id) }));
+  const liveFeed = instIds.map((id) => ({
+    instrument_id: id,
+    label: instrumentLabel(id),
+    ltp: pxMap[id]?.ltp ?? null,
+    updated_at: pxMap[id]?.updated_at || null,
+  })).sort((a, b) => String(a.label).localeCompare(String(b.label)));
+
+  return {
+    ok: true,
+    account,
+    trader: profile || { id: account.user_id },
+    openPos,
+    closedPos,
+    orders: ordList.map((o) => ({ ...o, label: instrumentLabel(o.instrument_id) })),
+    days: days || [],
+    audit: audit || [],
+    flags: flags || [],
+    payouts: payouts || [],
+    payments: payments || [],
+    liveFeed,
+    levels: levelMap,
+    lotSize,
+  };
+}
+
+function dossierPane(id, html) {
+  return `<div class="dossier-pane" data-dossier-pane="${id}">${html}</div>`;
+}
+
+async function openAccount(accountId) {
+  if (!accountId) return;
+  const bg = $("drawerBg");
+  const drawer = $("drawer");
+  drawer.classList.add("wide");
+  drawer.innerHTML = `<button type="button" class="btn btn-ghost drawer-close" id="drawerClose">Close</button><p class="meta">Loading account dossier…</p>`;
+  bg.classList.add("show");
+  bg.setAttribute("aria-hidden", "false");
+  $("drawerClose")?.addEventListener("click", closeDrawer);
+  if (DOSSIER_TIMER) { clearInterval(DOSSIER_TIMER); DOSSIER_TIMER = null; }
+
+  try {
+    const data = await fetchAccountDossier(accountId);
+    ACCOUNT_DOSSIER = data;
+    paintAccountDossier(data);
+    // Soft-refresh live LTP every 8s while drawer open
+    DOSSIER_TIMER = setInterval(async () => {
+      if (!ACCOUNT_DOSSIER?.account?.id || ACCOUNT_DOSSIER.account.id !== accountId) return;
+      // Don't wipe limit inputs mid-edit
+      const ae = document.activeElement;
+      if (ae && ae.closest?.("#drawer") && (ae.matches?.("input,textarea") || ae.id?.startsWith("day-") || ae.id?.startsWith("dd-"))) {
+        return;
+      }
+      try {
+        const fresh = await fetchAccountDossier(accountId);
+        ACCOUNT_DOSSIER = fresh;
+        const pane = document.querySelector(".dossier-pane.on")?.getAttribute("data-dossier-pane") || "positions";
+        paintAccountDossier(fresh, pane);
+      } catch (_) {}
+    }, 8000);
+  } catch (e) {
+    drawer.innerHTML = `<button type="button" class="btn btn-ghost drawer-close" id="drawerClose">Close</button><p class="meta">${esc(e.message)}</p>`;
+    $("drawerClose")?.addEventListener("click", closeDrawer);
+  }
+}
+
+function paintAccountDossier(data, activePane = "positions") {
+  const drawer = $("drawer");
+  if (!drawer) return;
+  const a = data.account || {};
+  const t = data.trader || {};
+  const cfg = (data.levels || {})[a.level] || (data.levels || {})[String(a.level)] || {};
+  const pnl = Number(a.equity ?? a.balance) - Number(a.initial_balance);
+  const dayEff = a.daily_loss_pct != null ? Number(a.daily_loss_pct) : Number(cfg.daily_loss_pct ?? 4);
+  const ddEff = a.max_drawdown_pct != null ? Number(a.max_drawdown_pct) : Number(cfg.max_drawdown_pct ?? 8);
+  const canPromote = !isFunded(a) && !isFailed(a);
+  const openUpnl = (data.openPos || []).reduce((s, p) => s + (Number(p.upnl) || 0), 0);
+  const realized = (data.closedPos || []).reduce((s, p) => s + (Number(p.realized_pnl) || 0), 0);
+
+  const positionsHtml = `
+    <section>
+      <h3>Open positions (${(data.openPos || []).length}) · uPnL ${openUpnl >= 0 ? "+" : ""}${inr(openUpnl)}</h3>
+      ${(data.openPos || []).map((p) => `
+        <div class="chip">
+          <b>OPEN · ${esc(p.label)} · ${esc(p.lots)} lots</b>
+          <small>Entry ${esc(p.avg_entry)}${p.ltp != null ? " · LTP " + esc(p.ltp) : ""} · uPnL ${p.upnl != null ? ((p.upnl >= 0 ? "+" : "") + inr(p.upnl)) : "—"}
+          ${p.sl_price != null ? " · SL " + esc(p.sl_price) : ""}${p.target_price != null ? " · TGT " + esc(p.target_price) : ""} · ${ago(p.opened_at)}</small>
+        </div>`).join("") || "<small>No open positions</small>"}
+    </section>
+    <section>
+      <h3>Closed / history (${(data.closedPos || []).length}) · realized ${realized >= 0 ? "+" : ""}${inr(realized)}</h3>
+      ${(data.closedPos || []).slice(0, 40).map((p) => `
+        <div class="chip">
+          <b>CLOSED · ${esc(p.label)} · ${esc(p.lots)} lots · ${pnlHtml(Number(p.realized_pnl) || 0)}</b>
+          <small>Entry ${esc(p.avg_entry)} → Exit ${esc(p.exit_price ?? "—")} · ${esc(p.exit_reason || "—")} · ${ago(p.closed_at || p.opened_at)}</small>
+        </div>`).join("") || "<small>No closed trades</small>"}
+    </section>`;
+
+  const ordersHtml = `
+    <section>
+      <h3>Order ticket history (${(data.orders || []).length})</h3>
+      ${(data.orders || []).slice(0, 60).map((o) => `
+        <div class="chip">
+          <b><span class="badge ${badgeForStatus(o.status)}">${esc(o.status)}</span> ${esc(o.side)} ${esc(o.order_type)} · ${esc(o.label)} · ${esc(o.lots)}L</b>
+          <small>Limit ${esc(o.limit_price ?? "—")} · Fill ${esc(o.fill_price ?? "—")}${o.market_ltp_at_fill != null ? " · Mkt " + esc(o.market_ltp_at_fill) : ""}
+          ${o.reject_reason ? " · " + esc(o.reject_reason) : ""} · ${ago(o.filled_at || o.created_at)}</small>
+        </div>`).join("") || "<small>No orders</small>"}
+    </section>`;
+
+  const liveHtml = `
+    <section>
+      <h3>Live feed · instruments on this account (${(data.liveFeed || []).length})</h3>
+      ${(data.liveFeed || []).map((f) => `
+        <div class="chip">
+          <b>${esc(f.label)} <span class="mono" style="font-weight:500;color:var(--dim)">${esc(f.instrument_id)}</span></b>
+          <small>LTP ${f.ltp != null ? esc(f.ltp) : "—"} · ${f.updated_at ? "updated " + ago(f.updated_at) : "no tick"}</small>
+        </div>`).join("") || "<small>No instruments yet — place a trade to see live feed</small>"}
+    </section>`;
+
+  const daysHtml = `
+    <section>
+      <h3>Daily stats (${(data.days || []).length})</h3>
+      ${(data.days || []).map((d) => `
+        <div class="chip">
+          <b>${esc(d.trade_date)} · ${pnlHtml(Number(d.day_pnl) || 0)}</b>
+          <small>${esc(d.trades_count ?? 0)} trades</small>
+        </div>`).join("") || "<small>No daily stats yet</small>"}
+    </section>
+    <section>
+      <h3>Audit trail</h3>
+      ${(data.audit || []).slice(0, 30).map((x) => `
+        <div class="chip"><b>${esc(x.event)}</b><small>${ago(x.created_at)} · ${esc(JSON.stringify(x.detail || {}).slice(0, 160))}</small></div>`).join("") || "<small>None</small>"}
+    </section>
+    <section>
+      <h3>Flags</h3>
+      ${(data.flags || []).map((f) => `
+        <div class="chip"><b><span class="badge hedge">${esc(f.type)}</span> ${esc(f.status)}</b><small>${ago(f.created_at)}</small></div>`).join("") || "<small>No flags</small>"}
+    </section>`;
+
+  const moneyHtml = `
+    <section>
+      <h3>Payouts (this account)</h3>
+      ${(data.payouts || []).map((p) => `
+        <div class="chip"><b><span class="badge ${badgeForStatus(p.status)}">${esc(p.status)}</span> ${inr(p.payout_amount)}</b>
+        <small>${ago(p.requested_at)}${p.utr ? " · UTR " + esc(p.utr) : ""}</small></div>`).join("") || "<small>None</small>"}
+    </section>
+    <section>
+      <h3>Payments (trader)</h3>
+      ${(data.payments || []).map((p) => `
+        <div class="chip"><b><span class="badge ${badgeForStatus(p.status)}">${esc(p.status)}</span> ${inr(p.amount)} · L${esc(p.level)}</b>
+        <small>${ago(p.created_at)}${p.upi_utr ? " · UTR " + esc(p.upi_utr) : ""}</small></div>`).join("") || "<small>None</small>"}
+    </section>`;
+
+  drawer.classList.add("wide");
+  drawer.innerHTML = `
+    <button type="button" class="btn btn-ghost drawer-close" id="drawerClose">Close</button>
+    <h2>${esc(t.full_name || "Trader")} · #${shortId(a.id)}</h2>
+    <p class="meta mono">${esc(t.email || a.user_id)} · ${esc(t.phone || "no phone")}<br>
+      L${esc(a.level)} · <span class="badge ${badgeForStatus(a.status)}">${esc(a.status)}</span>
+      <span class="badge ${isFunded(a) ? "fund" : "live"}">${esc(a.phase || "—")}</span>
+      ${t.payout_locked ? ' · <span class="badge pend">PAYOUT HOLD</span>' : ""}
+      ${a.result_reason ? "<br>" + esc(a.result_reason) : ""}
+    </p>
+
+    <div class="snap-grid">
+      ${snapCard("Equity", inr(a.equity ?? a.balance))}
+      ${snapCard("Balance", inr(a.balance))}
+      ${snapCard("P&L", `${pnl >= 0 ? "+" : ""}${inr(pnl)}`)}
+      ${snapCard("Open uPnL", `${openUpnl >= 0 ? "+" : ""}${inr(openUpnl)}`)}
+      ${snapCard("Days", String(a.trading_days ?? 0))}
+      ${snapCard("Limits", `Day ${dayEff}% / DD ${ddEff}%`)}
+      ${snapCard("Init", inr(a.initial_balance))}
+      ${snapCard("Expires", a.expires_at ? ago(a.expires_at) : "—")}
+    </div>
+
+    <div class="drawer-tools">
+      <button class="btn btn-soft" type="button" data-open-trader="${esc(a.user_id)}">Full trader control</button>
+      ${canPromote ? `<button class="btn btn-primary" type="button" data-promote="${esc(a.id)}">→ Funded</button>` : ""}
+      ${punishActs(a)}
+      <button class="btn btn-ghost" type="button" data-refresh-dossier="${esc(a.id)}">Refresh</button>
+    </div>
+    <div class="limit-row" style="margin-bottom:14px">
+      <span style="font-size:.7rem;color:var(--dim)">Daily %</span>
+      <input type="number" step="0.5" min="0.5" max="50" value="${esc(dayEff)}" id="day-${esc(a.id)}">
+      <span style="font-size:.7rem;color:var(--dim)">DD %</span>
+      <input type="number" step="0.5" min="0.5" max="50" value="${esc(ddEff)}" id="dd-${esc(a.id)}">
+      <button class="btn btn-soft" type="button" data-save-limits="${esc(a.id)}">Save limits</button>
+      <button class="btn btn-ghost" type="button" data-clear-limits="${esc(a.id)}">Reset</button>
+    </div>
+
+    <div class="tabs-mini" role="tablist">
+      <button type="button" class="${activePane === "positions" ? "on" : ""}" data-dossier-tab="positions">Positions</button>
+      <button type="button" class="${activePane === "orders" ? "on" : ""}" data-dossier-tab="orders">Orders</button>
+      <button type="button" class="${activePane === "live" ? "on" : ""}" data-dossier-tab="live">Live feed</button>
+      <button type="button" class="${activePane === "history" ? "on" : ""}" data-dossier-tab="history">Daily / audit</button>
+      <button type="button" class="${activePane === "money" ? "on" : ""}" data-dossier-tab="money">Payouts</button>
+    </div>
+    ${dossierPane("positions", positionsHtml)}
+    ${dossierPane("orders", ordersHtml)}
+    ${dossierPane("live", liveHtml)}
+    ${dossierPane("history", daysHtml)}
+    ${dossierPane("money", moneyHtml)}
+  `;
+
+  $("drawerClose")?.addEventListener("click", closeDrawer);
+  drawer.querySelectorAll("[data-dossier-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const pane = btn.getAttribute("data-dossier-tab");
+      drawer.querySelectorAll("[data-dossier-tab]").forEach((b) => b.classList.toggle("on", b === btn));
+      drawer.querySelectorAll("[data-dossier-pane]").forEach((p) => {
+        p.classList.toggle("on", p.getAttribute("data-dossier-pane") === pane);
+      });
+    });
+  });
+  drawer.querySelectorAll("[data-dossier-pane]").forEach((p) => {
+    p.classList.toggle("on", p.getAttribute("data-dossier-pane") === activePane);
+  });
+}
+
+async function refreshOpenDrawers() {
+  const aid = ACCOUNT_DOSSIER?.account?.id;
+  if (aid) {
+    await openAccount(aid);
+    return;
+  }
+  if (TRADER?.trader?.id) await openTrader(TRADER.trader.id);
 }
 
 async function openTrader(userId) {
   if (!userId) return;
   const bg = $("drawerBg");
   const drawer = $("drawer");
-  drawer.innerHTML = `<button type="button" class="btn btn-ghost drawer-close" id="drawerClose">Close</button><p class="meta">Loading trader desk…</p>`;
+  drawer.classList.remove("wide");
+  if (DOSSIER_TIMER) { clearInterval(DOSSIER_TIMER); DOSSIER_TIMER = null; }
+  ACCOUNT_DOSSIER = null;
+  drawer.innerHTML = `<button type="button" class="btn btn-ghost drawer-close" id="drawerClose">Close</button><p class="meta">Loading trader control…</p>`;
   bg.classList.add("show");
   bg.setAttribute("aria-hidden", "false");
   $("drawerClose")?.addEventListener("click", closeDrawer);
@@ -1310,37 +2513,67 @@ async function openTrader(userId) {
     const data = await invoke({ action: "get_trader", user_id: userId });
     TRADER = data;
     const t = data.trader || {};
+    const levels = data.levels || {};
     drawer.innerHTML = `
       <button type="button" class="btn btn-ghost drawer-close" id="drawerClose">Close</button>
       <h2>${esc(t.full_name || "Trader")}</h2>
       <p class="meta mono">${esc(t.email || userId)} · ${esc(t.phone || "no phone")}<br>
-      PAN ${esc(t.pan || "—")} · UPI ${esc(t.upi_id || "—")}${t.payout_locked ? " · locked" : ""}</p>
+      PAN ${esc(t.pan || "—")} · UPI ${esc(t.upi_id || "—")}
+      ${t.payout_locked ? ' · <span class="badge pend">PAYOUT HOLD</span>' : ""}
+      ${t.is_admin ? ' · <span class="badge fund">ADMIN</span>' : ""}</p>
 
       <div class="drawer-tools">
         ${t.upi_id ? `<button class="btn btn-soft" type="button" data-copy-upi="${esc(t.upi_id)}">Copy UPI</button>` : ""}
-        ${t.phone ? `<button class="btn btn-ghost" type="button" data-copy-upi="${esc(t.phone)}">Copy phone</button>` : ""}
-        <a class="btn help" href="mailto:${esc(t.email || "")}">Email trader</a>
+        ${t.phone ? `<button class="btn btn-ghost" type="button" data-copy-text="${esc(t.phone)}">Copy phone</button>` : ""}
+        ${t.email ? `<a class="btn help" href="mailto:${esc(t.email)}">Email</a>` : ""}
+        ${t.is_admin ? "" : `
+          <button class="btn ${t.payout_locked ? "btn-soft" : "warn"}" type="button"
+            data-payout-hold="${esc(userId)}" data-locked="${t.payout_locked ? "false" : "true"}">
+            ${t.payout_locked ? "Release payout hold" : "Hold payouts"}
+          </button>
+          <button class="btn danger" type="button" data-delete-trader="${esc(userId)}">Delete trader</button>
+        `}
       </div>
 
       <section>
-        <h3>Accounts — help or punish (${(data.accounts||[]).length})</h3>
-        ${(data.accounts||[]).map(a => `
+        <h3>Accounts — full control (${(data.accounts||[]).length})</h3>
+        ${(data.accounts||[]).map(a => {
+          const pnl = Number(a.equity) - Number(a.initial_balance);
+          const cfg = levels[a.level] || levels[String(a.level)] || {};
+          const dayEff = a.daily_loss_pct != null ? Number(a.daily_loss_pct) : Number(cfg.daily_loss_pct ?? 4);
+          const ddEff = a.max_drawdown_pct != null ? Number(a.max_drawdown_pct) : Number(cfg.max_drawdown_pct ?? 8);
+          const canPromote = !isFunded(a) && !isFailed(a);
+          return `
           <div class="chip">
-            <b>#${shortId(a.id)} · L${esc(a.level)} · <span class="badge ${badgeForStatus(a.status)}">${esc(a.status)}</span></b>
-            <small>${esc(a.phase)} · Equity ${inr(a.equity ?? a.balance)} · Days ${a.trading_days ?? 0}
+            <b>#${shortId(a.id)} · L${esc(a.level)} · <span class="badge ${badgeForStatus(a.status)}">${esc(a.status)}</span>
+              <span class="badge ${isFunded(a)?"fund":"live"}">${esc(a.phase || "—")}</span></b>
+            <small>Equity ${inr(a.equity ?? a.balance)} · Bal ${inr(a.balance)} · Init ${inr(a.initial_balance)} · Days ${a.trading_days ?? 0}
+            · P&amp;L ${pnl >= 0 ? "+" : ""}${inr(pnl)}
+            · Limits day ${dayEff}% / DD ${ddEff}%${a.daily_loss_pct != null || a.max_drawdown_pct != null ? " (override)" : " (level default)"}
             ${a.result_reason ? " · " + esc(a.result_reason) : ""}</small>
             <div class="acts" style="margin-top:8px">
+              <button class="btn help" type="button" data-open-account-btn="${esc(a.id)}">Dossier</button>
+              ${canPromote ? `<button class="btn btn-primary" type="button" data-promote="${esc(a.id)}">→ Funded</button>` : ""}
               ${punishActs(a)}
             </div>
-          </div>`).join("") || "<small>No accounts</small>"}
+            <div class="limit-row">
+              <span style="font-size:.7rem;color:var(--dim)">Daily %</span>
+              <input type="number" step="0.5" min="0.5" max="50" value="${esc(dayEff)}" data-limit-day="${esc(a.id)}" id="day-${esc(a.id)}">
+              <span style="font-size:.7rem;color:var(--dim)">DD %</span>
+              <input type="number" step="0.5" min="0.5" max="50" value="${esc(ddEff)}" data-limit-dd="${esc(a.id)}" id="dd-${esc(a.id)}">
+              <button class="btn btn-soft" type="button" data-save-limits="${esc(a.id)}">Save limits</button>
+              <button class="btn btn-ghost" type="button" data-clear-limits="${esc(a.id)}">Reset defaults</button>
+            </div>
+          </div>`;
+        }).join("") || "<small>No accounts</small>"}
       </section>
 
       <section>
         <h3>Positions</h3>
-        ${(data.positions||[]).slice(0, 12).map(p => `
+        ${(data.positions||[]).slice(0, 20).map(p => `
           <div class="chip">
-            <b>${p.is_open ? "OPEN" : "CLOSED"} · ${esc(shortId(p.account_id))} · ${esc(p.lots)} lots</b>
-            <small>Entry ${esc(p.avg_entry)} · PnL ${esc(p.realized_pnl ?? "—")} · ${ago(p.opened_at)}</small>
+            <b>${p.is_open ? "OPEN" : "CLOSED"} · ${esc(p.label || shortId(p.instrument_id))} · ${esc(p.lots)} lots · #${shortId(p.account_id)}</b>
+            <small>Entry ${esc(p.avg_entry)}${p.is_open && p.ltp != null ? " · LTP " + esc(p.ltp) : ""}${p.is_open ? " · uPnL " + (p.upnl != null ? ((p.upnl>=0?"+":"")+inr(p.upnl)) : "—") : " · Realized " + esc(p.realized_pnl ?? "—")} · ${ago(p.opened_at)}</small>
           </div>`).join("") || "<small>No positions</small>"}
       </section>
 
@@ -1355,7 +2588,7 @@ async function openTrader(userId) {
         <h3>Payments</h3>
         ${(data.payments||[]).slice(0, 8).map(p => `
           <div class="chip"><b><span class="badge ${badgeForStatus(p.status)}">${esc(p.status)}</span>${inr(p.amount)} · L${esc(p.level)}</b>
-          <small>${ago(p.created_at)}</small></div>`).join("") || "<small>None</small>"}
+          <small>${ago(p.created_at)}${p.upi_utr ? " · UTR " + esc(p.upi_utr) : ""}</small></div>`).join("") || "<small>None</small>"}
       </section>
 
       <section>
@@ -1370,7 +2603,110 @@ async function openTrader(userId) {
   }
 }
 
+const RPC_ACTIONS = new Set([
+  "freeze_account", "unfreeze_account", "fail_account", "promote_to_funded",
+  "set_account_limits", "set_payout_hold", "delete_account", "delete_payment",
+  "delete_payments_bulk", "delete_trader", "approve_payout", "reject_payout",
+  "approve_manual_payment", "reject_manual_payment",
+  "affiliate_action",
+  "resolve_flag", "scan_hedges",
+  "cms_upsert_level", "cms_set_level_active", "cms_upsert_feature",
+  "cms_toggle_feature", "cms_delete_feature",
+]);
+
+async function invokeViaRpc(body) {
+  // Dedicated payment RPCs — never depend on broken edge admin-action
+  if (body?.action === "approve_manual_payment") {
+    const rpc = await db.rpc("admin_approve_manual_payment", {
+      p_payment_id: body.payment_id,
+      p_utr: body.utr || null,
+    });
+    if (rpc.error) throw rpc.error;
+    if (rpc.data?.error) throw new Error(rpc.data.error);
+    return rpc.data;
+  }
+  if (body?.action === "affiliate_action") {
+    const rpc = await db.rpc("admin_affiliate_action", {
+      p_action: body.sub_action,
+      p_payload: body.payload || {},
+    });
+    if (rpc.error) throw rpc.error;
+    if (rpc.data?.error) throw new Error(rpc.data.error);
+    return rpc.data;
+  }
+  if (body?.action === "reject_manual_payment") {
+    const rpc = await db.rpc("admin_reject_manual_payment", {
+      p_payment_id: body.payment_id,
+      p_note: body.note || body.reason || null,
+    });
+    if (rpc.error) throw rpc.error;
+    if (rpc.data?.error) throw new Error(rpc.data.error);
+    return rpc.data;
+  }
+  if (body?.action === "reject_payout") {
+    const rpc = await db.rpc("admin_reject_payout", {
+      p_payout_id: body.payout_id,
+      p_note: body.note || body.reason || null,
+    });
+    if (rpc.error) throw rpc.error;
+    if (rpc.data?.error) throw new Error(rpc.data.error);
+    return rpc.data;
+  }
+  if (body?.action === "resolve_flag") {
+    const rpc = await db.rpc("admin_resolve_flag", {
+      p_flag_id: body.flag_id,
+      p_flag_status: body.flag_status,
+    });
+    if (rpc.error) throw rpc.error;
+    if (rpc.data?.error) throw new Error(rpc.data.error);
+    return rpc.data;
+  }
+  if (body?.action === "scan_hedges") {
+    const rpc = await db.rpc("admin_scan_hedges");
+    if (rpc.error) throw rpc.error;
+    if (rpc.data?.error) throw new Error(rpc.data.error);
+    return rpc.data;
+  }
+  if (String(body?.action || "").startsWith("cms_")) {
+    const rpc = await db.rpc("admin_cms", { p_action: body.action, p_payload: body });
+    if (rpc.error) throw rpc.error;
+    if (rpc.data?.error) throw new Error(rpc.data.error);
+    return rpc.data;
+  }
+
+  const rpc = await db.rpc("admin_run", { p_action: body.action, p_payload: body });
+  if (rpc.error) throw rpc.error;
+  if (rpc.data?.error) throw new Error(rpc.data.error);
+  return rpc.data;
+}
+
 async function invoke(body) {
+  if (IS_SUB_OPS && body?.action && !SUB_OPS_ACTIONS.has(body.action)) {
+    throw new Error("Sub-admin access denied for this action");
+  }
+  // Desk reads: direct DB via RLS — never depend on broken edge
+  if (body?.action === "get_desk_snapshot") {
+    return fetchDeskSnapshot({ light: !!body.light });
+  }
+  if (body?.action === "get_trader") {
+    return fetchTraderBundle(body.user_id);
+  }
+  if (body?.action === "cms_list") {
+    return fetchCmsList();
+  }
+
+  // Mutations: prefer Postgres RPC (edge admin-action often 503 / stub in prod)
+  if (RPC_ACTIONS.has(body?.action)) {
+    try {
+      return await invokeViaRpc(body);
+    } catch (rpcErr) {
+      // Fall through to edge only if RPC missing/unavailable
+      if (!/function|does not exist|PGRST/i.test(String(rpcErr?.message || ""))) {
+        throw rpcErr instanceof Error ? rpcErr : new Error(rpcErr?.message || "Action failed");
+      }
+    }
+  }
+
   const { data, error } = await db.functions.invoke("admin-action", { body });
   if (data?.error) throw new Error(data.error);
   if (error) {
@@ -1379,9 +2715,99 @@ async function invoke(body) {
       const j = await error.context?.json?.();
       if (j?.error) m = j.error;
     } catch (_) {}
+    // Only fall back to RPC for actions it actually supports — never append
+    // "Unknown or unsupported action via RPC" onto unrelated edge failures.
+    if (RPC_ACTIONS.has(body?.action)) {
+      try {
+        return await invokeViaRpc(body);
+      } catch (rpcErr) {
+        const rm = rpcErr?.message || "";
+        if (/unsupported action via RPC/i.test(rm)) throw new Error(m);
+        throw new Error(m + (rm ? " · " + rm : ""));
+      }
+    }
     throw new Error(m);
   }
   return data;
+}
+
+async function fetchCmsList() {
+  const [{ data: levels, error: lErr }, { data: features, error: fErr }] = await Promise.all([
+    db.from("level_config").select("*").order("sort_order", { ascending: true }).order("level", { ascending: true }),
+    db.from("app_features").select("*").order("key"),
+  ]);
+  if (lErr) throw new Error(lErr.message);
+  if (fErr) throw new Error(fErr.message);
+  return { ok: true, levels: levels || [], features: features || [] };
+}
+
+async function fetchTraderBundle(userId) {
+  if (!userId) throw new Error("user_id required");
+  const { data: profile, error: pErr } = await db.from("profiles")
+    .select("id, full_name, phone, email, upi_id, pan, payout_locked, is_admin, is_banned, created_at")
+    .eq("id", userId).maybeSingle();
+  if (pErr) throw new Error(pErr.message);
+  if (!profile) throw new Error("Trader not found");
+
+  const { data: accounts } = await db.from("accounts").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(40);
+  const ids = (accounts || []).map((a) => a.id);
+  let positions = [];
+  let audit = [];
+  if (ids.length) {
+    const [posR, audR] = await Promise.all([
+      db.from("positions").select("id, account_id, instrument_id, lots, avg_entry, is_open, realized_pnl, opened_at, closed_at, exit_reason, exit_price").in("account_id", ids).order("opened_at", { ascending: false }).limit(60),
+      db.from("audit_log").select("*").in("account_id", ids).order("created_at", { ascending: false }).limit(30),
+    ]);
+    positions = posR.data || [];
+    audit = audR.data || [];
+  }
+
+  const openInst = [...new Set(positions.filter((p) => p.is_open).map((p) => p.instrument_id).filter(Boolean))];
+  const pxMap = {};
+  if (openInst.length) {
+    const { data: prices } = await db.from("live_prices").select("instrument_id,ltp").in("instrument_id", openInst);
+    (prices || []).forEach((r) => { if (r.ltp != null) pxMap[r.instrument_id] = Number(r.ltp); });
+  }
+  const { data: lvls } = await db.from("level_config").select("level,lot_size,daily_loss_pct,max_drawdown_pct,profit_target_pct");
+  const lotMap = {};
+  const levelMap = {};
+  (lvls || []).forEach((l) => {
+    lotMap[String(l.level)] = Number(l.lot_size) || 65;
+    levelMap[l.level] = l;
+  });
+  const acctLevel = Object.fromEntries((accounts || []).map((a) => [a.id, a.level]));
+  positions = positions.map((p) => {
+    const parts = String(p.instrument_id || "").split("-");
+    const opt = parts[parts.length - 1] || "";
+    const strike = parts.length >= 3 ? parts[parts.length - 2] : "";
+    const label = strike && (opt === "CE" || opt === "PE") ? `${strike} ${opt}` : String(p.instrument_id || "").slice(0, 28);
+    let upnl = null;
+    let ltp = null;
+    if (p.is_open) {
+      ltp = pxMap[p.instrument_id] ?? null;
+      const lotSize = lotMap[String(acctLevel[p.account_id] ?? "")] || 65;
+      if (ltp != null && Number.isFinite(Number(p.avg_entry))) {
+        upnl = Math.round((ltp - Number(p.avg_entry)) * Number(p.lots) * lotSize * 100) / 100;
+      }
+    }
+    return { ...p, label, ltp, upnl };
+  });
+
+  const [{ data: payouts }, { data: payments }] = await Promise.all([
+    db.from("payouts").select("*").eq("user_id", userId).order("requested_at", { ascending: false }).limit(20),
+    db.from("payments").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(20),
+  ]);
+
+  return {
+    ok: true,
+    trader: profile,
+    accounts: accounts || [],
+    positions,
+    payouts: payouts || [],
+    payments: payments || [],
+    audit,
+    levels: levelMap,
+  };
 }
 
 window.copyText = async (t) => {
@@ -1395,6 +2821,54 @@ window.approvePayout = async (id) => {
   try {
     const r = await invoke({ action: "approve_payout", payout_id: id, utr: utr.trim() });
     toast(r.message || "Paid");
+    await render(true);
+  } catch (e) { toast(e.message); }
+};
+window.approveManualPay = async (id) => {
+  if (!confirm("Money received? Approve — challenge account OR affiliate signup (based on payment type).")) return;
+  try {
+    const r = await invoke({ action: "approve_manual_payment", payment_id: id });
+    toast(r.message || "Approved · challenge account ready for buyer");
+    // Branded approval email (non-blocking for desk)
+    try {
+      const payRow = (CACHE?.payments || []).find((p) => p.id === id);
+      const mailType = payRow?.payment_type === "affiliate_signup" ? "affiliate_signup_approved" : "challenge_approved";
+      const mail = await db.functions.invoke("notify-trader", {
+        body: { type: mailType, payment_id: id },
+      });
+      if (mail.data?.ok) toast("Approval email sent to buyer");
+      else if (mail.data?.error || mail.error) console.warn("notify-trader", mail.data?.error || mail.error);
+    } catch (mailErr) {
+      console.warn("notify-trader", mailErr);
+    }
+    await render(true);
+  } catch (e) { toast(e.message); }
+};
+window.resendPayEmail = async (id) => {
+  if (!id) return;
+  try {
+    toast("Sending…");
+    const mail = await db.functions.invoke("notify-trader", {
+      body: { type: "challenge_approved", payment_id: id },
+    });
+    if (mail.data?.error) throw new Error(mail.data.error);
+    if (mail.error) throw mail.error;
+    toast(mail.data?.message || "Email sent");
+  } catch (e) { toast(e.message || "Email failed"); }
+};
+window.rejectManualPay = async (id) => {
+  const note = prompt("Reject reason:", "UTR not found / wrong amount");
+  if (note === null) return;
+  try {
+    await invoke({ action: "reject_manual_payment", payment_id: id, note });
+    toast("Payment rejected");
+    await render(true);
+  } catch (e) { toast(e.message); }
+};
+window.affiliateAction = async (sub, payload) => {
+  try {
+    const r = await invoke({ action: "affiliate_action", sub_action: sub, payload });
+    toast(r.message || "Done");
     await render(true);
   } catch (e) { toast(e.message); }
 };
@@ -1430,7 +2904,7 @@ window.freezeAccount = async (id) => {
     const r = await invoke({ action: "freeze_account", account_id: id, reason });
     toast(r.message || "Frozen");
     await render(true);
-    if (TRADER?.trader?.id) await openTrader(TRADER.trader.id);
+    await refreshOpenDrawers();
   } catch (e) { toast(e.message); }
 };
 window.unfreezeAccount = async (id) => {
@@ -1439,7 +2913,7 @@ window.unfreezeAccount = async (id) => {
     const r = await invoke({ action: "unfreeze_account", account_id: id });
     toast(r.message || "Unfrozen");
     await render(true);
-    if (TRADER?.trader?.id) await openTrader(TRADER.trader.id);
+    await refreshOpenDrawers();
   } catch (e) { toast(e.message); }
 };
 window.failAccount = async (id) => {
@@ -1450,7 +2924,103 @@ window.failAccount = async (id) => {
     const r = await invoke({ action: "fail_account", account_id: id, reason });
     toast(r.message || "Account failed");
     await render(true);
+    await refreshOpenDrawers();
+  } catch (e) { toast(e.message); }
+};
+window.deleteAccount = async (id) => {
+  if (!confirm("Permanently DELETE this challenge account and all its positions/orders?\nThis cannot be undone.")) return;
+  const typed = prompt('Type DELETE to confirm permanent account removal:');
+  if (typed !== "DELETE") { toast("Cancelled — type DELETE exactly"); return; }
+  try {
+    const r = await invoke({ action: "delete_account", account_id: id, confirm: "DELETE" });
+    toast(r.message || "Account deleted");
+    if (ACCOUNT_DOSSIER?.account?.id === id) closeDrawer();
+    // Clear any local desk cache so deleted rows vanish immediately
+    try { sessionStorage.removeItem("fn_admin_snap_v2"); } catch (_) {}
+    CACHE = null;
+    await render(true);
     if (TRADER?.trader?.id) await openTrader(TRADER.trader.id);
+  } catch (e) { toast(e.message); }
+};
+window.deleteTrader = async (uid) => {
+  if (!confirm("Permanently DELETE this trader, all accounts, payments, and login?\nUse for test accounts cleanup. Cannot be undone.")) return;
+  const typed = prompt('Type DELETE to confirm permanent trader removal:');
+  if (typed !== "DELETE") { toast("Cancelled — type DELETE exactly"); return; }
+  try {
+    const r = await invoke({ action: "delete_trader", user_id: uid, confirm: "DELETE" });
+    toast(r.message || "Trader deleted");
+    closeDrawer();
+    await render(true);
+  } catch (e) { toast(e.message); }
+};
+window.deletePayment = async (id) => {
+  if (!confirm("Permanently DELETE this payment record?\nLinked account keeps running — only the payment row is removed.")) return;
+  const typed = prompt('Type DELETE to confirm:');
+  if (typed !== "DELETE") { toast("Cancelled — type DELETE exactly"); return; }
+  try {
+    const r = await invoke({ action: "delete_payment", payment_id: id, confirm: "DELETE" });
+    toast(r.message || "Payment deleted");
+    await render(true);
+  } catch (e) { toast(e.message); }
+};
+window.deletePaymentsBulk = async (bucket) => {
+  const ids = paymentBucketIds(bucket);
+  if (!ids.length) { toast("Nothing to delete"); return; }
+  if (!confirm(`Permanently DELETE all ${ids.length} payment(s) in "${bucket}"?\nThis cleans junk — cannot be undone.`)) return;
+  const typed = prompt('Type DELETE to confirm bulk delete:');
+  if (typed !== "DELETE") { toast("Cancelled — type DELETE exactly"); return; }
+  try {
+    const r = await invoke({ action: "delete_payments_bulk", payment_ids: ids, confirm: "DELETE" });
+    toast(r.message || "Deleted");
+    await render(true);
+  } catch (e) { toast(e.message); }
+};
+window.promoteFunded = async (id) => {
+  if (!confirm("Shift this account to FUNDED?\nOpen positions will be flattened first.")) return;
+  const reason = prompt("Reason:", "Promoted to funded by admin");
+  if (reason === null) return;
+  try {
+    const r = await invoke({ action: "promote_to_funded", account_id: id, reason });
+    toast(r.message || "Promoted");
+    await render(true);
+    await refreshOpenDrawers();
+  } catch (e) { toast(e.message); }
+};
+window.saveAccountLimits = async (id) => {
+  const dayEl = document.getElementById("day-" + id);
+  const ddEl = document.getElementById("dd-" + id);
+  const daily_loss_pct = dayEl ? Number(dayEl.value) : NaN;
+  const max_drawdown_pct = ddEl ? Number(ddEl.value) : NaN;
+  if (!(daily_loss_pct >= 0.5 && daily_loss_pct <= 50)) { toast("Daily loss % must be 0.5–50"); return; }
+  if (!(max_drawdown_pct >= 0.5 && max_drawdown_pct <= 50)) { toast("Max DD % must be 0.5–50"); return; }
+  try {
+    const r = await invoke({ action: "set_account_limits", account_id: id, daily_loss_pct, max_drawdown_pct });
+    toast(r.message || "Limits saved");
+    await render(true);
+    await refreshOpenDrawers();
+  } catch (e) { toast(e.message); }
+};
+window.clearAccountLimits = async (id) => {
+  if (!confirm("Reset this account to level default loss limits?")) return;
+  try {
+    const r = await invoke({ action: "set_account_limits", account_id: id, clear_overrides: true });
+    toast(r.message || "Defaults restored");
+    await render(true);
+    await refreshOpenDrawers();
+  } catch (e) { toast(e.message); }
+};
+window.setPayoutHold = async (uid, lock) => {
+  const locked = lock === true || lock === "true";
+  const msg = locked
+    ? "HOLD payouts for this trader? Pending payout requests will be rejected."
+    : "Release payout hold for this trader?";
+  if (!confirm(msg)) return;
+  const reason = locked ? (prompt("Hold reason:", "Payout hold by admin") || "Payout hold by admin") : null;
+  try {
+    const r = await invoke({ action: "set_payout_hold", user_id: uid, locked, reason });
+    toast(r.message || (locked ? "Held" : "Released"));
+    await render(true);
+    await refreshOpenDrawers();
   } catch (e) { toast(e.message); }
 };
 
@@ -1458,7 +3028,13 @@ document.addEventListener("click", async (e) => {
   const goto = e.target.closest("[data-goto]");
   if (goto) {
     e.preventDefault();
-    TAB = goto.getAttribute("data-goto") || "overview";
+    closeMobileNav();
+    const dest = goto.getAttribute("data-goto") || "overview";
+    if (IS_SUB_OPS && !SUB_OPS_TABS.has(dest)) {
+      toast("Sub-ops desk: Accounts + Payments only", 2800);
+      return;
+    }
+    TAB = dest;
     paintTabsOnly();
     const msg = goto.getAttribute("data-toast");
     if (msg) toast(msg, 2500);
@@ -1469,43 +3045,131 @@ document.addEventListener("click", async (e) => {
     e.preventDefault();
     e.stopPropagation();
     TAB = jump.getAttribute("data-tab") || "accounts";
-    paintTabsOnly();
     const id = jump.getAttribute("data-jump");
-    setTimeout(() => {
-      const el = document.getElementById("bucket-" + id);
-      if (!el) return;
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-      el.classList.remove("flash");
-      void el.offsetWidth;
-      el.classList.add("flash");
-    }, 60);
+    if (id && ["challenge", "funded", "failed"].includes(id)) ACCT_BUCKET = id;
+    paintTabsOnly();
     return;
   }
-  const cms = e.target.closest("[data-cms-toggle-level],[data-cms-edit-level],[data-cms-add-level],[data-cms-toggle-feature],[data-cms-add-feature],[data-cms-delete-feature],[data-cms-refresh]");
+  const bucketBtn = e.target.closest("[data-acct-bucket]");
+  if (bucketBtn) {
+    e.preventDefault();
+    ACCT_BUCKET = bucketBtn.getAttribute("data-acct-bucket") || "challenge";
+    TAB = "accounts";
+    paintTabsOnly();
+    return;
+  }
+  const payBucketBtn = e.target.closest("[data-pay-bucket]");
+  if (payBucketBtn) {
+    e.preventDefault();
+    PAY_BUCKET = payBucketBtn.getAttribute("data-pay-bucket") || "queue";
+    TAB = "payments";
+    paintTabsOnly();
+    return;
+  }
+  const traderBucketBtn = e.target.closest("[data-trader-bucket]");
+  if (traderBucketBtn) {
+    e.preventDefault();
+    TRADER_BUCKET = traderBucketBtn.getAttribute("data-trader-bucket") || "all";
+    TAB = "traders";
+    paintTabsOnly();
+    return;
+  }
+  const cms = e.target.closest("[data-cms-toggle-level],[data-cms-edit-level],[data-cms-add-level],[data-cms-toggle-feature],[data-cms-add-feature],[data-cms-edit-feature],[data-cms-delete-feature],[data-cms-refresh]");
   if (cms) {
     if (cms.hasAttribute("data-cms-toggle-level")) return cmsToggleLevel(cms.getAttribute("data-cms-toggle-level"), cms.getAttribute("data-active") === "true");
     if (cms.hasAttribute("data-cms-edit-level")) return openLevelEditor(cms.getAttribute("data-cms-edit-level"));
     if (cms.hasAttribute("data-cms-add-level")) return openLevelEditor(null);
     if (cms.hasAttribute("data-cms-toggle-feature")) return cmsToggleFeature(cms.getAttribute("data-cms-toggle-feature"), cms.getAttribute("data-enabled") === "true");
-    if (cms.hasAttribute("data-cms-add-feature")) return openFeatureEditor();
+    if (cms.hasAttribute("data-cms-add-feature")) return openFeatureEditor(null);
+    if (cms.hasAttribute("data-cms-edit-feature")) return openFeatureEditor(cms.getAttribute("data-cms-edit-feature"));
     if (cms.hasAttribute("data-cms-delete-feature")) return cmsDeleteFeature(cms.getAttribute("data-cms-delete-feature"));
     if (cms.hasAttribute("data-cms-refresh")) { CACHE.cms = null; paintTabsOnly(); return; }
     return;
   }
   const t = e.target.closest([
-    "[data-copy-upi]","[data-approve]","[data-reject]","[data-resolve]",
-    "[data-freeze]","[data-unfreeze]","[data-fail]","[data-open-trader]","#scanHedgesBtn"
+    "[data-copy-upi]","[data-copy-text]","[data-approve]","[data-reject]","[data-resolve]",
+    "[data-freeze]","[data-unfreeze]","[data-fail]","[data-open-trader]","#scanHedgesBtn",
+    "[data-approve-pay]","[data-reject-pay]","[data-email-pay]","[data-delete-acct]","[data-delete-trader]",
+    "[data-delete-pay]","[data-delete-pay-bulk]","[data-promote]","[data-save-limits]",
+    "[data-clear-limits]","[data-payout-hold]","[data-open-account-btn]","[data-refresh-dossier]",
+    "[data-aff-activate]","[data-aff-reject]","[data-aff-suspend]","[data-aff-rate]","[data-aff-pay-comm]",
+    "[data-aff-pay-req]","[data-aff-reject-req]"
   ].join(","));
   if (!t) return;
   if (t.id === "scanHedgesBtn") return window.scanHedges();
+  if (t.hasAttribute("data-aff-activate")) return window.affiliateAction("activate", { affiliate_id: t.getAttribute("data-aff-activate") });
+  if (t.hasAttribute("data-aff-reject")) {
+    const note = prompt("Reject reason:");
+    if (note === null) return;
+    return window.affiliateAction("reject", { affiliate_id: t.getAttribute("data-aff-reject"), note });
+  }
+  if (t.hasAttribute("data-aff-suspend")) return window.affiliateAction("suspend", { affiliate_id: t.getAttribute("data-aff-suspend") });
+  if (t.hasAttribute("data-aff-rate")) {
+    const cur = t.getAttribute("data-pct") || "10";
+    const pct = prompt("Commission % (custom rate — chat agreed):", cur);
+    if (pct === null) return;
+    const note = prompt("Admin note (optional):", "Custom rate after chat");
+    return window.affiliateAction("set_rate", { affiliate_id: t.getAttribute("data-aff-rate"), commission_pct: Number(pct), note: note || "" });
+  }
+  if (t.hasAttribute("data-aff-pay-comm")) {
+    const utr = prompt("UPI UTR sent to affiliate:");
+    if (!utr) return;
+    return window.affiliateAction("pay_commission", { commission_id: t.getAttribute("data-aff-pay-comm"), utr });
+  }
+  if (t.hasAttribute("data-aff-pay-req")) {
+    const affId = t.getAttribute("data-aff-pay-req");
+    return (async () => {
+      // Exact amount the RPC will mark paid (the table total is limited to the newest rows)
+      const { data: reqRows, error: reqErr } = await db.from("affiliate_commissions")
+        .select("commission_amount").eq("affiliate_id", affId).eq("status", "requested");
+      if (reqErr) return alert("Could not load request amount: " + reqErr.message);
+      const amt = (reqRows || []).reduce((s, c) => s + Number(c.commission_amount || 0), 0);
+      const utr = prompt(`Send exactly ₹${amt.toFixed(2)} (${(reqRows || []).length} rows), then enter the UPI UTR:`);
+      if (!utr) return;
+      return window.affiliateAction("pay_affiliate_request", { affiliate_id: affId, utr });
+    })();
+  }
+  if (t.hasAttribute("data-aff-reject-req")) {
+    const note = prompt("Reject reason:", "Hold — verify UPI");
+    if (note === null) return;
+    return window.affiliateAction("reject_payout_request", { affiliate_id: t.getAttribute("data-aff-reject-req"), note });
+  }
   if (t.hasAttribute("data-copy-upi")) return window.copyText(t.getAttribute("data-copy-upi") || "");
+  if (t.hasAttribute("data-copy-text")) return window.copyText(t.getAttribute("data-copy-text") || "");
   if (t.hasAttribute("data-approve")) return window.approvePayout(t.getAttribute("data-approve"));
   if (t.hasAttribute("data-reject")) return window.rejectPayout(t.getAttribute("data-reject"));
+  if (t.hasAttribute("data-approve-pay")) return window.approveManualPay(t.getAttribute("data-approve-pay"));
+  if (t.hasAttribute("data-email-pay")) return window.resendPayEmail(t.getAttribute("data-email-pay"));
+  if (t.hasAttribute("data-reject-pay")) return window.rejectManualPay(t.getAttribute("data-reject-pay"));
   if (t.hasAttribute("data-resolve")) return window.resolveFlag(t.getAttribute("data-resolve"), t.getAttribute("data-status"));
   if (t.hasAttribute("data-freeze")) return window.freezeAccount(t.getAttribute("data-freeze"));
   if (t.hasAttribute("data-unfreeze")) return window.unfreezeAccount(t.getAttribute("data-unfreeze"));
   if (t.hasAttribute("data-fail")) return window.failAccount(t.getAttribute("data-fail"));
+  if (t.hasAttribute("data-delete-acct")) return window.deleteAccount(t.getAttribute("data-delete-acct"));
+  if (t.hasAttribute("data-delete-trader")) return window.deleteTrader(t.getAttribute("data-delete-trader"));
+  if (t.hasAttribute("data-delete-pay")) return window.deletePayment(t.getAttribute("data-delete-pay"));
+  if (t.hasAttribute("data-delete-pay-bulk")) return window.deletePaymentsBulk(t.getAttribute("data-delete-pay-bulk"));
+  if (t.hasAttribute("data-promote")) return window.promoteFunded(t.getAttribute("data-promote"));
+  if (t.hasAttribute("data-save-limits")) return window.saveAccountLimits(t.getAttribute("data-save-limits"));
+  if (t.hasAttribute("data-clear-limits")) return window.clearAccountLimits(t.getAttribute("data-clear-limits"));
+  if (t.hasAttribute("data-payout-hold")) return window.setPayoutHold(t.getAttribute("data-payout-hold"), t.getAttribute("data-locked"));
+  if (t.hasAttribute("data-open-account-btn")) return openAccount(t.getAttribute("data-open-account-btn"));
+  if (t.hasAttribute("data-refresh-dossier")) return openAccount(t.getAttribute("data-refresh-dossier"));
   if (t.hasAttribute("data-open-trader")) return openTrader(t.getAttribute("data-open-trader"));
+});
+
+document.addEventListener("dblclick", (e) => {
+  if (e.target.closest("button,a,input,textarea,select,.acts")) return;
+  const acctRow = e.target.closest("tr[data-open-account]");
+  if (acctRow) {
+    e.preventDefault();
+    return openAccount(acctRow.getAttribute("data-open-account"));
+  }
+  const traderRow = e.target.closest("tr[data-open-trader-row]");
+  if (traderRow) {
+    e.preventDefault();
+    return openTrader(traderRow.getAttribute("data-open-trader-row"));
+  }
 });
 
 $("drawerBg").addEventListener("click", (e) => {

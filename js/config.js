@@ -6,12 +6,13 @@
     SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRvbWxqYWpidXF1ZGlycHdnZHJiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM4NzgyNTcsImV4cCI6MjA5OTQ1NDI1N30.o04j_EQwHNvi4Y9ORX0Bxi9eix2lj24F5k9DwHzaNLQ",
     LOT_SIZE: 65,
     TICK_SIZE: 0.05,
-    MAX_LOTS: { 1: 2, 2: 3, 3: 5 },
-    SPLIT: { 1: 70, 2: 75, 3: 80 },
-    MIN_PAYOUT: 500,
-    /** @deprecated — payouts are Monday-only (IST); kept for old UI refs */
+    MAX_LOTS: { 1: 2, 2: 3, 3: 5, 4: 10, 5: 50, 6: 100 },
+    SPLIT: { 1: 95, 2: 95, 3: 95, 4: 95, 5: 95, 6: 95 },
+    /** Min gross profit as % of initial balance before withdraw */
+    MIN_PAYOUT_PCT: 2.5,
+    /** IST weekday indices: 0=Sun … 1=Mon, 2=Tue */
+    PAYOUT_DAYS_IST: [1, 2],
     CYCLE_DAYS: 0,
-    PAYOUT_MONDAY_ONLY: true,
     PAYOUT_SLA_HOURS: 24,
     /** Active challenge levels from CMS (admin) */
     LEVELS: {},
@@ -46,6 +47,24 @@
       }
       return this._db;
     },
+    /**
+     * Trader-facing account queries MUST filter by user_id.
+     * Admins have is_admin() RLS which otherwise returns every account.
+     */
+    myAccounts(db, userId, columns = "*") {
+      if (!userId) throw new Error("userId required");
+      return db.from("accounts").select(columns).eq("user_id", userId).order("created_at", { ascending: false });
+    },
+    async assertOwnAccount(db, userId, accountId) {
+      if (!userId || !accountId) return null;
+      const { data, error } = await db.from("accounts")
+        .select("*")
+        .eq("id", accountId)
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (error) throw error;
+      return data || null;
+    },
     /** Load challenges + feature flags (admin CMS → landing/trader) */
     async loadSiteConfig() {
       try {
@@ -71,14 +90,21 @@
       levels.forEach((row) => {
         const lv = Number(row.level);
         if (!Number.isFinite(lv)) return;
+        const feeNum = Number(row.fee);
+        const resetRaw = row.reset_fee != null && row.reset_fee !== ""
+          ? Number(row.reset_fee)
+          : Math.round(feeNum / 2);
+        const resetNum = Number.isFinite(resetRaw) && resetRaw >= 0 ? resetRaw : Math.round(feeNum / 2);
         LEVELS[lv] = {
           level: lv,
           title: row.title || ("Level " + lv),
           blurb: row.blurb || "",
           size: this.inr(row.account_size),
           fee: this.inr(row.fee),
+          reset_fee: this.inr(resetNum),
           account_size: Number(row.account_size),
-          fee_num: Number(row.fee),
+          fee_num: feeNum,
+          reset_fee_num: resetNum,
           max_lots: Number(row.max_lots),
           profit_split_pct: Number(row.profit_split_pct),
           profit_target_pct: Number(row.profit_target_pct ?? 8),

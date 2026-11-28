@@ -10,10 +10,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/nav.css">
 <link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/mobile.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{
-  font-size:14.5px;line-height:1.5;overflow-x:hidden;min-height:100vh;
+  font-size:14.5px;line-height:1.5;min-height:100vh;overscroll-behavior-y:auto;
   background:
     radial-gradient(ellipse 85% 50% at 12% -12%, rgba(138,124,188,.28), transparent 52%),
     radial-gradient(ellipse 45% 30% at 95% 8%, rgba(0,200,83,.06), transparent 48%),
@@ -246,7 +247,8 @@ body{
 
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/config.js?v=9"></script>
+<script src="/js/config.js?v=10"></script>
+<script src="/js/aff-nav.js?v=1"></script>
 <script>
 const db = FN.client();
 const LOT_SIZE = FN.LOT_SIZE;
@@ -265,7 +267,7 @@ async function init(){
     $("loginGate").classList.remove("hidden");
     return;
   }
-  const { data } = await db.from("accounts").select("*").order("created_at",{ascending:false});
+  const { data } = await FN.myAccounts(db, session.user.id);
   accounts = data || [];
   $("loadingView").classList.add("hidden");
 
@@ -345,6 +347,8 @@ function renderBadges(){
     <span class="badge ${acct.status}">${acct.status}</span>
     <span class="badge phase">${acct.phase}</span>
     <span class="badge level">Level ${acct.level}</span>
+    ${acct.result_reason ? `<div class="reason" style="margin-top:10px;font-size:.82rem;color:#C9B8F0;line-height:1.45"><b>Result:</b> ${String(acct.result_reason).replace(/[<>]/g,"")}</div>` : ""}`;
+}
     <span class="badge phase">Nifty OPT</span>`;
 }
 

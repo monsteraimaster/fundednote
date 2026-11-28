@@ -12,11 +12,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/nav.css">
 <link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/mobile.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  font-size:15px;line-height:1.55;overflow-x:hidden;min-height:100vh;
+  font-size:15px;line-height:1.55;min-height:100vh;overscroll-behavior-y:auto;
   background:
     radial-gradient(ellipse 90% 55% at 15% -15%, rgba(138,124,188,.32), transparent 52%),
     radial-gradient(ellipse 50% 35% at 95% 15%, rgba(169,148,214,.12), transparent 50%),
@@ -247,6 +248,7 @@ details .a b{color:#E4E7F0}
         <button type="button" class="btn-copy" id="copyBtn">Copy email</button>
       </div>
       <p class="hint">Subject me issue type: <b>Payment</b> · <b>Login</b> · <b>Fail appeal</b> · <b>Payout</b> · <b>Other</b></p>
+      <p class="hint" style="margin-top:10px">Official Instagram: <a href="https://www.instagram.com/funded_note/" data-fn-ig rel="me noopener" style="color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px">@funded_note</a> — phone pe Instagram app open hoga</p>
     </div>
   </section>
 
@@ -258,7 +260,7 @@ details .a b{color:#E4E7F0}
 
     <details>
       <summary>Payment ho gaya, account nahi dikha</summary>
-      <div class="a">Dashboard 30–60s baad refresh karo. Phir bhi nahi → mail me <b>Razorpay payment ID</b> + registered email bhejo.</div>
+      <div class="a">UPI ke baad <b>UTR submit</b> karo — admin approve karta hai (usually 10s–few mins). Dashboard refresh karo. Phir bhi nahi → mail me <b>UTR / UPI ref</b>, checkout email, aur payment screenshot bhejo.</div>
     </details>
     <details>
       <summary>Challenge fail — appeal kaise?</summary>
@@ -266,11 +268,15 @@ details .a b{color:#E4E7F0}
     </details>
     <details>
       <summary>Payout kab request karu?</summary>
-      <div class="a">Sirf <b>Monday (IST)</b>. Flat book, min ₹500 profit. Approve ke baad UPI usually <b>24 hours</b> me.</div>
+      <div class="a">Sirf funded phase pe · <b>Monday &amp; Tuesday (IST)</b> · flat book (0 open) · min <b>2.5%</b> profit · trader share <b>95%</b>. Baaki din withdraw locked. Approve ke baad UPI usually <b>≤24 hours</b>.</div>
+    </details>
+    <details>
+      <summary>Copy / news trading — kya fail hota hai?</summary>
+      <div class="a"><b>Totally banned.</b> 3+ alag traders same instrument pe same time pe buy/sell → accounts <b>FAIL</b>. Dashboard pe exact reason dikhega. Apna trade, apna risk — group/copy/news gambling mat karo.</div>
     </details>
     <details>
       <summary>Login / Google issue</summary>
-      <div class="a">Wahi Google use karo jo checkout pe tha. Incognito try karo. Phir bhi fail → screenshot + browser name mail me.</div>
+      <div class="a">Wahi Google use karo jo checkout / UTR pe tha. Returning traders: same login — naya challenge Home pe add hota hai. Incognito try karo. Phir bhi fail → screenshot + browser name mail me.</div>
     </details>
   </section>
 
@@ -279,9 +285,14 @@ details .a b{color:#E4E7F0}
     <a href="/rules">Rulebook</a>
     <a href="/terms">Terms</a>
     <a href="/legal">Legal</a>
+    <a href="https://www.instagram.com/funded_note/" data-fn-ig rel="me noopener">Instagram</a>
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/config.js?v=11"></script>
+<script src="/js/aff-nav.js?v=1"></script>
+<script src="/js/ig.js?v=1"></script>
 <script>
 const SUPPORT_EMAIL = "support@fundednote.in";
 document.getElementById("supportEmail").textContent = SUPPORT_EMAIL;
