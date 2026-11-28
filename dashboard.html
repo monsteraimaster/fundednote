@@ -434,6 +434,21 @@ function statusClass(a){
   return "other";
 }
 
+// Mon–Fri sessions (09:15–15:30 IST) remaining until expiry, counting today if it hasn't closed yet.
+function tradingDaysLeft(expiresAt) {
+  const IST = 330 * 60000, DAY = 86400000;
+  const end = new Date(expiresAt).getTime();
+  const local = new Date(Date.now() + IST);
+  let d = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
+  if (local.getUTCHours() * 60 + local.getUTCMinutes() >= 15 * 60 + 30) d += DAY;
+  let n = 0;
+  for (let i = 0; i < 400 && d + (15 * 60 + 30) * 60000 - IST <= end; i++, d += DAY) {
+    const dow = new Date(d).getUTCDay();
+    if (dow >= 1 && dow <= 5) n++;
+  }
+  return n;
+}
+
 function renderFocus(a){
   const profit = Number(a.equity) - Number(a.initial_balance);
   const pnlPct = (profit / Number(a.initial_balance)) * 100;
@@ -499,7 +514,7 @@ function renderFocus(a){
         </div>
         <div class="bal">${inr(a.equity)}</div>
         <div class="meta">#${a.id.slice(0,8).toUpperCase()} · Started ${new Date(a.created_at).toLocaleDateString("en-IN")}
-          ${a.expires_at && !funded ? ` · ${Math.max(0, Math.ceil((new Date(a.expires_at)-Date.now())/86400000))} days left` : ""}
+          ${a.expires_at && !funded ? ` · ${tradingDaysLeft(a.expires_at)} trading days left` : ""}
         </div>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
