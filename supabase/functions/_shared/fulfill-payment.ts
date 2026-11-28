@@ -212,12 +212,17 @@ async function fulfillRow(
   }
 
   // Mark paid only after the account exists, so a failure above can be retried.
-  await supabase.from("payments").update({
+  const { error: paidErr } = await supabase.from("payments").update({
     status: "paid",
     user_id: userId,
     razorpay_order_id: ctx.orderId,
     razorpay_payment_id: ctx.paymentId || null,
   }).eq("id", existingPay.id);
+  if (paidErr) {
+    // Account exists and is linked by payment_id; a retry reuses it and marks paid.
+    console.error("mark paid failed:", paidErr);
+    return { ok: false, status: "error", redirect: `${siteUrl}/?pay=error`, message: "mark paid failed" };
+  }
   await creditAffiliate(supabase, existingPay.id);
 
   await supabase.from("audit_log").insert({
