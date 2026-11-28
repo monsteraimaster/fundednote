@@ -248,9 +248,11 @@ async function markSent(admin: SupabaseClient, sent: Issue[]): Promise<void> {
 
 async function digestHtml(admin: SupabaseClient, issues: Issue[], recovered: string[]): Promise<string> {
   const since = new Date(Date.now() - 24 * 3600000).toISOString();
-  const [pay, created, passed, failed, payReq, payPaid, active, funded] = await Promise.all([
+  const [pay, affSignups, created, passed, failed, payReq, payPaid, active, funded] = await Promise.all([
     // Sales dated by account issue time, so UPI orders approved >24h after checkout still count
     admin.from("accounts").select("payment_id").eq("phase", "challenge").not("payment_id", "is", null).gt("created_at", since),
+    // Paid affiliate signups: the affiliates row is created when the payment is approved
+    admin.from("affiliates").select("signup_payment_id").not("signup_payment_id", "is", null).gt("created_at", since),
     admin.from("audit_log").select("id", { count: "exact", head: true }).eq("event", "account_created").gt("created_at", since),
     admin.from("audit_log").select("id", { count: "exact", head: true }).eq("event", "challenge_passed_funded_created").gt("created_at", since),
     admin.from("audit_log").select("id", { count: "exact", head: true }).in("event", ["account_failed", "account_expired"]).gt("created_at", since),
@@ -259,7 +261,10 @@ async function digestHtml(admin: SupabaseClient, issues: Issue[], recovered: str
     admin.from("accounts").select("id", { count: "exact", head: true }).eq("status", "active"),
     admin.from("accounts").select("id", { count: "exact", head: true }).eq("status", "funded"),
   ]);
-  const payIds = (pay.data ?? []).map((a) => a.payment_id);
+  const payIds = [
+    ...(pay.data ?? []).map((a) => a.payment_id),
+    ...(affSignups.data ?? []).map((a) => a.signup_payment_id),
+  ];
   const { data: sold } = payIds.length
     ? await admin.from("payments").select("amount").in("id", payIds)
     : { data: [] as { amount: number }[] };
