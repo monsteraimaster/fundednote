@@ -68,11 +68,11 @@ async function collectIssues(admin: SupabaseClient, recovered: string[]): Promis
   const checkOrder = async (p: NonNullable<typeof pending>[number]) => {
     try {
       const order = await fetchRazorpay(`/orders/${encodeURIComponent(p.razorpay_order_id)}`);
-      if (!order || order.status !== "paid") continue;
+      if (!order || order.status !== "paid") return;
       const pays = await fetchRazorpay(`/orders/${encodeURIComponent(p.razorpay_order_id)}/payments`);
       const items = (pays?.items ?? []) as Array<{ id: string; status: string }>;
       const captured = items.find((x) => x.status === "captured");
-      if (!captured) continue;
+      if (!captured) return;
       const r = await fulfillPaidOrder({
         orderId: p.razorpay_order_id, paymentId: captured.id, email: "", name: "", phone: "", level: 0,
       });
