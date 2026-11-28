@@ -788,6 +788,10 @@
     get series() { return api.candleSeries; },
     get candles() { return api.candles; },
     get interval() { return api.interval; },
+    get chartType() { return api.chartType; },
+    get ha() { return api.ha; },
+    get historyState() { return { loading: api.loading, loadingOlder: api.loadingOlder, noMoreOlder: api.noMoreOlder, olderBefore: api.olderBefore }; },
+    loadOlder,
     get lastLoadAt() { return api.lastLoadAt; },
     get ready() { return !!api.chart; }
   };
