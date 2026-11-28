@@ -185,8 +185,9 @@ async function collectIssues(admin: SupabaseClient, recovered: string[]): Promis
   if (upi?.length) {
     const total = upi.reduce((s, p) => s + Number(p.amount || 0), 0);
     const oldestH = (now - new Date(upi[0].created_at).getTime()) / 3600000;
+    const sev = oldestH > 2 ? "critical" : "action";
     issues.push({
-      key: `upi_review:${istDate()}`, severity: oldestH > 2 ? "critical" : "action",
+      key: `upi_review:${istDate()}:${sev}`, severity: sev,
       title: `${upi.length} UPI payment(s) waiting for approval`,
       detail: `Total ₹${total.toLocaleString("en-IN")}, oldest ${oldestH < 1 ? Math.round(oldestH * 60) + " min" : oldestH.toFixed(1) + "h"} ago. Match the UTR in your bank app, then approve/reject in Admin → Payments. Buyers get their account only after approval.`,
     });
