@@ -60,12 +60,15 @@ Deno.serve(async (req) => {
 
     // ---- Helper: ek position close karo ----
     async function closePosition(p: any, acct: any, exitPrice: number, reason: string) {
-      const LOT = cfgOf(acct.level).lot_size;
+      const LOT = Number(cfgOf(acct.level)?.lot_size ?? 65);
       const pnl = Math.round((exitPrice - p.avg_entry) * p.lots * LOT * 100) / 100;
-      await admin.from("positions").update({
-        is_open: false, exit_price: exitPrice, realized_pnl: pnl,
+      // Atomic: skip if the trader (close-position) already closed / resized it meanwhile
+      const { data: claimed } = await admin.from("positions").update({
+        is_open: false, exit_price: exitPrice,
+        realized_pnl: Math.round(((Number(p.realized_pnl) || 0) + pnl) * 100) / 100,
         exit_reason: reason, closed_at: new Date().toISOString(),
-      }).eq("id", p.id);
+      }).eq("id", p.id).eq("is_open", true).eq("lots", p.lots).select("id");
+      if (!claimed?.length) return;
       await admin.from("orders").insert({
         account_id: p.account_id, instrument_id: p.instrument_id,
         side: "sell", order_type: "market", lots: p.lots,
@@ -157,6 +160,11 @@ Deno.serve(async (req) => {
         result_reason: reason,
       }).eq("id", acct.id);
 
+      if (passed) {
+        const { data: existingFunded } = await admin.from("accounts")
+          .select("id").eq("parent_account_id", acct.id).limit(1);
+        if (existingFunded?.length) passed = false;
+      }
       if (passed) {
         const profit = acct.balance - acct.initial_balance;
         const target = acct.initial_balance * (cfg.profit_target_pct / 100);

@@ -40,7 +40,22 @@ Deno.serve(async (req) => {
       return json({ error: `Account ${acct.status} hai — trading allowed nahi` }, 400);
     }
 
+    // Challenge window over (cron-daily may not have run yet) → no new trades
+    if (phase === "challenge" && acct.expires_at && new Date(acct.expires_at).getTime() < Date.now()) {
+      return json({ error: "Challenge period khatam ho gaya — naye trades allowed nahi" }, 400);
+    }
+
+    // Funded: payout pending ho toh trading band (warna approve pe balance reset losses mita deta)
+    if (phase === "funded") {
+      const { data: pendingPayout } = await admin.from("payouts")
+        .select("id").eq("account_id", account_id).eq("status", "requested").limit(1);
+      if (pendingPayout?.length) {
+        return json({ error: "Payout request pending hai — process hone tak naye trades allowed nahi" }, 400);
+      }
+    }
+
     const { data: cfg } = await admin.from("level_config").select("*").eq("level", acct.level).single();
+    if (!cfg) return json({ error: "Level config missing" }, 500);
     const LOT_SIZE = cfg.lot_size;
 
     // ---- 3. Market hours check (IST) ----
@@ -65,7 +80,11 @@ Deno.serve(async (req) => {
     // ============ RULE ENGINE (entry rules) ============
     const nLots = Math.floor(Number(lots));
     const sl = Number(sl_price);
-    const tgt = target_price ? Number(target_price) : null;
+    const tgtRaw = target_price != null && target_price !== "" ? Number(target_price) : null;
+    if (tgtRaw !== null && !(Number.isFinite(tgtRaw) && tgtRaw >= 0)) {
+      return json({ error: "Target price invalid hai" }, 400);
+    }
+    const tgt = tgtRaw ? tgtRaw : null;
 
     // R1: Lots valid + max lots
     if (!nLots || nLots < 1) return json({ error: "Lots kam se kam 1 hona chahiye" }, 400);
@@ -111,17 +130,23 @@ Deno.serve(async (req) => {
     // ---- 5. Fill with slippage simulation (+0.05%) ----
     const fillPrice = Math.round(ltp * 1.0005 * 20) / 20; // 0.05 tick round
 
-    const { data: order } = await admin.from("orders").insert({
+    const { data: order, error: orderErr } = await admin.from("orders").insert({
       account_id, instrument_id, side: "buy", order_type: "market",
       lots: nLots, sl_price: slPrice, target_price: tgt,
       status: "filled", fill_price: fillPrice, market_ltp_at_fill: ltp,
       filled_at: new Date().toISOString(),
     }).select("id").single();
 
-    const { data: pos } = await admin.from("positions").insert({
+    if (orderErr || !order) return json({ error: "Order save fail: " + (orderErr?.message || "unknown") }, 500);
+
+    const { data: pos, error: posErr } = await admin.from("positions").insert({
       account_id, instrument_id, lots: nLots,
       avg_entry: fillPrice, sl_price: slPrice, target_price: tgt, is_open: true,
     }).select("id").single();
+    if (posErr || !pos) {
+      await admin.from("orders").delete().eq("id", order.id);
+      return json({ error: "Position create fail: " + (posErr?.message || "unknown") }, 500);
+    }
 
     // ---- 6. Daily stats (trading day counting) ----
     const { data: ds } = await admin.from("daily_stats")

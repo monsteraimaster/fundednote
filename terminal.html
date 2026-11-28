@@ -600,9 +600,9 @@ table.chain{width:100%;border-collapse:collapse;font-size:.78rem}
 <script src="/js/config.js?v=6"></script>
 <script>
 const db = FN.client();
-const LOT_SIZE = FN.LOT_SIZE;
+// Per-level lot size; re-read after site config + account load (CMS can change it)
+let LOT_SIZE = FN.LOT_SIZE;
 const TICK_SIZE = FN.TICK_SIZE;
-const MAX_LOTS = FN.MAX_LOTS;
 const $ = id => document.getElementById(id);
 const inr = FN.inr;
 
@@ -694,6 +694,7 @@ let activeLotPct = null; // only one pill highlighted — null = manual edit
 
 function maxLots() {
   const lvl = Number(acct?.level);
+  const MAX_LOTS = FN.MAX_LOTS || {};
   if (Number.isFinite(lvl) && MAX_LOTS[lvl] != null) return Number(MAX_LOTS[lvl]);
   if (acct?.level != null && MAX_LOTS[acct.level] != null) return Number(MAX_LOTS[acct.level]);
   return 2;
@@ -2190,7 +2191,7 @@ async function init() {
       .order("created_at", { ascending: false });
     data = (res.data || []).filter(a => {
       const st = String(a.status || "").toLowerCase();
-      return !["failed", "disqualified", "banned", "expired"].includes(st);
+      return !["failed", "disqualified", "banned", "expired", "frozen", "passed"].includes(st);
     });
   }
   if (!data?.length) {
@@ -2199,10 +2200,13 @@ async function init() {
   }
   acct = data[0];
   const st = String(acct.status || "").toLowerCase();
-  if (["failed", "disqualified", "banned", "expired"].includes(st)) {
+  if (["failed", "disqualified", "banned", "expired", "frozen", "passed"].includes(st)) {
     document.body.innerHTML = `<div class="blocked"><h2>Account ${acct.status}</h2><a href="/dashboard">← Dashboard</a></div>`;
     return;
   }
+  LOT_SIZE = Number(FN.LEVELS?.[acct.level]?.lot_size) || FN.LOT_SIZE;
+  $("lotSizeEl").textContent = String(LOT_SIZE);
+  $("lotHint").textContent = String(LOT_SIZE);
 
   const tradeHref = "/terminal?acct=" + encodeURIComponent(acct.id);
   const nt = $("navTrade");

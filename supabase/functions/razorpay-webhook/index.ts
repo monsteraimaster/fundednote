@@ -5,6 +5,7 @@
 // ============================================================
 
 import {
+  fetchRazorpay,
   fulfillPaidOrder,
   hmacSha256Hex,
   timingSafeEqual,
@@ -54,6 +55,17 @@ Deno.serve(async (req) => {
       return new Response("missing order", { status: 200 });
     }
 
+    if (!webhookSecret) {
+      // Unsigned webhook: confirm with Razorpay that this payment is really captured for this order.
+      const verified = paymentId
+        ? await fetchRazorpay(`/payments/${encodeURIComponent(paymentId)}`).catch(() => null)
+        : null;
+      if (!verified || verified.status !== "captured" || String(verified.order_id || "") !== orderId) {
+        console.error("Unsigned webhook could not be verified with Razorpay API", orderId, paymentId);
+        return new Response("unverified", { status: 400 });
+      }
+    }
+
     const result = await fulfillPaidOrder({
       orderId,
       paymentId,
@@ -64,6 +76,10 @@ Deno.serve(async (req) => {
     });
 
     console.log("razorpay-webhook fulfill", result.status, orderId);
+    // Non-2xx makes Razorpay retry transient failures (user/account create errors).
+    if (!result.ok && result.status === "error") {
+      return new Response("fulfill failed", { status: 500 });
+    }
     return new Response("ok", { status: 200 });
   } catch (e) {
     console.error("razorpay-webhook error:", e);

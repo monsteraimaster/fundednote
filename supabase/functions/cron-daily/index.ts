@@ -56,15 +56,28 @@ Deno.serve(async (req) => {
             && (acct.best_day_profit ?? 0) <= profit * (cfg.consistency_max_day_pct / 100)) {
           update.status = "passed";
           update.result_reason = `PASS ✅ Profit ₹${profit.toFixed(0)} >= target ₹${target.toFixed(0)}, ${acct.trading_days} trading days, consistency OK`;
-          // Funded account auto-create
-          await admin.from("accounts").insert({
-            user_id: acct.user_id, level: acct.level, phase: "funded", status: "funded",
-            initial_balance: acct.initial_balance, balance: acct.initial_balance,
-            equity: acct.initial_balance, day_start_equity: acct.initial_balance,
-            parent_account_id: acct.id,
-          });
-          await admin.from("audit_log").insert({ account_id: acct.id, event: "challenge_passed_funded_created", detail: { profit, target } });
+          // Funded account auto-create (once)
+          const { data: existingFunded } = await admin.from("accounts")
+            .select("id").eq("parent_account_id", acct.id).limit(1);
+          if (!existingFunded?.length) {
+            await admin.from("accounts").insert({
+              user_id: acct.user_id, level: acct.level, phase: "funded", status: "funded",
+              initial_balance: acct.initial_balance, balance: acct.initial_balance,
+              equity: acct.initial_balance, day_start_equity: acct.initial_balance,
+              parent_account_id: acct.id,
+            });
+            await admin.from("audit_log").insert({ account_id: acct.id, event: "challenge_passed_funded_created", detail: { profit, target } });
+          }
           results.push(`${acct.id.slice(0,8)}: PASSED 🎉`);
+        }
+
+        // ---- 4. Expired but pass conditions (days / consistency) not met → FAIL ----
+        // Warna target-hit-but-not-passed challenge hamesha "active" reh jata.
+        if (!update.status && expired) {
+          update.status = "failed";
+          update.result_reason = `Challenge expired: target hit but pass conditions not met (trading days ${acct.trading_days}/${cfg.min_trading_days} or consistency)`;
+          await admin.from("audit_log").insert({ account_id: acct.id, event: "account_expired", detail: { profit, target, trading_days: acct.trading_days } });
+          results.push(`${acct.id.slice(0,8)}: expired (conditions)`);
         }
       }
 

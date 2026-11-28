@@ -55,19 +55,21 @@ Deno.serve(async (req) => {
 
     // ---- P&L (closed slice only) ----
     const pnl = Math.round((exitPrice - pos.avg_entry) * closeLots * LOT_SIZE * 100) / 100;
-    const newBalance = acct.balance + pnl;
+    let newBalance = Number(acct.balance) + pnl;
+    const totalRealized = Math.round(((Number(pos.realized_pnl) || 0) + pnl) * 100) / 100;
 
-    // ---- Position close / reduce + sell order record ----
-    if (isPartial) {
-      await admin.from("positions").update({
-        lots: Number(pos.lots) - closeLots,
-      }).eq("id", position_id);
-    } else {
-      await admin.from("positions").update({
-        is_open: false, exit_price: exitPrice, realized_pnl: pnl,
-        exit_reason: reason || "manual", closed_at: new Date().toISOString(),
-      }).eq("id", position_id);
-    }
+    // ---- Position close / reduce (atomic: only if still open with same lots) ----
+    // Prevents double P&L credit from double-clicks or a concurrent cron-monitor close.
+    const { data: claimed, error: claimErr } = await admin.from("positions").update(
+      isPartial
+        ? { lots: Number(pos.lots) - closeLots, realized_pnl: totalRealized }
+        : {
+          is_open: false, exit_price: exitPrice, realized_pnl: totalRealized,
+          exit_reason: reason || "manual", closed_at: new Date().toISOString(),
+        },
+    ).eq("id", position_id).eq("is_open", true).eq("lots", pos.lots).select("id");
+    if (claimErr) return json({ error: "Position update fail: " + claimErr.message }, 500);
+    if (!claimed?.length) return json({ error: "Position already closed / modified — refresh karo" }, 409);
 
     await admin.from("orders").insert({
       account_id: pos.account_id, instrument_id: pos.instrument_id,
@@ -117,7 +119,11 @@ Deno.serve(async (req) => {
     const profit = newBalance - acct.initial_balance;
     const target = acct.initial_balance * (cfg.profit_target_pct / 100);
     let passed = false;
-    if (acct.phase === "challenge" && status === "active" && profit >= target) {
+    const { count: stillOpenCount } = await admin.from("positions")
+      .select("id", { count: "exact", head: true })
+      .eq("account_id", pos.account_id).eq("is_open", true);
+    // Pass only when flat — otherwise remaining positions would be orphaned on a passed account.
+    if (acct.phase === "challenge" && status === "active" && profit >= target && !stillOpenCount) {
       // Trading days + consistency
       const tradingDaysOk = acct.trading_days >= cfg.min_trading_days;
       const consistencyOk = bestDay <= profit * (cfg.consistency_max_day_pct / 100) || profit <= 0;
@@ -128,12 +134,44 @@ Deno.serve(async (req) => {
       // warna active rehta hai — aur din trade karne padenge
     }
 
+    // ---- Rule breach pe baaki open positions bhi band karo (P&L balance mein add) ----
+    if (status === "failed") {
+      const { data: others } = await admin.from("positions")
+        .select("id, instrument_id, avg_entry, lots, realized_pnl").eq("account_id", pos.account_id).eq("is_open", true);
+      for (const o of others ?? []) {
+        const { data: opx } = await admin.from("live_prices").select("ltp").eq("instrument_id", o.instrument_id).maybeSingle();
+        const oExit = Number(opx?.ltp ?? o.avg_entry);
+        const oPnl = Math.round((oExit - o.avg_entry) * o.lots * LOT_SIZE * 100) / 100;
+        const { data: oc } = await admin.from("positions").update({
+          is_open: false, exit_price: oExit,
+          realized_pnl: Math.round(((Number(o.realized_pnl) || 0) + oPnl) * 100) / 100,
+          exit_reason: "rule_breach", closed_at: new Date().toISOString(),
+        }).eq("id", o.id).eq("is_open", true).select("id");
+        if (!oc?.length) continue;
+        newBalance = Math.round((newBalance + oPnl) * 100) / 100;
+        await admin.from("orders").insert({
+          account_id: pos.account_id, instrument_id: o.instrument_id,
+          side: "sell", order_type: "market", lots: o.lots,
+          status: "filled", fill_price: oExit, market_ltp_at_fill: oExit,
+          filled_at: new Date().toISOString(),
+        });
+      }
+      await admin.from("audit_log").insert({
+        account_id: pos.account_id, event: "account_failed", detail: { reason: resultReason },
+      });
+    }
+
     await admin.from("accounts").update({
       balance: newBalance, equity: newBalance,
       best_day_profit: bestDay, status, result_reason: resultReason,
     }).eq("id", pos.account_id);
 
-    // ---- PASS → Funded account auto-create 🎉 ----
+    // ---- PASS → Funded account auto-create 🎉 (once — skip if a funded child already exists) ----
+    if (passed) {
+      const { data: existingFunded } = await admin.from("accounts")
+        .select("id").eq("parent_account_id", acct.id).limit(1);
+      if (existingFunded?.length) passed = false;
+    }
     if (passed) {
       await admin.from("accounts").insert({
         user_id: acct.user_id, level: acct.level, phase: "funded", status: "funded",
@@ -144,24 +182,6 @@ Deno.serve(async (req) => {
       await admin.from("audit_log").insert({
         account_id: pos.account_id, event: "challenge_passed_funded_created",
         detail: { profit, target, trading_days: acct.trading_days },
-      });
-    }
-
-    // ---- Rule breach pe baaki open positions bhi band karo ----
-    if (status === "failed") {
-      const { data: others } = await admin.from("positions")
-        .select("id, instrument_id, avg_entry, lots").eq("account_id", pos.account_id).eq("is_open", true);
-      for (const o of others ?? []) {
-        const { data: opx } = await admin.from("live_prices").select("ltp").eq("instrument_id", o.instrument_id).single();
-        const oExit = Number(opx?.ltp ?? o.avg_entry);
-        const oPnl = (oExit - o.avg_entry) * o.lots * LOT_SIZE;
-        await admin.from("positions").update({
-          is_open: false, exit_price: oExit, realized_pnl: oPnl,
-          exit_reason: "rule_breach", closed_at: new Date().toISOString(),
-        }).eq("id", o.id);
-      }
-      await admin.from("audit_log").insert({
-        account_id: pos.account_id, event: "account_failed", detail: { reason: resultReason },
       });
     }
 

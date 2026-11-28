@@ -425,7 +425,6 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/config.js?v=9"></script>
 <script>
-const SPLIT = FN.SPLIT;
 const MIN_PROFIT = FN.MIN_PAYOUT;
 
 function isMondayIST() {
@@ -579,8 +578,9 @@ window.selectAcct = async (id) => {
 };
 
 function runChecks(){
-  const profit = Number(selected.equity) - Number(selected.initial_balance);
-  const split = SPLIT[selected.level] || 70;
+  // Server (request-payout) uses realized balance, not equity
+  const profit = Number(selected.balance) - Number(selected.initial_balance);
+  const split = (FN.SPLIT || {})[selected.level] || 70;
   const mondayOk = isMondayIST();
 
   const items = [
