@@ -55,30 +55,15 @@ Deno.serve(async (req) => {
 
     // ---- P&L (closed slice only) ----
     const pnl = Math.round((exitPrice - pos.avg_entry) * closeLots * LOT_SIZE * 100) / 100;
-    const totalRealized = Math.round(((Number(pos.realized_pnl) || 0) + pnl) * 100) / 100;
 
-    // ---- Position close / reduce (atomic: only if still open with same lots) ----
-    // Prevents double P&L credit from double-clicks or a concurrent cron-monitor close.
-    const { data: claimed, error: claimErr } = await admin.from("positions").update(
-      isPartial
-        ? { lots: Number(pos.lots) - closeLots, realized_pnl: totalRealized }
-        : {
-          is_open: false, exit_price: exitPrice, realized_pnl: totalRealized,
-          exit_reason: reason || "manual", closed_at: new Date().toISOString(),
-        },
-    ).eq("id", position_id).eq("is_open", true).eq("lots", pos.lots).select("id");
-    if (claimErr) return json({ error: "Position update fail: " + claimErr.message }, 500);
-    if (!claimed?.length) return json({ error: "Position already closed / modified — refresh karo" }, 409);
-
-    // Atomic balance credit (cron-monitor may be crediting the same account concurrently)
-    const { data: nb, error: balErr } = await admin.rpc("add_account_balance", { p_account_id: pos.account_id, p_delta: pnl });
-    if (balErr || nb == null) {
-      await admin.from("positions").update({
-        is_open: true, lots: pos.lots, realized_pnl: pos.realized_pnl ?? null,
-        exit_price: null, exit_reason: null, closed_at: null,
-      }).eq("id", position_id);
-      return json({ error: "Balance update fail, dobara try karo" }, 500);
-    }
+    // ---- Close/reduce position + credit balance in one DB transaction ----
+    // Returns null if the position was already closed/resized (double click, concurrent cron-monitor).
+    const { data: nb, error: closeErr } = await admin.rpc("close_position_atomic", {
+      p_position_id: position_id, p_expected_lots: Number(pos.lots), p_close_lots: closeLots,
+      p_exit_price: exitPrice, p_pnl: pnl, p_reason: reason || "manual",
+    });
+    if (closeErr) return json({ error: "Position close fail: " + closeErr.message }, 500);
+    if (nb == null) return json({ error: "Position already closed / modified — refresh karo" }, 409);
     let newBalance = Number(nb);
 
     await admin.from("orders").insert({
@@ -152,14 +137,12 @@ Deno.serve(async (req) => {
         const { data: opx } = await admin.from("live_prices").select("ltp").eq("instrument_id", o.instrument_id).maybeSingle();
         const oExit = Number(opx?.ltp ?? o.avg_entry);
         const oPnl = Math.round((oExit - o.avg_entry) * o.lots * LOT_SIZE * 100) / 100;
-        const { data: oc } = await admin.from("positions").update({
-          is_open: false, exit_price: oExit,
-          realized_pnl: Math.round(((Number(o.realized_pnl) || 0) + oPnl) * 100) / 100,
-          exit_reason: "rule_breach", closed_at: new Date().toISOString(),
-        }).eq("id", o.id).eq("is_open", true).select("id");
-        if (!oc?.length) continue;
-        const { data: ob } = await admin.rpc("add_account_balance", { p_account_id: pos.account_id, p_delta: oPnl });
-        if (ob != null) newBalance = Number(ob);
+        const { data: ob, error: obErr } = await admin.rpc("close_position_atomic", {
+          p_position_id: o.id, p_expected_lots: Number(o.lots), p_close_lots: Number(o.lots),
+          p_exit_price: oExit, p_pnl: oPnl, p_reason: "rule_breach",
+        });
+        if (obErr || ob == null) continue;
+        newBalance = Number(ob);
         await admin.from("orders").insert({
           account_id: pos.account_id, instrument_id: o.instrument_id,
           side: "sell", order_type: "market", lots: o.lots,

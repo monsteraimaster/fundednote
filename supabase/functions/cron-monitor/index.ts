@@ -62,22 +62,13 @@ Deno.serve(async (req) => {
     async function closePosition(p: any, acct: any, exitPrice: number, reason: string) {
       const LOT = Number(cfgOf(acct.level)?.lot_size ?? 65);
       const pnl = Math.round((exitPrice - p.avg_entry) * p.lots * LOT * 100) / 100;
-      // Atomic: skip if the trader (close-position) already closed / resized it meanwhile
-      const { data: claimed } = await admin.from("positions").update({
-        is_open: false, exit_price: exitPrice,
-        realized_pnl: Math.round(((Number(p.realized_pnl) || 0) + pnl) * 100) / 100,
-        exit_reason: reason, closed_at: new Date().toISOString(),
-      }).eq("id", p.id).eq("is_open", true).eq("lots", p.lots).select("id");
-      if (!claimed?.length) return;
-      // Atomic DB increment — never write a balance computed from a stale snapshot.
-      const { data: nb, error: balErr } = await admin.rpc("add_account_balance", { p_account_id: acct.id, p_delta: pnl });
-      if (balErr || nb == null) {
-        console.error("balance credit failed, reopening position", p.id, balErr);
-        await admin.from("positions").update({
-          is_open: true, exit_price: null, realized_pnl: p.realized_pnl ?? null, exit_reason: null, closed_at: null,
-        }).eq("id", p.id);
-        return;
-      }
+      // One DB transaction: close + credit. null → trader (close-position) already closed/resized it.
+      const { data: nb, error: closeErr } = await admin.rpc("close_position_atomic", {
+        p_position_id: p.id, p_expected_lots: Number(p.lots), p_close_lots: Number(p.lots),
+        p_exit_price: exitPrice, p_pnl: pnl, p_reason: reason,
+      });
+      if (closeErr) console.error("close_position_atomic failed", p.id, closeErr);
+      if (closeErr || nb == null) return;
       acct.balance = Number(nb);
       await admin.from("orders").insert({
         account_id: p.account_id, instrument_id: p.instrument_id,
