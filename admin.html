@@ -3117,9 +3117,17 @@ document.addEventListener("click", async (e) => {
     return window.affiliateAction("pay_commission", { commission_id: t.getAttribute("data-aff-pay-comm"), utr });
   }
   if (t.hasAttribute("data-aff-pay-req")) {
-    const utr = prompt("UPI UTR sent for this withdraw request:");
-    if (!utr) return;
-    return window.affiliateAction("pay_affiliate_request", { affiliate_id: t.getAttribute("data-aff-pay-req"), utr });
+    const affId = t.getAttribute("data-aff-pay-req");
+    return (async () => {
+      // Exact amount the RPC will mark paid (the table total is limited to the newest rows)
+      const { data: reqRows, error: reqErr } = await db.from("affiliate_commissions")
+        .select("commission_amount").eq("affiliate_id", affId).eq("status", "requested");
+      if (reqErr) return alert("Could not load request amount: " + reqErr.message);
+      const amt = (reqRows || []).reduce((s, c) => s + Number(c.commission_amount || 0), 0);
+      const utr = prompt(`Send exactly ₹${amt.toFixed(2)} (${(reqRows || []).length} rows), then enter the UPI UTR:`);
+      if (!utr) return;
+      return window.affiliateAction("pay_affiliate_request", { affiliate_id: affId, utr });
+    })();
   }
   if (t.hasAttribute("data-aff-reject-req")) {
     const note = prompt("Reject reason:", "Hold — verify UPI");
