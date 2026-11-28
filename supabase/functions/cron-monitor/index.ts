@@ -68,7 +68,12 @@ Deno.serve(async (req) => {
         realized_pnl: Math.round(((Number(p.realized_pnl) || 0) + pnl) * 100) / 100,
         exit_reason: reason, closed_at: new Date().toISOString(),
       }).eq("id", p.id).eq("is_open", true).eq("lots", p.lots).select("id");
+      // Balance may have moved (close-position) since the snapshot — always work from the DB value.
+      const { data: fresh } = await admin.from("accounts").select("balance").eq("id", acct.id).single();
+      if (fresh) acct.balance = Number(fresh.balance);
       if (!claimed?.length) return;
+      acct.balance = Math.round((acct.balance + pnl) * 100) / 100;
+      await admin.from("accounts").update({ balance: acct.balance }).eq("id", acct.id);
       await admin.from("orders").insert({
         account_id: p.account_id, instrument_id: p.instrument_id,
         side: "sell", order_type: "market", lots: p.lots,
@@ -80,7 +85,6 @@ Deno.serve(async (req) => {
         .select("*").eq("account_id", p.account_id).eq("trade_date", dateStr).maybeSingle();
       if (ds) await admin.from("daily_stats").update({ day_pnl: (ds.day_pnl ?? 0) + pnl }).eq("account_id", p.account_id).eq("trade_date", dateStr);
       else await admin.from("daily_stats").insert({ account_id: p.account_id, trade_date: dateStr, day_pnl: pnl, trades_count: 0 });
-      acct.balance += pnl; // local update for subsequent checks
       closed.push(`${p.id.slice(0,8)}:${reason}:${pnl}`);
       await admin.from("audit_log").insert({ account_id: p.account_id, event: "auto_close", detail: { position: p.id, exit: exitPrice, pnl, reason } });
     }
@@ -99,6 +103,9 @@ Deno.serve(async (req) => {
     // ---- 4. Account-level checks (equity, daily loss, drawdown, pass) ----
     for (const acct of accounts ?? []) {
       const cfg = cfgOf(acct.level); if (!cfg) continue;
+      // closePosition persists balance immediately, so re-read to avoid overwriting a concurrent close-position.
+      const { data: freshAcct } = await admin.from("accounts").select("balance").eq("id", acct.id).single();
+      if (freshAcct) acct.balance = Number(freshAcct.balance);
       const LOT = cfg.lot_size;
       const { data: stillOpen } = await admin.from("positions")
         .select("*").eq("account_id", acct.id).eq("is_open", true);
