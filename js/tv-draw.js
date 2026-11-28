@@ -235,11 +235,14 @@
       if (it.type === "fib") {
         const W = paneWidth();
         const x0 = Math.min(a.x, b.x) - 4, x1 = Math.max(Math.max(a.x, b.x), W - 90) + 4;
+        if (p.x < x0 || p.x > x1) continue;
+        const inAnchors = p.x <= Math.max(a.x, b.x) + 4 && p.y >= Math.min(a.y, b.y) - 4 && p.y <= Math.max(a.y, b.y) + 4;
+        // Past the anchors only the level lines themselves are clickable.
         const onLevel = FIB.some(lv => {
           const y = F().series.priceToCoordinate(it.b.p + (it.a.p - it.b.p) * lv);
           return y != null && Math.abs(p.y - y) < 6;
         });
-        if (p.x >= x0 && p.x <= x1 && (onLevel || (p.y >= Math.min(a.y, b.y) - 4 && p.y <= Math.max(a.y, b.y) + 4))) return it;
+        if (inAnchors || onLevel) return it;
         continue;
       }
       if (it.type === "rect" || it.type === "measure") {
