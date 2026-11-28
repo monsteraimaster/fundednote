@@ -31,8 +31,12 @@
     ha: [],
     candles: [],
     interval: 5,
-    historyDays: 20,
+    historyDays: 90,
     loading: false,
+    loadingOlder: false,
+    noMoreOlder: false,
+    olderBefore: 0,
+    olderEmpty: 0,
     lastLoadAt: 0,
     showVol: true,
     showAtm: true,
@@ -99,10 +103,9 @@
 
   function historyDaysForInterval(mins) {
     const m = Number(mins) || 5;
-    if (m <= 1) return 7;   // ~1 week of 1m
-    if (m <= 5) return 20;  // ~1 month of 5m sessions
-    if (m <= 15) return 40;
-    return 60;              // Dhan allows up to 90 days / request
+    if (m >= 1440) return 1500; // daily: ~6 years
+    if (m <= 1) return 15;      // 1m is heavy; older loads on scroll-back
+    return 90;                  // Dhan intraday max per request
   }
 
   function bucketTime(tsSec, mins) {
@@ -119,6 +122,7 @@
       if (!Number.isFinite(t)) continue;
       if (t > 1e12) t = Math.floor(t / 1000);
       t = toChartTime(t);
+      if (api.interval >= 1440) t = bucketTime(t, 1440);
       if (t <= prev) continue;
       prev = t;
       const o = +Number(r.open).toFixed(2);
@@ -489,20 +493,20 @@
     });
   }
 
-  function setData(rows) {
+  function setData(rows, { fit = true } = {}) {
     api.candles = rows;
     if (!api.candleSeries) return;
     setMainData();
     applyOverlays();
     updateOhlc();
-    try { api.chart.timeScale().fitContent(); } catch (_) {}
+    if (fit) { try { api.chart.timeScale().fitContent(); } catch (_) {} }
   }
 
-  async function fetchCandles(daysOverride) {
+  async function fetchCandles(daysOverride, beforeUtcSec) {
     const days = daysOverride ?? api.historyDays ?? historyDaysForInterval(api.interval);
-    const { data, error } = await global.db.functions.invoke("get-candles", {
-      body: { kind: "index", interval: api.interval, days }
-    });
+    const body = { kind: "index", interval: api.interval, days };
+    if (beforeUtcSec) body.before = beforeUtcSec;
+    const { data, error } = await global.db.functions.invoke("get-candles", { body });
     if (error || data?.error) {
       console.warn("get-candles", error || data?.error);
       return [];
@@ -515,9 +519,20 @@
     setStatus("Dhan candles loading…");
     api.loading = true;
     try {
+      const iv = api.interval;
       let rows = await fetchCandles();
+      if (iv !== api.interval) return false;
       if (!rows.length && global.lastSpot != null) rows = buildFallback(global.lastSpot);
-      setData(rows);
+      // Periodic refresh: keep scroll-back history and the user's view.
+      const keep = rows.length && api.candles.length && api.loadedInterval === iv;
+      if (keep) {
+        const older = api.candles.filter(c => c.time < rows[0].time);
+        setData(older.concat(rows), { fit: false });
+      } else {
+        setData(rows);
+        api.loadedInterval = iv;
+        api.olderBefore = rows.length ? rows[0].time - IST_SEC : 0;
+      }
       if (rows.length) {
         setStatus(null);
         api.lastLoadAt = Date.now();
@@ -539,6 +554,35 @@
     }
   }
 
+  async function loadOlder() {
+    if (api.loadingOlder || api.noMoreOlder || api.loading || !api.candles.length || !api.olderBefore) return;
+    api.loadingOlder = true;
+    const iv = api.interval, first = api.candles[0].time;
+    const days = historyDaysForInterval(iv);
+    const before = Math.min(api.olderBefore, first - IST_SEC);
+    try {
+      const rows = await fetchCandles(days, before);
+      if (iv !== api.interval || !api.candles.length || api.candles[0].time !== first) return;
+      const older = rows.filter(r => r.time < first);
+      if (!older.length) {
+        // Gap (holidays / feed limit): step further back, give up after a few empty windows.
+        api.olderBefore = before - days * 86400;
+        if (++api.olderEmpty >= 3) api.noMoreOlder = true;
+        return;
+      }
+      api.olderEmpty = 0;
+      api.olderBefore = older[0].time - IST_SEC;
+      const ts = api.chart.timeScale();
+      const range = ts.getVisibleLogicalRange();
+      setData(older.concat(api.candles), { fit: false });
+      if (range) ts.setVisibleLogicalRange({ from: range.from + older.length, to: range.to + older.length });
+    } catch (e) {
+      console.warn("older candles", e);
+    } finally {
+      api.loadingOlder = false;
+    }
+  }
+
   function pushPrice(price, tsMs) {
     if (!api.candleSeries || price == null || !Number.isFinite(price)) return;
     const px = +Number(price).toFixed(2);
@@ -549,7 +593,7 @@
       bar = { time, open: px, high: px, low: px, close: px, volume: 0 };
       api.candles.push(bar);
       // Keep ~1 month of 5m bars (or more for higher TF)
-      const maxBars = api.interval <= 1 ? 2500 : api.interval <= 5 ? 2200 : 1800;
+      const maxBars = 60000;
       if (api.candles.length > maxBars) {
         api.candles.splice(0, api.candles.length - maxBars);
         if (api.chartType === "ha") { setMainData(); }
@@ -708,6 +752,10 @@
       api.chart.applyOptions({ width: host.clientWidth, height: host.clientHeight });
     });
 
+    api.chart.timeScale().subscribeVisibleLogicalRangeChange(r => {
+      if (r && r.from < 30) loadOlder();
+    });
+
     api.historyDays = historyDaysForInterval(api.interval);
     reload();
   }
@@ -716,6 +764,11 @@
     api.interval = Number(mins) || 5;
     api.historyDays = historyDaysForInterval(api.interval);
     api.candles = [];
+    api.loadedInterval = null;
+    api.noMoreOlder = false;
+    api.olderEmpty = 0;
+    api.olderBefore = 0;
+    try { api.chart?.applyOptions({ timeScale: { timeVisible: api.interval < 1440 } }); } catch (_) {}
     await reload();
   }
 

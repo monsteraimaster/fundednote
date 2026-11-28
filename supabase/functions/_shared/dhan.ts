@@ -197,6 +197,27 @@ export async function fetchIntraday(opts: {
   return packCandles(raw as Parameters<typeof packCandles>[0]);
 }
 
+/** Daily candles (Dhan /charts/historical). Dates are YYYY-MM-DD; toDate is exclusive. */
+export async function fetchHistorical(opts: {
+  securityId: string;
+  exchangeSegment: string;
+  instrument: string;
+  fromDate: string;
+  toDate: string;
+  oi?: boolean;
+}) {
+  const raw = await dhanPost("/charts/historical", {
+    securityId: String(opts.securityId),
+    exchangeSegment: opts.exchangeSegment,
+    instrument: opts.instrument,
+    expiryCode: 0,
+    oi: !!opts.oi,
+    fromDate: opts.fromDate,
+    toDate: opts.toDate,
+  });
+  return packCandles(raw as Parameters<typeof packCandles>[0]);
+}
+
 export async function fetchExpiryList(): Promise<string[]> {
   const data = await dhanPost("/optionchain/expirylist", {
     UnderlyingScrip: 13,

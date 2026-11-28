@@ -3,22 +3,25 @@
  * Secrets: DHAN_ACCESS_TOKEN (required), DHAN_CLIENT_ID (optional)
  *
  * Body:
- *  { kind?: "index"|"option", interval?: 1|5|15|25|60,
+ *  { kind?: "index"|"option", interval?: 1|5|15|25|60|1440 (1440 = daily),
  *    securityId?: string, strike?: number, type?: "CE"|"PE", expiry?: string,
- *    days?: number }
+ *    days?: number (intraday max 90 per Dhan request, daily max 3650),
+ *    before?: number (unix sec; return candles strictly older, for scroll-back paging) }
  */
 import {
   corsHeaders,
-  daysAgoIst,
   fetchExpiryList,
+  fetchHistorical,
   fetchIntraday,
   fetchOptionChain,
+  istDateOnly,
   istStamp,
   json,
   NIFTY,
 } from "../_shared/dhan.ts";
 
-const ALLOWED = new Set([1, 5, 15, 25, 60]);
+const ALLOWED = new Set([1, 5, 15, 25, 60, 1440]);
+const DAY_MS = 86400000;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -30,10 +33,20 @@ Deno.serve(async (req) => {
     const kind = kindRaw === "option" ? "option" : "index";
     let interval = Number(body.interval) || 5;
     if (!ALLOWED.has(interval)) interval = 5;
-    const days = Math.min(30, Math.max(1, Number(body.days) || (interval >= 60 ? 12 : 5)));
+    const daily = interval === 1440;
+    const days = Math.min(
+      daily ? 3650 : 90,
+      Math.max(1, Number(body.days) || (daily ? 1000 : interval >= 60 ? 12 : 5)),
+    );
+    const beforeSec = Number(body.before);
+    const paging = Number.isFinite(beforeSec) && beforeSec > 0 && beforeSec * 1000 < Date.now();
+    const endMs = paging ? beforeSec * 1000 : Date.now();
+    const startDay = istDateOnly(new Date(endMs - days * DAY_MS));
 
-    const fromDate = `${daysAgoIst(days)} 09:15:00`;
-    const toDate = istStamp();
+    const fromDate = daily ? startDay : `${startDay} 09:15:00`;
+    const toDate = daily
+      ? istDateOnly(new Date(paging ? endMs : endMs + DAY_MS))
+      : istStamp(new Date(paging ? endMs - 1000 : endMs));
 
     let securityId = body.securityId ? String(body.securityId) : "";
     let exchangeSegment = NIFTY.exchangeSegment;
@@ -55,15 +68,18 @@ Deno.serve(async (req) => {
       securityId = securityId || NIFTY.securityId;
     }
 
-    const candles = await fetchIntraday({
-      securityId,
-      exchangeSegment,
-      instrument,
-      interval,
-      fromDate,
-      toDate,
-      oi: kind === "option",
-    });
+    const candles = daily
+      ? await fetchHistorical({ securityId, exchangeSegment, instrument, fromDate, toDate, oi: kind === "option" })
+      : await fetchIntraday({
+        securityId,
+        exchangeSegment,
+        instrument,
+        interval,
+        fromDate,
+        toDate,
+        oi: kind === "option",
+      });
+    const older = paging ? candles.filter((c) => c.time < beforeSec) : candles;
 
     return json(req, {
       source: "dhan",
@@ -73,8 +89,8 @@ Deno.serve(async (req) => {
       label,
       fromDate,
       toDate,
-      candles,
-      count: candles.length,
+      candles: older,
+      count: older.length,
       ...meta,
     });
   } catch (e) {
