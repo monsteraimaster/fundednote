@@ -36,9 +36,23 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .app-nav .nav-btn{padding:0 10px;height:30px;font-size:.7rem}
 .app-nav .nav-r{font-size:.72rem;color:var(--muted);gap:10px}
 .app-nav .nav-r .acct-pill{
-  background:var(--panel2);border:1px solid var(--line);border-radius:6px;
-  padding:5px 10px;color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:.7rem;
+  display:inline-flex;align-items:center;gap:9px;padding:3px 12px 3px 3px;border-radius:999px;
+  background:linear-gradient(135deg,rgba(224,179,78,.16),rgba(138,124,188,.10) 60%,rgba(20,24,36,.9));
+  border:1px solid rgba(224,179,78,.5);color:var(--ink);line-height:1;white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 16px rgba(224,179,78,.12);
 }
+.acct-pill .ap-lvl{
+  display:grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:999px;
+  background:linear-gradient(135deg,#FBE29A,#E0B34E 45%,#B07D22);color:#1C1404;
+  font-weight:800;font-size:.7rem;letter-spacing:.02em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 0 2px rgba(224,179,78,.18);
+}
+.acct-pill .ap-txt{display:flex;flex-direction:column;gap:3px}
+.acct-pill .ap-txt b{font-size:.68rem;font-weight:700;color:#F3D88E;letter-spacing:.02em}
+.acct-pill .ap-txt i{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--muted)}
+.acct-pill .ap-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(0,200,83,.18)}
+.acct-pill .ap-dot.bad{background:var(--red);box-shadow:0 0 0 3px rgba(255,59,74,.18)}
+.acct-pill .ap-dot.idle{background:var(--muted)}
 
 .quote{
   display:flex;align-items:center;gap:18px;padding:10px 16px;
@@ -522,7 +536,9 @@ table.chain{width:100%;border-collapse:collapse;font-size:.78rem}
   .app-nav .nav-links a[href="/support"],
   .app-nav .nav-links a[href="/rules"]{display:none}
   .app-nav .nav-r > span:first-child{display:none}
-  .app-nav .nav-r .acct-pill{padding:4px 8px;font-size:.65rem}
+  .app-nav .nav-r .acct-pill{gap:6px;padding:2px 9px 2px 2px}
+  .acct-pill .ap-lvl{min-width:24px;height:24px;font-size:.62rem}
+  .acct-pill .ap-txt{display:none}
 
   /* Quote strip */
   .quote{
@@ -2257,9 +2273,29 @@ async function reloadAcct() {
   updateTicket();
 }
 
+function compactInr(n) {
+  n = Number(n) || 0;
+  if (n >= 1e7) return "₹" + +(n / 1e7).toFixed(2) + "Cr";
+  if (n >= 1e5) return "₹" + +(n / 1e5).toFixed(2) + "L";
+  if (n >= 1e3) return "₹" + +(n / 1e3).toFixed(1) + "K";
+  return "₹" + n;
+}
+
+function renderAcctPill() {
+  const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const st = String(acct.status || "").toLowerCase();
+  const phase = String(acct.phase || "") === "funded" ? "Funded" : "Challenge";
+  const dot = st === "active" ? "" : (st === "failed" || st === "breached") ? "bad" : "idle";
+  const el = $("navAcct");
+  el.title = `Level ${acct.level} · ${phase} · ${acct.status || ""}`;
+  el.innerHTML = `<span class="ap-lvl">L${esc(acct.level)}</span>`
+    + `<span class="ap-txt"><b>${esc(compactInr(acct.initial_balance))} · ${phase}</b><i>#${esc(String(acct.id).slice(0, 8).toUpperCase())}</i></span>`
+    + `<span class="ap-dot ${dot}"></span>`;
+}
+
 function renderAcct() {
   const profit = Number(acct.equity) - Number(acct.initial_balance);
-  $("navAcct").textContent = `L${acct.level} · #${acct.id.slice(0, 8).toUpperCase()}`;
+  renderAcctPill();
   $("balEl").textContent = inr(acct.balance);
   $("pnlEl").textContent = (profit >= 0 ? "+" : "") + inr(profit);
   $("pnlEl").className = "v " + (profit >= 0 ? "up" : "down");
