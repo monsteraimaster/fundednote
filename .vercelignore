@@ -1,3 +1,6 @@
 supabase
 .github
 *.md
+.tmp*
+_*
+.gitignore
