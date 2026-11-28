@@ -67,7 +67,8 @@
     let t = xToTime(x), p = F().series.coordinateToPrice(y);
     if (t == null || p == null) return null;
     if (magnet) {
-      const bars = F().candles;
+      const ha = F().chartType === "ha" ? F().ha : null;
+      const bars = ha && ha.length === F().candles.length ? ha : F().candles;
       const l = Math.round(xToL(x));
       const b = bars[Math.max(0, Math.min(bars.length - 1, l))];
       t = b.time;
@@ -211,6 +212,7 @@
   }
 
   function hit(p) {
+    if (hidden) return null;
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
       if (it.type === "hline") {
@@ -230,7 +232,17 @@
         const k = 4000 / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
         if (segDist(p, a, { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }) < 6) return it;
       }
-      if (it.type === "rect" || it.type === "measure" || it.type === "fib") {
+      if (it.type === "fib") {
+        const W = paneWidth();
+        const x0 = Math.min(a.x, b.x) - 4, x1 = Math.max(Math.max(a.x, b.x), W - 90) + 4;
+        const onLevel = FIB.some(lv => {
+          const y = F().series.priceToCoordinate(it.b.p + (it.a.p - it.b.p) * lv);
+          return y != null && Math.abs(p.y - y) < 6;
+        });
+        if (p.x >= x0 && p.x <= x1 && (onLevel || (p.y >= Math.min(a.y, b.y) - 4 && p.y <= Math.max(a.y, b.y) + 4))) return it;
+        continue;
+      }
+      if (it.type === "rect" || it.type === "measure") {
         const x0 = Math.min(a.x, b.x) - 4, x1 = Math.max(a.x, b.x) + 4;
         const y0 = Math.min(a.y, b.y) - 4, y1 = Math.max(a.y, b.y) + 4;
         if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1) return it;
@@ -292,7 +304,7 @@
   }
 
   function removeSelected() {
-    if (!selId) return false;
+    if (!selId || hidden) return false;
     items = items.filter(i => i.id !== selId);
     selId = null;
     save();
@@ -327,7 +339,7 @@
       if (!b) return;
       if (b.dataset.draw) setTool(b.dataset.draw === tool ? "cursor" : b.dataset.draw);
       else if (b.dataset.act === "magnet") { magnet = !magnet; b.classList.toggle("on", magnet); }
-      else if (b.dataset.act === "hide") { hidden = !hidden; b.classList.toggle("on", hidden); render(); }
+      else if (b.dataset.act === "hide") { hidden = !hidden; if (hidden) selId = null; b.classList.toggle("on", hidden); render(); }
       else if (b.dataset.act === "clear") clearAll();
     });
 
