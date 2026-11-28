@@ -99,6 +99,13 @@ async function collectIssues(admin: SupabaseClient, recovered: string[]): Promis
     }
   };
   const rows = pending ?? [];
+  if (rows.length >= 300) {
+    issues.push({
+      key: "payment_scan_capped", severity: "action",
+      title: "Too many unpaid orders to scan",
+      detail: "300+ unpaid orders in the last 24h; newer ones were not checked for missed payments this run. Check Razorpay dashboard for paid orders without accounts.",
+    });
+  }
   for (let i = 0; i < rows.length; i += 10) {
     const batch = rows.slice(i, i + 10);
     const ids = await Promise.all(batch.map(findCaptured));
