@@ -133,6 +133,17 @@ async function fulfillRow(
     }
   }
 
+  // A previous run may have created the account and died before marking the payment paid.
+  const { data: prevAcct } = await supabase.from("accounts")
+    .select("id, user_id").eq("payment_id", existingPay.id).limit(1).maybeSingle();
+  if (prevAcct) {
+    await supabase.from("payments").update({
+      status: "paid", user_id: prevAcct.user_id, razorpay_order_id: ctx.orderId,
+      razorpay_payment_id: ctx.paymentId || null,
+    }).eq("id", existingPay.id);
+    return { ok: true, status: "already", redirect: `${siteUrl}/dashboard?paid=1` };
+  }
+
   const release = async () => {
     await supabase.from("payments")
       .update({ razorpay_payment_id: null })
