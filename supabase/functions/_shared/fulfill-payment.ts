@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { challengeExpiresAt } from "./challenge-expiry.ts";
 
 export type FulfillInput = {
   orderId: string;
@@ -202,7 +203,7 @@ async function fulfillRow(
     balance: size,
     equity: size,
     day_start_equity: size,
-    expires_at: new Date(Date.now() + Number(cfg.challenge_days) * 86400000).toISOString(),
+    expires_at: await challengeExpiresAt(supabase, cfg.challenge_days),
   }).select("id").single();
 
   if (accErr || !account) {

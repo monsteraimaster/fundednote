@@ -5,6 +5,7 @@
 // ============================================================
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { challengeExpiresAt } from "../_shared/challenge-expiry.ts";
 
 Deno.serve(async (req) => {
   const url = new URL(req.url);
@@ -162,7 +163,7 @@ Deno.serve(async (req) => {
       balance: size,
       equity: size,
       day_start_equity: size,
-      expires_at: new Date(Date.now() + Number(cfg.challenge_days) * 86400000).toISOString(),
+      expires_at: await challengeExpiresAt(supabase, cfg.challenge_days),
     }).select("id").single();
 
     if (accErr) {

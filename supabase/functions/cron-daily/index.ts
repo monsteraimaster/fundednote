@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
 
         if (expired && profit < target) {
           update.status = "failed";
-          update.result_reason = `Challenge expired: 5 din mein target ₹${target.toFixed(0)} hit nahi hua (profit: ₹${profit.toFixed(0)})`;
+          update.result_reason = `Challenge expired: 5 trading din mein target ₹${target.toFixed(0)} hit nahi hua (profit: ₹${profit.toFixed(0)})`;
           await admin.from("audit_log").insert({ account_id: acct.id, event: "account_expired", detail: { profit, target } });
           results.push(`${acct.id.slice(0,8)}: expired`);
         }
