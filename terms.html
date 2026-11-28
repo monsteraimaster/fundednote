@@ -12,11 +12,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/nav.css">
 <link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/mobile.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  font-size:14.5px;line-height:1.65;overflow-x:hidden;min-height:100vh;
+  font-size:14.5px;line-height:1.65;min-height:100vh;overscroll-behavior-y:auto;
   background:
     radial-gradient(ellipse 90% 50% at 50% -12%, rgba(138,124,188,.3), transparent 55%),
     radial-gradient(ellipse 40% 28% at 100% 30%, rgba(0,200,83,.05), transparent 48%),
@@ -190,7 +191,7 @@ body{
     <section class="sec" id="s1">
       <span class="num">Section 01</span>
       <h2>Introduction</h2>
-      <p>These Terms &amp; Conditions (“Terms”) form a binding agreement between you (“User”, “Trader”) and the Funded Note platform (“Service”), operated by Jahidul Islam Sk (“Company”).</p>
+      <p>These Terms &amp; Conditions (“Terms”) form a binding agreement between you (“User”, “Trader”) and the Funded Note platform (“Service”), operated in India by Jahidul Islam Sk as an individual / sole-proprietorship operator (“Company”).</p>
       <ul class="clause">
         <li data-l="a.">By accessing the Service, purchasing a challenge, or logging into the dashboard, you agree to these Terms, the <a href="/rules">Official Rulebook</a>, and our <a href="/legal">Legal policies</a>.</li>
         <li data-l="b.">If you do not agree, do not use the Service.</li>
@@ -206,8 +207,9 @@ body{
         <li data-l="a.">All challenge and funded accounts are <b>simulated (virtual)</b> — no real capital is deployed on an exchange and no real brokerage orders are placed.</li>
         <li data-l="b.">Live market data is used only to support a realistic evaluation.</li>
         <li data-l="c.">The Company is <b>not</b> a <b>SEBI-registered</b> investment advisor, research analyst, portfolio manager, or stock broker.</li>
-        <li data-l="d.">Nothing on the platform should be treated as investment advice, an income guarantee, or a solicitation to trade.</li>
-        <li data-l="e.">Funded-phase “payouts” are <b>performance-based rewards</b> paid from company revenue — not client money or pooled investments.</li>
+        <li data-l="d.">The Service does <b>not</b> provide stock tips, trading signals, research calls, price “targets”, or investment advice of any kind.</li>
+        <li data-l="e.">Nothing on the platform should be treated as investment advice, an income guarantee, or a solicitation to trade real capital.</li>
+        <li data-l="f.">Qualified-phase “payouts” are <b>performance-based rewards</b> paid from company revenue — not client money or pooled investments.</li>
       </ul>
     </section>
 
@@ -225,11 +227,11 @@ body{
     <section class="sec" id="s4">
       <span class="num">Section 04</span>
       <h2>Challenges, funded phase &amp; rules</h2>
-      <p>Evaluation parameters (profit target, daily loss 4%, max drawdown 8%, max lots, optional SL/TP, open premium ≤50%, consistency, expiry rules, and prohibited strategies) are published in the <a href="/rules">Official Rulebook</a>. There is <b>no per-trade 2% risk block</b> — a daily loss or drawdown breach causes the account to FAIL. The platform enforces these rules automatically.</p>
+      <p>Evaluation parameters (profit target, daily loss 4%, max drawdown 8%, max lots, optional SL/TP, open premium up to full balance, consistency, expiry rules, and prohibited strategies) are published in the <a href="/rules">Official Rulebook</a>. A daily loss or drawdown breach causes the account to FAIL. The platform enforces these rules automatically.</p>
       <ul class="clause">
         <li data-l="a.">The rulebook version applicable at challenge purchase remains in force for the full duration of that challenge.</li>
         <li data-l="b.">On passing, a funded account is created; trading continues under the same daily loss, drawdown, and lots rules (SL optional, as stated in the rulebook).</li>
-        <li data-l="c.">Prohibited conduct (including cross-account hedging, copy trading, and account sharing) may result in disqualification without refund.</li>
+        <li data-l="c.">Prohibited conduct (including cross-account hedging, <b>copy trading</b>, <b>news trading</b>, and account sharing) may result in disqualification without refund. Synchronised trading by 3+ distinct traders on the same instrument within a short window is auto-failed with a written reason.</li>
         <li data-l="d.">Each account receives <b>one free appeal</b> within <b>48 hours</b> of a decision; the documented outcome is final.</li>
       </ul>
     </section>
@@ -250,13 +252,14 @@ body{
     <section class="sec" id="s6">
       <span class="num">Section 06</span>
       <h2>Payouts (funded accounts)</h2>
-      <p>Withdrawals are available only from funded-phase accounts through the <a href="/withdrawal">Withdrawal desk</a>.</p>
+      <p>Withdrawals are available only from funded-phase accounts through the <a href="/withdrawal">Withdrawal desk</a>. Payouts are performance-based rewards from company revenue — not client funds or SEBI-settled exchange payouts.</p>
       <ul class="clause">
-        <li data-l="a.">Typical conditions: minimum ₹500 profit, payout requests on Mondays (IST) only, no open positions, automated compliance review; UPI usually within 24 hours after approval.</li>
-        <li data-l="b.">The trader profit split follows the level-wise rulebook (for example, up to 80%).</li>
+        <li data-l="a.">Typical conditions: minimum 2.5% profit, payout requests on Monday and Tuesday (IST) only (other days locked), no open positions, automated compliance review; UPI usually within 24 hours after approval.</li>
+        <li data-l="b.">The trader profit split is <b>95%</b> to the trader and <b>5%</b> to the platform (unless a specific level publishes a different split in the rulebook).</li>
         <li data-l="c.">Approved payouts are sent by UPI, usually within <b>≤24 hours</b>.</li>
-        <li data-l="d.">The Company may withhold a payout during a rule-violation investigation and will provide a written report.</li>
-        <li data-l="e.">After a payout, the account balance may reset as described in the rulebook.</li>
+        <li data-l="d.">The Company may <b>delay or withhold</b> a payout during a rule-violation investigation (e.g. hedging, shared accounts) and will provide a written update.</li>
+        <li data-l="e.">The Company may <b>reject</b> a payout for confirmed rule breaches, failed identity checks, ineligible account status, or abusive / duplicate requests.</li>
+        <li data-l="f.">After a payout, the account balance may reset as described in the rulebook.</li>
       </ul>
     </section>
 
@@ -310,5 +313,8 @@ body{
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/config.js?v=11"></script>
+<script src="/js/aff-nav.js?v=1"></script>
 </body>
 </html>

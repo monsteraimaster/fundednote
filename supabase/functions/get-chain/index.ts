@@ -135,8 +135,8 @@ Deno.serve(async (req) => {
     }>;
 
     const atm = Math.round(spot / 50) * 50;
-    // Wider band so UI selections are always cached for place-order
-    const near = strikes.filter((s) => Math.abs(s.strike - atm) <= 800);
+    // Tight band → faster upsert, enough for ATM instant desk (±10 strikes)
+    const near = strikes.filter((s) => Math.abs(s.strike - atm) <= 1000);
     const outStrikes = near.length ? near : strikes;
     const now = new Date().toISOString();
 
@@ -174,17 +174,32 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Cache for place-order / close-position (service role)
+    // Cache for place-order / close-position — don't block UI tick on upsert
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     let cached = 0;
     if (supabaseUrl && serviceKey && instrumentRows.length) {
-      const sb = createClient(supabaseUrl, serviceKey);
-      const { error: iErr } = await sb.from("instruments").upsert(instrumentRows, { onConflict: "id" });
-      if (iErr) console.error("instruments upsert", iErr);
-      const { error: pErr } = await sb.from("live_prices").upsert(priceRows, { onConflict: "instrument_id" });
-      if (pErr) console.error("live_prices upsert", pErr);
       cached = instrumentRows.length;
+      const upsertJob = (async () => {
+        const sb = createClient(supabaseUrl, serviceKey);
+        const [iRes, pRes] = await Promise.all([
+          sb.from("instruments").upsert(instrumentRows, { onConflict: "id" }),
+          sb.from("live_prices").upsert(priceRows, { onConflict: "instrument_id" }),
+        ]);
+        if (iRes.error) console.error("instruments upsert", iRes.error);
+        if (pRes.error) console.error("live_prices upsert", pRes.error);
+      })();
+      try {
+        // @ts-ignore
+        if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) {
+          // @ts-ignore
+          EdgeRuntime.waitUntil(upsertJob);
+        } else {
+          upsertJob.catch((e) => console.error("upsert bg", e));
+        }
+      } catch (_) {
+        upsertJob.catch((e) => console.error("upsert bg", e));
+      }
     } else {
       console.warn("skip DB cache — missing service role or empty rows");
     }

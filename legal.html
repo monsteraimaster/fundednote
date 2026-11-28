@@ -4,9 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Legal — Funded Note</title>
+<meta name="description" content="Funded Note legal hub — Terms, Privacy, Refund, business identity, and risk disclaimer.">
+<link rel="canonical" href="https://fundednote.in/legal">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/mobile.css">
 <style>
 :root{
   --lilac-deep:#5A4B7A; --lilac-main:#8A7CBC; --lilac-light:#D3C5E3;
@@ -17,7 +20,7 @@
   --blue:var(--lilac-main); --green:var(--sage-main); --green-wash:var(--sage-pale);
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Sora','Inter',sans-serif;color:var(--ink);background:#fff;font-size:14.5px;line-height:1.75}
+body{font-family:'Sora','Inter',sans-serif;color:var(--ink);background:#fff;font-size:14.5px;line-height:1.75;overscroll-behavior-y:auto}
 h1,h2{font-family:'Sora',sans-serif;letter-spacing:-.015em}
 a{text-decoration:none;color:inherit}
 .wrap{max-width:780px;margin:0 auto;padding:0 20px}
@@ -36,6 +39,9 @@ section h2{font-size:1.3rem;margin-bottom:14px}
 section h3{font-size:.95rem;margin:18px 0 6px;font-family:'Inter',sans-serif;font-weight:600}
 section p, section li{color:var(--slate);margin-bottom:10px}
 ol,ul{padding-left:20px}
+.id-box{background:var(--wash);border:1.5px solid var(--line);border-radius:14px;padding:18px 20px}
+.id-box p{margin-bottom:8px}
+.note-box{background:#FFF8F0;border:1.5px solid #F0D9B8;border-radius:14px;padding:16px 18px;font-size:.9rem}
 footer{padding:36px 0;text-align:center;color:var(--muted);font-size:.8rem}
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:var(--wash)}
@@ -51,54 +57,60 @@ footer{padding:36px 0;text-align:center;color:var(--muted);font-size:.8rem}
 <div class="wrap">
 <header>
   <h1>Legal</h1>
-  <p>Last updated: July 2026 · Funded Note · Operator: Jahidul Islam Sk</p>
+  <p>Last updated: July 2026 · Funded Note · Operator: Jahidul Islam Sk (India)</p>
 </header>
 <div class="tabs">
-  <a href="#terms">Terms &amp; Conditions</a>
-  <a href="#privacy">Privacy Policy</a>
-  <a href="#refund">Refund Policy</a>
+  <a href="/terms">Terms &amp; Conditions</a>
+  <a href="/privacy">Privacy Policy</a>
+  <a href="/refund">Refund Policy</a>
+  <a href="/contact">Contact Us</a>
+  <a href="/about">About Us</a>
+  <a href="#identity">Business identity</a>
   <a href="#disclaimer">Risk Disclaimer</a>
 </div>
 
+<section id="identity">
+  <h2>Business identity</h2>
+  <div class="id-box">
+    <p><b>Brand:</b> Funded Note</p>
+    <p><b>Operator:</b> Jahidul Islam Sk</p>
+    <p><b>Structure:</b> Individual / sole proprietorship operator in India</p>
+    <p><b>Activity:</b> Educational digital skill-evaluation software (simulated capital)</p>
+    <p><b>Website:</b> <a href="https://fundednote.in" style="color:var(--blue);font-weight:600">https://fundednote.in</a></p>
+    <p><b>Support:</b> <a href="mailto:support@fundednote.in" style="color:var(--blue);font-weight:600">support@fundednote.in</a></p>
+    <p style="margin-bottom:0"><b>Udyam / GST:</b> Will be published on this page when issued. For bank or gateway documentation requests, email support.</p>
+  </div>
+</section>
+
 <section id="terms">
   <h2>Terms &amp; Conditions</h2>
-  <p>Full Terms &amp; Conditions ab alag page par hain taaki updates ek jagah sync rahein.</p>
+  <p>Challenge agreement, eligibility, fees, payouts, and liability.</p>
   <p><a href="/terms" style="color:var(--blue);font-weight:600">Open complete Terms →</a></p>
-  <p style="margin-top:12px;color:var(--muted);font-size:.9rem">Rulebook: <a href="/rules" style="color:var(--blue);font-weight:600">/rules</a> · Privacy / refund / disclaimer isi page ke tabs mein.</p>
 </section>
 
 <section id="privacy">
   <h2>Privacy Policy</h2>
-  <h3>Data We Collect</h3>
-  <p>Name, email, phone number, PAN (for payout compliance), UPI ID (for payouts), and complete trading activity on the platform (orders, positions, results). Payment card details are processed by Razorpay and are never stored on our servers.</p>
-  <h3>How We Use It</h3>
-  <p>To operate your accounts, enforce evaluation rules, detect prohibited activity (e.g., cross-account hedging), process payouts, and provide support. Trade data is retained in an immutable audit log to guarantee decision transparency.</p>
-  <h3>Sharing</h3>
-  <p>We do not sell personal data. Data is shared only with essential service providers (payment processing via Razorpay, infrastructure via Supabase/Vercel, market data via DhanHQ) and when required by law.</p>
-  <h3>Public Proofs</h3>
-  <p>Monthly payout proofs may be shared publicly with names and identifying details hidden.</p>
-  <h3>Your Rights</h3>
-  <p>You may request a copy or deletion of your personal data via the <a href="/support">Support</a> page. Trade/audit records tied to completed evaluations may be retained as required for compliance.</p>
+  <p>How we collect and use personal data (including PAN/UPI for payouts).</p>
+  <p><a href="/privacy" style="color:var(--blue);font-weight:600">Open Privacy Policy →</a></p>
 </section>
 
 <section id="refund">
   <h2>Refund Policy</h2>
-  <p>Challenge fees are payments for a skill-evaluation service that begins immediately upon account creation, and are therefore <b>non-refundable</b> once the account is created.</p>
-  <ul>
-    <li><b>Failed challenge:</b> No refund. You may retry any time at the same 1% fee — no penalty, no limit.</li>
-    <li><b>Duplicate/erroneous payment:</b> If a payment succeeds but no account is created (technical failure), the full amount is refunded within 5-7 working days after verification.</li>
-    <li><b>Account limit exceeded:</b> If payment succeeds while you already have 3 active challenges, the payment is refunded.</li>
-    <li><b>Disqualification for rule violations:</b> No refund.</li>
-  </ul>
-  <p>Refund requests: <a href="/support">Support</a> page pe likho with your payment ID.</p>
+  <p>When evaluation fees are refundable and how to request a refund.</p>
+  <p><a href="/refund" style="color:var(--blue);font-weight:600">Open Refund Policy →</a></p>
 </section>
 
 <section id="disclaimer" style="border:none">
   <h2>Risk Disclaimer</h2>
-  <p>Futures &amp; Options trading involves substantial risk of loss and is not suitable for everyone. Simulated trading performance does not guarantee, indicate, or predict real trading results. Simulated environments do not fully replicate real market conditions including liquidity, slippage, and psychological factors. Nothing on this platform is investment advice. Participation in Funded Note is a test of skill in a simulated environment. Past payouts to other participants do not guarantee future payouts to you.</p>
+  <div class="note-box">
+    <p>Funded Note is an educational <b>simulated</b> skill-evaluation service. It is <b>not</b> a stock tip service, signal channel, SEBI-registered investment adviser, research analyst, portfolio manager, or stock broker.</p>
+    <p>We do <b>not</b> place real exchange orders for users or hold client trading capital on an exchange. Challenge fees pay for software access to a virtual evaluation.</p>
+    <p>Any funded-phase payouts are discretionary <b>performance-based rewards from company revenue</b>, subject to the rulebook and compliance review — not returns on invested client money.</p>
+    <p style="margin-bottom:0">Futures &amp; Options involve substantial risk of loss in real markets. Simulated performance does not guarantee, indicate, or predict real trading results. Nothing on this platform is investment advice. Past rewards to other participants do not guarantee future rewards to you. 18+ only.</p>
+  </div>
 </section>
 
 </div>
-<footer>© 2026 Funded Note · <a href="/" style="color:var(--blue)">Home</a> · <a href="/rules" style="color:var(--blue)">Rulebook</a></footer>
+<footer>© 2026 Funded Note · <a href="/" style="color:var(--blue)">Home</a> · <a href="/rules" style="color:var(--blue)">Rulebook</a> · <a href="/about" style="color:var(--blue)">About</a></footer>
 </body>
 </html>

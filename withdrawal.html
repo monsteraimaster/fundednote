@@ -10,11 +10,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/nav.css">
 <link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/mobile.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  font-size:15px;line-height:1.55;overflow-x:hidden;min-height:100vh;
+  font-size:15px;line-height:1.55;min-height:100vh;overscroll-behavior-y:auto;
   background:
     radial-gradient(ellipse 90% 55% at 15% -15%, rgba(138,124,188,.32), transparent 52%),
     radial-gradient(ellipse 50% 35% at 95% 12%, rgba(0,200,83,.07), transparent 50%),
@@ -57,6 +58,32 @@ body{
   font-size:.78rem;color:#5C6578;position:relative;
 }
 .hero-meta b{color:#C9B8F0;font-weight:600}
+
+.window-lock{
+  margin-top:20px;border-radius:18px;padding:18px 20px;
+  border:1px solid rgba(240,196,138,.35);
+  background:linear-gradient(145deg,rgba(240,196,138,.12),rgba(16,19,28,.9));
+  display:none;align-items:flex-start;gap:14px;
+  animation:softIn .45s ease both;
+}
+.window-lock.on{display:flex}
+.window-lock .ico{
+  width:40px;height:40px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;
+  background:rgba(240,196,138,.15);border:1px solid rgba(240,196,138,.3);color:#F0C48A;
+}
+.window-lock .ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.window-lock h3{font-size:.98rem;color:#F2F4F8;margin-bottom:4px;letter-spacing:-.02em}
+.window-lock p{font-size:.86rem;color:#9AA3B5;line-height:1.55;margin:0}
+.window-lock.open{
+  border-color:rgba(0,200,83,.35);
+  background:linear-gradient(145deg,rgba(0,200,83,.1),rgba(16,19,28,.9));
+}
+.window-lock.open .ico{
+  background:rgba(0,200,83,.12);border-color:rgba(0,200,83,.3);color:#00C853;
+}
+.stage.locked-window .fields,
+.stage.locked-window .agree,
+.stage.locked-window #submitBtn{opacity:.45;pointer-events:none}
 
 /* —— One stage panel —— */
 .stage{
@@ -333,9 +360,18 @@ body{
   <header class="hero">
     <div class="brand-mark">Funded<span class="note">Note</span></div>
     <h1>Withdrawals</h1>
-    <p class="lead" id="pageSub">Request your share on Monday. UPI usually lands within 24 hours.</p>
+    <p class="lead" id="pageSub">Request your share Mon–Tue (IST) after 2.5% profit. UPI usually ≤24h.</p>
     <div class="hero-meta" id="noticeBar">
-      <span><b id="noticeTitle">Rules</b> · <span id="noticeText">Monday · min ₹500 · flat book · UPI ≤24h</span></span>
+      <span><b id="noticeTitle">Rules</b> · <span id="noticeText">Mon–Tue · min 2.5% · flat book · UPI ≤24h</span></span>
+    </div>
+    <div class="window-lock" id="windowLock" role="status">
+      <div class="ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <div>
+        <h3 id="windowLockTitle">Withdraw locked</h3>
+        <p id="windowLockText">Payout requests sirf Monday aur Tuesday (IST) open hote hain. Baaki din ye option band rehta hai.</p>
+      </div>
     </div>
   </header>
 
@@ -423,22 +459,33 @@ body{
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/config.js?v=9"></script>
+<script src="/js/config.js?v=12"></script>
+<script src="/js/aff-nav.js?v=1"></script>
 <script>
 const SPLIT = FN.SPLIT;
-const MIN_PROFIT = FN.MIN_PAYOUT;
+const MIN_PAYOUT_PCT = Number(FN.MIN_PAYOUT_PCT || 2.5);
+const PAYOUT_DAYS = new Set(FN.PAYOUT_DAYS_IST || [1, 2]);
 
-function isMondayIST() {
+function istWeekday() {
   const wd = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", weekday: "short" }).format(new Date());
-  return wd === "Mon";
+  return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(wd);
 }
-function nextMondayHint() {
-  if (isMondayIST()) return "Aaj Monday hai — request daal sakte ho";
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "short" }).formatToParts(new Date());
-  const map = { Sun: 1, Mon: 7, Tue: 6, Wed: 5, Thu: 4, Fri: 3, Sat: 2 };
-  const wd = parts.find(p => p.type === "weekday")?.value || "Sun";
-  const n = map[wd] ?? 1;
-  return `Agle Monday tak ~${n} din · tab request unlock`;
+function isPayoutWindowIST() {
+  return PAYOUT_DAYS.has(istWeekday());
+}
+function nextPayoutHint() {
+  if (isPayoutWindowIST()) {
+    const d = istWeekday();
+    return d === 1 ? "Aaj Monday hai — request daal sakte ho" : "Aaj Tuesday hai — request daal sakte ho";
+  }
+  const map = { 0: 1, 1: 0, 2: 6, 3: 5, 4: 4, 5: 3, 6: 2 };
+  const n = map[istWeekday()] ?? 1;
+  return n === 1
+    ? "Kal Monday — tab withdraw unlock"
+    : `Agle Monday tak ~${n} din · tab withdraw unlock`;
+}
+function minProfitFor(acct) {
+  return Math.ceil(Number(acct.initial_balance) * (MIN_PAYOUT_PCT / 100));
 }
 
 const db = FN.client();
@@ -453,6 +500,26 @@ let openPosCount = 0;
 let lastPaidAt = null;
 let pendingRequest = null;
 let checksOk = false;
+let windowOpen = false;
+
+function syncWindowLockBanner(showForFunded) {
+  const box = $("windowLock");
+  if (!showForFunded) {
+    box.classList.remove("on", "open");
+    return;
+  }
+  box.classList.add("on");
+  windowOpen = isPayoutWindowIST();
+  box.classList.toggle("open", windowOpen);
+  if (windowOpen) {
+    $("windowLockTitle").textContent = "Withdraw open (IST)";
+    $("windowLockText").textContent = "Aaj Monday/Tuesday window open hai. Min 2.5% profit + flat book ke baad request daal sakte ho. UPI usually ≤24h.";
+  } else {
+    $("windowLockTitle").textContent = "Withdraw locked";
+    $("windowLockText").textContent = `Payout requests sirf Monday aur Tuesday (IST) open hote hain. Baaki din option band. ${nextPayoutHint()}. Min ${MIN_PAYOUT_PCT}% profit bhi zaroori.`;
+  }
+  document.querySelector(".stage")?.classList.toggle("locked-window", !windowOpen);
+}
 
 async function init(){
   await FN.loadSiteConfig();
@@ -474,7 +541,7 @@ async function init(){
 
   const [{ data: prof }, { data: accounts }, { data: payouts }] = await Promise.all([
     db.from("profiles").select("full_name, phone, upi_id, pan, payout_locked").eq("id", s.user.id).maybeSingle(),
-    db.from("accounts").select("*").order("created_at",{ascending:false}),
+    FN.myAccounts(db, s.user.id),
     db.from("payouts").select("*").eq("user_id", s.user.id).order("requested_at",{ascending:false})
   ]);
 
@@ -498,9 +565,10 @@ async function init(){
 }
 
 function showBeforePassed(){
-  $("pageSub").textContent = "Pass the challenge first — then Monday payouts unlock here.";
+  $("pageSub").textContent = "Pass the challenge first — then Mon–Tue payouts unlock here.";
   $("noticeTitle").textContent = "Locked";
   $("noticeText").textContent = "Pass challenge to unlock withdrawals";
+  syncWindowLockBanner(false);
   $("beforePassed").classList.remove("hidden");
   $("afterPassed").classList.add("hidden");
 
@@ -525,9 +593,10 @@ function showBeforePassed(){
 }
 
 function showAfterPassed(payouts){
-  $("pageSub").textContent = "Request your share on Monday. UPI usually lands within 24 hours.";
+  $("pageSub").textContent = "Request your share Mon–Tue (IST) after 2.5% profit. UPI usually ≤24h.";
   $("noticeTitle").textContent = "Rules";
-  $("noticeText").textContent = "Monday · min ₹500 · flat book · UPI ≤24h";
+  $("noticeText").textContent = "Mon–Tue · min 2.5% · flat book · UPI ≤24h";
+  syncWindowLockBanner(true);
   $("beforePassed").classList.add("hidden");
   $("afterPassed").classList.remove("hidden");
 
@@ -580,25 +649,29 @@ window.selectAcct = async (id) => {
 
 function runChecks(){
   const profit = Number(selected.equity) - Number(selected.initial_balance);
-  const split = SPLIT[selected.level] || 70;
-  const mondayOk = isMondayIST();
+  const split = SPLIT[selected.level] || 95;
+  const minNeed = minProfitFor(selected);
+  const windowOk = isPayoutWindowIST();
+  windowOpen = windowOk;
+  document.querySelector(".stage")?.classList.toggle("locked-window", !windowOk);
+  syncWindowLockBanner(true);
 
   const items = [
     { ok: true, title: "Challenge passed", detail: `Level ${selected.level} · funded` },
-    { ok: profit >= MIN_PROFIT, title: `Min profit ₹${MIN_PROFIT}`, detail: `P&L ${profit>=0?'+':''}${inr(profit)}` },
+    { ok: profit >= minNeed, title: `Min ${MIN_PAYOUT_PCT}% profit`, detail: `Need ${inr(minNeed)} · P&L ${profit>=0?'+':''}${inr(profit)}` },
     { ok: openPosCount === 0, title: "No open positions", detail: openPosCount === 0 ? "Flat — ready" : `${openPosCount} open` },
     { ok: !pendingRequest, title: "No pending request", detail: pendingRequest ? `Pending ${inr(pendingRequest.payout_amount)}` : "Clear" },
     {
-      ok: mondayOk,
-      title: "Monday window (IST)",
-      detail: mondayOk
+      ok: windowOk,
+      title: "Mon–Tue window (IST)",
+      detail: windowOk
         ? "Open today · UPI ≤24h"
-        : nextMondayHint()
+        : nextPayoutHint()
     }
   ];
 
   checksOk = items.every(i=>i.ok);
-  $("eligBadge").textContent = checksOk ? "Ready" : "Not ready";
+  $("eligBadge").textContent = checksOk ? "Ready" : (windowOk ? "Not ready" : "Locked");
   $("eligBadge").className = "badge " + (checksOk ? "ok" : "no");
   $("checks").innerHTML = items.map(i=>`
     <li class="${i.ok?'pass':'fail'}">
@@ -670,7 +743,12 @@ function updateSubmitState(){
   const upiOk = /^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upi) || /^\d{10}@[a-zA-Z]{2,}$/.test(upi);
   const phoneOk = /^\d{10}$/.test(phone);
   const panOk = /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan);
-  $("submitBtn").disabled = !(checksOk && upiOk && phoneOk && panOk && agree && selected);
+  $("submitBtn").disabled = !(checksOk && windowOpen && upiOk && phoneOk && panOk && agree && selected);
+  if (!windowOpen) {
+    $("submitBtn").textContent = "Withdraw locked · Mon–Tue only";
+  } else if (String($("submitBtn").textContent || "").includes("locked")) {
+    $("submitBtn").textContent = "Submit request →";
+  }
 }
 
 ["upi","phone","pan"].forEach(id => $(id).addEventListener("input", updateSubmitState));

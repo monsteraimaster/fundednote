@@ -12,11 +12,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/nav.css">
 <link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/mobile.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  font-size:14.5px;line-height:1.55;overflow-x:hidden;min-height:100vh;
+  font-size:14.5px;line-height:1.55;min-height:100vh;overscroll-behavior-y:auto;
   background:
     radial-gradient(ellipse 90% 50% at 50% -12%, rgba(138,124,188,.3), transparent 55%),
     radial-gradient(ellipse 45% 30% at 100% 20%, rgba(0,200,83,.05), transparent 48%),
@@ -218,14 +219,14 @@ body{
 <body>
 
 <nav class="app-nav"><div class="nav-shell nav-in">
-  <a class="logo" href="/dashboard">Funded<span class="note">Note</span></a>
+  <a class="logo" href="/">Funded<span class="note">Note</span></a>
   <div class="nav-links">
-    <a class="nav-btn" href="/dashboard">Home</a>
-    <a class="nav-btn" href="/portfolio">Portfolio</a>
-    <a class="nav-btn" href="/withdrawal">Withdrawals</a>
+    <a class="nav-btn" href="/#levels">Pricing</a>
+    <a class="nav-btn" href="/how-it-works">How It Works</a>
+    <a class="nav-btn" href="/agreement">Agreement</a>
     <a class="nav-btn on" href="/rules">Rules</a>
-    <a class="nav-btn" href="/terms">Terms</a>
-    <a class="nav-btn" href="/support">Support</a>
+    <a class="nav-btn" href="/faq">FAQ</a>
+    <a class="nav-btn" href="/dashboard">Login</a>
   </div>
 </div></nav>
 
@@ -250,13 +251,13 @@ body{
     <div class="overview">
       <div class="label">Challenge evaluation</div>
       <h2>Level 1 Challenge</h2>
-      <p>Entry level. ₹20,000 simulated capital, 1% fee. 8% target hit + rules follow = Funded Trader, phir 70% profit share.</p>
+      <p>Entry level. ₹20,000 simulated capital, 1% fee. 8% target hit + rules follow = Funded Trader, phir 95% profit share.</p>
       <div class="chips">
         <span class="chip">Size ₹20,000</span>
         <span class="chip">Fee ₹200</span>
         <span class="chip">Target ₹1,600</span>
         <span class="chip">Max 2 lots</span>
-        <span class="chip">Split 70%</span>
+        <span class="chip">Split 95%</span>
       </div>
     </div>
     <div class="grid">
@@ -293,7 +294,7 @@ body{
       <div class="card">
         <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
         <h3>Trade size</h3>
-        <p>Max lots tak free (L1 = 2). Open premium ≤ 50% balance. SL/TP <b>optional</b> — trader decide. Per-trade 2% block nahi — din ka 4% loss hit pe FAIL.</p>
+        <p>Max lots L1 = 2. Open premium full balance tak OK. SL/TP <b>optional</b> — trader decide. Din ka 4% loss hit pe FAIL.</p>
         <div class="stat">2L free</div>
       </div>
     </div>
@@ -304,13 +305,13 @@ body{
     <div class="overview">
       <div class="label">Challenge evaluation</div>
       <h2>Level 2 Challenge</h2>
-      <p>Unlock: Level 1 pass + minimum 1 payout. ₹35,000 size, same risk framework, higher lots aur 75% split funded pe.</p>
+      <p>Unlock: Level 1 pass + minimum 1 payout. ₹35,000 size, same risk framework, higher lots aur 95% split funded pe.</p>
       <div class="chips">
         <span class="chip">Size ₹35,000</span>
         <span class="chip">Fee ₹350</span>
         <span class="chip">Target ₹2,800</span>
         <span class="chip">Max 3 lots</span>
-        <span class="chip">Split 75%</span>
+        <span class="chip">Split 95%</span>
       </div>
     </div>
     <div class="grid">
@@ -347,7 +348,7 @@ body{
       <div class="card">
         <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
         <h3>Trade size</h3>
-        <p>Max lots 3 tak free. Open premium ≤ 50%. SL/TP <b>optional</b>. Per-trade 2% block nahi — daily 4% / DD 8% pe FAIL.</p>
+        <p>Max lots 3. Open premium full balance tak OK. SL/TP <b>optional</b>. Daily 4% / DD 8% pe FAIL.</p>
         <div class="stat">3L free</div>
       </div>
     </div>
@@ -358,13 +359,13 @@ body{
     <div class="overview">
       <div class="label">Challenge evaluation</div>
       <h2>Level 3 Challenge</h2>
-      <p>Top ladder. ₹50,000 size, max 5 lots, funded pe 80% split. Unlock: Level 2 pass + payout.</p>
+      <p>Top ladder. ₹50,000 size, max 5 lots, funded pe 95% split. Unlock: Level 2 pass + payout.</p>
       <div class="chips">
         <span class="chip">Size ₹50,000</span>
         <span class="chip">Fee ₹500</span>
         <span class="chip">Target ₹4,000</span>
         <span class="chip">Max 5 lots</span>
-        <span class="chip">Split 80%</span>
+        <span class="chip">Split 95%</span>
       </div>
     </div>
     <div class="grid">
@@ -401,7 +402,7 @@ body{
       <div class="card">
         <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
         <h3>Trade size</h3>
-        <p>Max lots 5 tak free. Open premium ≤ 50%. SL/TP <b>optional</b>. Per-trade 2% block nahi — daily 4% / DD 8% pe FAIL.</p>
+        <p>Max lots 5. Open premium full balance tak OK. SL/TP <b>optional</b>. Daily 4% / DD 8% pe FAIL.</p>
         <div class="stat">5L free</div>
       </div>
     </div>
@@ -412,29 +413,29 @@ body{
     <div class="overview">
       <div class="label">Funded trader</div>
       <h2>Funded Phase</h2>
-      <p>Challenge pass ke baad same-size funded account auto-create. <b>Funded pe trade continue</b> (max lots + SL). Profit target nahi — daily loss / drawdown same. Payout Monday pe request, UPI ≤24h.</p>
+      <p>Challenge pass ke baad same-size funded account auto-create. <b>Funded pe trade continue</b> (max lots + SL). Profit target nahi — daily loss / drawdown same. Payout Mon–Tue pe request (min 2.5% profit), UPI ≤24h.</p>
       <div class="chips">
         <span class="chip">Trading live</span>
         <span class="chip">No profit target</span>
         <span class="chip">4% day / 8% DD</span>
-        <span class="chip">Payout ≥ ₹500</span>
-        <span class="chip">Monday request</span>
+        <span class="chip">Payout ≥ 2.5%</span>
+        <span class="chip">Mon–Tue request</span>
         <span class="chip">UPI ≤24h</span>
-        <span class="chip">Split 70–80%</span>
+        <span class="chip">Split 95%</span>
       </div>
     </div>
     <div class="grid">
       <div class="card">
         <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
         <h3>Profit Share</h3>
-        <p>Level 1 → 70% · Level 2 → 75% · Level 3 → 80% of gross profit on payout.</p>
-        <div class="stat sage">70–80%</div>
+        <p>Trader gets <b>95%</b> of gross profit on payout. Platform keeps <b>5%</b>. Same on every level.</p>
+        <div class="stat sage">95%</div>
       </div>
       <div class="card">
         <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
         <h3>Payout Window</h3>
-        <p>Request <b>sirf Monday (IST)</b>. Min ₹500 profit, 0 open positions. UPI usually <b>24 hours</b> ke andar.</p>
-        <div class="stat">Mon · 24h</div>
+        <p>Request <b>sirf Monday &amp; Tuesday (IST)</b>. Min <b>2.5%</b> profit, 0 open positions. Baaki din withdraw locked. UPI usually <b>24 hours</b> ke andar.</p>
+        <div class="stat">Mon–Tue</div>
       </div>
       <div class="card">
         <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div>
@@ -445,13 +446,13 @@ body{
       <div class="card">
         <div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
         <h3>UPI Settlement</h3>
-        <p>Monday request approve hone ke baad usually <b>24 hours</b> me UPI. Withdrawal desk se request.</p>
+        <p>Mon–Tue request approve hone ke baad usually <b>24 hours</b> me UPI. Withdrawal desk se request.</p>
         <div class="stat">≤24h</div>
       </div>
       <div class="card">
         <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 3v9h9"/></svg></div>
         <h3>Balance Reset</h3>
-        <p>Payout ke baad account balance initial pe reset — next Monday ke liye fresh limits.</p>
+        <p>Payout ke baad account balance initial pe reset — next Mon–Tue window ke liye fresh limits.</p>
         <div class="stat">Reset</div>
       </div>
       <div class="card">
@@ -467,9 +468,9 @@ body{
   <div class="block" style="margin-top:8px">
     <h3>Risk model (sab levels + funded)</h3>
     <ul>
-      <li><b>Trade size free:</b> Level ke max lots tak order lagao — <b>per-trade 2% risk limit nahi</b></li>
+      <li><b>Trade size:</b> Level ke max lots tak order lagao (L1→2 · L2→3 · L3→5)</li>
       <li><b>SL / TP optional:</b> Trader decide karega — platform force nahi karta. Set ho toh auto-exit pe use hota hai</li>
-      <li><b>Open premium:</b> Open positions ka cost ≤ 50% of balance</li>
+      <li><b>Open premium:</b> Open positions ka cost ≤ 100% of balance (full size allowed)</li>
       <li><b>Daily loss 4%:</b> Day-start equity se 4% neeche = positions band + <b>account FAIL</b></li>
       <li><b>Max drawdown 8%:</b> Initial balance se 8% neeche = <b>account FAIL</b></li>
     </ul>
@@ -495,7 +496,18 @@ body{
   </div>
 
   <div class="warn">
-    <b>Direct disqualification:</b> Cross-account hedging · Copy trading / account sharing · News gambling (high-impact ±5 min full-size) · &gt;3 active challenges · Duplicate identity = permanent ban.
+    <b>Direct disqualification (no refund):</b> Cross-account hedging · <b>Copy trading / shared signals / account sharing</b> · <b>News trading</b> (high-impact event gambling) · &gt;3 active challenges · Duplicate identity = permanent ban.
+  </div>
+
+  <div class="block">
+    <h3>Copy trading &amp; news trading — totally banned</h3>
+    <ul>
+      <li><b>Copy trading:</b> Kisi aur trader / signal group / shared sheet se same trades follow karna band. Apna analysis, apna risk.</li>
+      <li><b>News trading:</b> High-impact news / event ke around full-size gambling band. Skill evaluation hai, lottery nahi.</li>
+      <li><b>Auto enforcement:</b> Agar <b>3 ya zyada alag traders</b> same instrument pe <b>same time</b> (≈20s) buy <i>ya</i> sell execute karte hain, unke accounts <b>FAIL</b> ho jate hain.</li>
+      <li><b>Reason dikhega:</b> Dashboard pe clear message — “Copy / news trading detected…”. Positions flatten. Appeal 48h Support pe.</li>
+      <li>Ye rule traders ko safe rakhne ke liye hai — synchronized / group trading se platform risk badhta hai, isliye zero tolerance.</li>
+    </ul>
   </div>
 
   <div class="ok">

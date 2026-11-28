@@ -74,36 +74,17 @@ async function fulfillRow(
     return { ok: true, status: "already", redirect: `${siteUrl}/dashboard?paid=1` };
   }
 
-  let userId: string;
-  const { data: existingProfile } = await supabase
-    .from("profiles")
-    .select("id, is_banned")
-    .eq("email", ctx.email)
-    .maybeSingle();
-
-  if (existingProfile) {
-    if (existingProfile.is_banned) {
-      return { ok: false, status: "banned", redirect: `${siteUrl}/?pay=banned`, message: "banned" };
-    }
-    userId = existingProfile.id;
-  } else {
-    const { data: newUser, error: userErr } = await supabase.auth.admin.createUser({
-      email: ctx.email,
-      email_confirm: true,
-      user_metadata: { full_name: ctx.firstname, phone: ctx.phone },
-    });
-    if (userErr || !newUser?.user) {
-      console.error("User create failed:", userErr);
-      return { ok: false, status: "error", redirect: `${siteUrl}/?pay=error`, message: "user create failed" };
-    }
-    userId = newUser.user.id;
-    await supabase.from("profiles").insert({
-      id: userId,
-      full_name: ctx.firstname,
-      phone: ctx.phone || null,
-      email: ctx.email,
-    });
+  // Resolve auth user: profile by email → create → if already exists (Google login), reuse auth user
+  const resolved = await resolveOrCreateUser(supabase, ctx);
+  if (!resolved.ok) {
+    return {
+      ok: false,
+      status: resolved.status,
+      redirect: `${siteUrl}/?pay=${resolved.status}`,
+      message: resolved.message,
+    };
   }
+  const userId = resolved.userId;
 
   const { count } = await supabase
     .from("accounts")
@@ -118,6 +99,9 @@ async function fulfillRow(
       razorpay_order_id: ctx.orderId,
       razorpay_payment_id: ctx.paymentId || null,
     }).eq("id", existingPay.id);
+    await supabase.rpc("credit_affiliate_commission", { p_payment_id: existingPay.id }).catch((e) =>
+      console.error("affiliate commission (limit):", e)
+    );
     return { ok: true, status: "limit", redirect: `${siteUrl}/dashboard?pay=limit` };
   }
 
@@ -127,6 +111,10 @@ async function fulfillRow(
     razorpay_order_id: ctx.orderId,
     razorpay_payment_id: ctx.paymentId || null,
   }).eq("id", existingPay.id);
+
+  await supabase.rpc("credit_affiliate_commission", { p_payment_id: existingPay.id }).catch((e) =>
+    console.error("affiliate commission:", e)
+  );
 
   const { data: cfg } = await supabase
     .from("level_config")
@@ -164,8 +152,11 @@ async function fulfillRow(
       size,
       payment_id: ctx.paymentId,
       email: ctx.email,
-      provider: "razorpay",
+      provider: ctx.paymentId?.startsWith("manual_") || /^[A-Z0-9]{8,30}$/.test(ctx.paymentId || "")
+        ? "manual_upi"
+        : "razorpay",
       order_id: ctx.orderId,
+      utr: ctx.paymentId,
     },
   });
 
@@ -175,8 +166,112 @@ async function fulfillRow(
     options: { redirectTo: siteUrl },
   }).catch((e) => console.error("Magic link failed (non-fatal):", e));
 
-  console.log(`Account created: ${account.id} for ${ctx.email} (Level ${ctx.level}) via Razorpay`);
+  console.log(`Account created: ${account.id} for ${ctx.email} (Level ${ctx.level})`);
   return { ok: true, status: "paid", redirect: `${siteUrl}/dashboard?paid=1` };
+}
+
+/** Find or create auth user + profile. Handles Google users who exist in auth but lack profiles.email. */
+async function resolveOrCreateUser(
+  supabase: ReturnType<typeof createClient>,
+  ctx: { email: string; firstname: string; phone: string },
+): Promise<
+  | { ok: true; userId: string }
+  | { ok: false; status: "banned" | "error"; message: string }
+> {
+  const { data: byEmail } = await supabase
+    .from("profiles")
+    .select("id, is_banned")
+    .eq("email", ctx.email)
+    .maybeSingle();
+
+  if (byEmail) {
+    if (byEmail.is_banned) {
+      return { ok: false, status: "banned", message: "banned" };
+    }
+    return { ok: true, userId: byEmail.id };
+  }
+
+  const { data: created, error: createErr } = await supabase.auth.admin.createUser({
+    email: ctx.email,
+    email_confirm: true,
+    user_metadata: { full_name: ctx.firstname, phone: ctx.phone },
+  });
+
+  let userId = created?.user?.id || "";
+
+  if (!userId) {
+    // Typical case: buyer already signed in with Google — auth.users exists, profiles.email missing
+    const msg = String(createErr?.message || "").toLowerCase();
+    const already =
+      msg.includes("already") ||
+      msg.includes("registered") ||
+      msg.includes("exists") ||
+      createErr?.status === 422;
+
+    if (!already) {
+      console.error("User create failed:", createErr);
+      return {
+        ok: false,
+        status: "error",
+        message: `user create failed${createErr?.message ? ": " + createErr.message : ""}`,
+      };
+    }
+
+    // generateLink returns existing user without creating a duplicate
+    const { data: link, error: linkErr } = await supabase.auth.admin.generateLink({
+      type: "magiclink",
+      email: ctx.email,
+    });
+    userId = link?.user?.id || "";
+    if (!userId) {
+      console.error("Could not resolve existing auth user:", createErr, linkErr);
+      return {
+        ok: false,
+        status: "error",
+        message: `user create failed${createErr?.message ? ": " + createErr.message : ""}`,
+      };
+    }
+  }
+
+  const { data: byId } = await supabase
+    .from("profiles")
+    .select("id, is_banned, email")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (byId?.is_banned) {
+    return { ok: false, status: "banned", message: "banned" };
+  }
+
+  if (!byId) {
+    const tryInsert = async (phoneVal: string | null) =>
+      supabase.from("profiles").insert({
+        id: userId,
+        full_name: ctx.firstname,
+        phone: phoneVal,
+        email: ctx.email,
+      });
+
+    let { error: insErr } = await tryInsert(ctx.phone || null);
+    // phone may already belong to another profile (unique constraint)
+    if (insErr && /phone|unique|duplicate/i.test(String(insErr.message || ""))) {
+      console.warn("Profile insert phone conflict, retry without phone:", insErr.message);
+      ({ error: insErr } = await tryInsert(null));
+    }
+    if (insErr) {
+      console.error("Profile insert failed:", insErr);
+      const { data: again } = await supabase.from("profiles").select("id").eq("id", userId).maybeSingle();
+      if (!again) {
+        return { ok: false, status: "error", message: "profile create failed" };
+      }
+    }
+  } else if (!byId.email || String(byId.email).toLowerCase() !== ctx.email) {
+    await supabase.from("profiles").update({
+      email: ctx.email,
+    }).eq("id", userId);
+  }
+
+  return { ok: true, userId };
 }
 
 export async function hmacSha256Hex(secret: string, message: string) {

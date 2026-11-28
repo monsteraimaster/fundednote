@@ -1,7 +1,7 @@
 // ============================================================
 // FUNDED NOTE — Edge Function 8: request-payout
 // Funded trader payout → validations → payout row
-// Rules: funded only, profit >= ₹500, Monday-only (IST) request,
+// Rules: funded only, profit >= 2.5% of initial, Mon+Tue (IST) only,
 //        one-time PAN + UPI lock; mismatch → freeze accounts
 // Deploy: verify JWT = ON
 // ============================================================
@@ -16,6 +16,9 @@ const corsHeaders = {
 
 const PAN_RE = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 const UPI_RE = /^[\w.\-]{2,}@[a-zA-Z]{2,}$/;
+const MIN_PROFIT_PCT = 2.5;
+/** IST weekday indices allowed for payout requests: Mon=1, Tue=2 */
+const PAYOUT_DAYS_IST = new Set([1, 2]);
 
 /** IST weekday: 0=Sun … 1=Mon … 6=Sat */
 function istWeekday(d = new Date()): number {
@@ -113,15 +116,19 @@ Deno.serve(async (req) => {
       return json({ error: "Pehle sab open positions band karo, phir payout request karo" }, 400);
     }
 
-    const profit = Number(acct.balance) - Number(acct.initial_balance);
-    if (profit < 500) {
-      return json({ error: `Minimum ₹500 profit chahiye (abhi: ₹${profit.toFixed(0)})` }, 400);
+    const initial = Number(acct.initial_balance);
+    const profit = Number(acct.balance) - initial;
+    const minProfit = Math.ceil(initial * (MIN_PROFIT_PCT / 100));
+    if (profit < minProfit) {
+      return json({
+        error: `Minimum ${MIN_PROFIT_PCT}% profit chahiye (₹${minProfit}). Abhi: ₹${Math.floor(profit)}`,
+      }, 400);
     }
 
-    // Payout requests: Monday only (IST)
-    if (istWeekday() !== 1) {
+    // Payout requests: Monday + Tuesday only (IST)
+    if (!PAYOUT_DAYS_IST.has(istWeekday())) {
       return json({
-        error: "Payout request sirf Monday (IST) ko hi daal sakte ho. Agle Monday try karo — UPI usually 24 hours ke andar.",
+        error: "Withdraw locked — payout request sirf Monday aur Tuesday (IST) ko open hai. Baaki din option band rehta hai.",
       }, 400);
     }
 
@@ -143,7 +150,7 @@ Deno.serve(async (req) => {
     await admin.from("profiles").update(profilePatch).eq("id", user.id);
 
     const { data: cfg } = await admin.from("level_config").select("*").eq("level", acct.level).single();
-    const splitPct = Number(cfg?.profit_split_pct ?? ({ 1: 70, 2: 75, 3: 80 } as Record<number, number>)[acct.level] ?? 70);
+    const splitPct = Number(cfg?.profit_split_pct ?? 95);
     const payoutAmount = Math.floor(profit * splitPct / 100);
 
     const { data: trades } = await admin.from("positions")

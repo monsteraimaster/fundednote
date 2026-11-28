@@ -10,12 +10,21 @@
 // ============================================================
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { netRealizedPnl } from "../_shared/trade-commission.ts";
+
+function timingSafeEqual(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let out = 0;
+  for (let i = 0; i < a.length; i++) out |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return out === 0;
+}
 
 Deno.serve(async (req) => {
   try {
     // ---- Security: sirf cron hi call kar sake ----
-    const secret = req.headers.get("x-cron-secret");
-    if (secret !== Deno.env.get("CRON_SECRET")) {
+    const secret = String(req.headers.get("x-cron-secret") || "");
+    const expected = String(Deno.env.get("CRON_SECRET") || "");
+    if (!expected || !timingSafeEqual(secret, expected)) {
       return new Response("unauthorized", { status: 401 });
     }
 
@@ -61,7 +70,7 @@ Deno.serve(async (req) => {
     // ---- Helper: ek position close karo ----
     async function closePosition(p: any, acct: any, exitPrice: number, reason: string) {
       const LOT = cfgOf(acct.level).lot_size;
-      const pnl = Math.round((exitPrice - p.avg_entry) * p.lots * LOT * 100) / 100;
+      const { netPnl: pnl } = netRealizedPnl(Number(p.avg_entry), exitPrice, Number(p.lots), LOT);
       await admin.from("positions").update({
         is_open: false, exit_price: exitPrice, realized_pnl: pnl,
         exit_reason: reason, closed_at: new Date().toISOString(),
@@ -109,17 +118,19 @@ Deno.serve(async (req) => {
 
       // Daily loss (equity-based — asli prop firm style)
       const dayLoss = acct.day_start_equity - equity;
-      const dayLim = acct.initial_balance * (cfg.daily_loss_pct / 100);
+      const dayPct = Number(acct.daily_loss_pct ?? cfg.daily_loss_pct);
+      const dayLim = acct.initial_balance * (dayPct / 100);
       if (wasLive && dayLoss >= dayLim) {
         status = "failed";
-        reason = `Daily Loss Limit breach: intraday loss ₹${dayLoss.toFixed(0)} >= ₹${dayLim.toFixed(0)} (${cfg.daily_loss_pct}%)`;
+        reason = `Daily Loss Limit breach: intraday loss ₹${dayLoss.toFixed(0)} >= ₹${dayLim.toFixed(0)} (${dayPct}%)`;
       }
       // Max drawdown
       const dd = acct.initial_balance - equity;
-      const ddLim = acct.initial_balance * (cfg.max_drawdown_pct / 100);
+      const ddPct = Number(acct.max_drawdown_pct ?? cfg.max_drawdown_pct);
+      const ddLim = acct.initial_balance * (ddPct / 100);
       if (wasLive && dd >= ddLim) {
         status = "failed";
-        reason = `Max Drawdown breach: ₹${dd.toFixed(0)} >= ₹${ddLim.toFixed(0)} (${cfg.max_drawdown_pct}%)`;
+        reason = `Max Drawdown breach: ₹${dd.toFixed(0)} >= ₹${ddLim.toFixed(0)} (${ddPct}%)`;
       }
 
       // Breach → sab positions band
