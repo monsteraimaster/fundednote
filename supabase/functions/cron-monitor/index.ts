@@ -41,6 +41,13 @@ Deno.serve(async (req) => {
     if (mins < 555 || mins > 935) return new Response("market closed", { status: 200 }); // 9:15–15:35
     const isSquareOffTime = mins >= 920; // 15:20 IST
 
+    // Heartbeat for cron-watchdog (live_prices alone can be kept fresh by open terminals)
+    await admin.from("app_config").upsert({
+      key: "cron_monitor_heartbeat",
+      value: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    });
+
     // ---- 1. Prices refresh (get-chain ko service key se call) ----
     try {
       await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/get-chain`, {
