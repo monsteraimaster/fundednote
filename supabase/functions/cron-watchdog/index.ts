@@ -64,8 +64,8 @@ async function collectIssues(admin: SupabaseClient, recovered: string[]): Promis
     .eq("status", "created").not("razorpay_order_id", "is", null)
     .lt("created_at", new Date(now - 20 * 60000).toISOString())
     .gt("created_at", new Date(now - 24 * 3600000).toISOString())
-    .order("created_at", { ascending: false }).limit(30);
-  for (const p of pending ?? []) {
+    .order("created_at", { ascending: true }).limit(300);
+  const checkOrder = async (p: NonNullable<typeof pending>[number]) => {
     try {
       const order = await fetchRazorpay(`/orders/${encodeURIComponent(p.razorpay_order_id)}`);
       if (!order || order.status !== "paid") continue;
@@ -88,7 +88,9 @@ async function collectIssues(admin: SupabaseClient, recovered: string[]): Promis
     } catch (e) {
       console.warn("payment check failed", p.razorpay_order_id, e);
     }
-  }
+  };
+  const rows = pending ?? [];
+  for (let i = 0; i < rows.length; i += 10) await Promise.all(rows.slice(i, i + 10).map(checkOrder));
 
   // ---- 2. Market data / cron-monitor stale (Mon–Fri 9:20–15:25 IST) ----
   if (isMarketHours(now)) {
