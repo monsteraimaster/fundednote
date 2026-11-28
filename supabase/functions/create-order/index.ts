@@ -16,7 +16,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { name, email, phone, level } = await req.json();
+    const { name, email, phone, level, referral_code } = await req.json();
+    const refCode = String(referral_code || "").trim().slice(0, 40) || null;
 
     if (!name || !email || !phone || level == null) {
       return json({ error: "Name, email, phone and level are required" }, 400);
@@ -92,6 +93,7 @@ Deno.serve(async (req) => {
         buyer_name: firstname,
         buyer_email: emailNorm,
         buyer_phone: phone10,
+        referral_code: refCode,
       }).select("id").single();
       if (payErr || !payRow) {
         console.error("payments insert failed:", payErr);
@@ -180,6 +182,7 @@ Deno.serve(async (req) => {
       buyer_name: firstname,
       buyer_email: emailNorm,
       buyer_phone: phone10,
+      referral_code: refCode,
     }).select("id").single();
     if (payErr || !payRow) {
       console.error("payments insert failed:", payErr);
