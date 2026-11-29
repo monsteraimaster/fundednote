@@ -21,6 +21,8 @@ export function createLocalStore(storage) {
       if (i >= 0) rows[i] = { ...rows[i], ...r, updated_at: now }; else rows.push({ created_at: now, updated_at: now, ...r });
       write(t, rows); return i >= 0 ? rows[i] : rows[rows.length - 1];
     },
+    async insert(t, row) { return this.upsert(t, { ...row, id: uid() }); },
+    async update(t, match, patch) { const rows = load(t), now = new Date().toISOString(); write(t, rows.map((r) => matches(r, match) ? { ...r, ...patch, updated_at: now } : r)); },
     async remove(t, match) { if (!match || !Object.keys(match).length) throw new Error("remove needs a filter"); const rows = load(t); write(t, rows.filter((r) => !matches(r, match))); },
   };
 }
@@ -31,6 +33,8 @@ export function createSupabaseStore(db) {
     mode: "supabase",
     async list(t, match) { let q = db.from(table(t)).select("*"); for (const [k, v] of Object.entries(match || {})) q = q.eq(k, v); return check(await q.limit(1000)) || []; },
     async upsert(t, row) { const r = { ...row }; delete r.created_at; delete r.updated_at; return check(await db.from(table(t)).upsert(r, { onConflict: PK[t].join(",") }).select().single()); },
+    async insert(t, row) { check(await db.from(table(t)).insert(row)); },
+    async update(t, match, patch) { if (!match || !Object.keys(match).length) throw new Error("update needs a filter"); let q = db.from(table(t)).update(patch); for (const [k, v] of Object.entries(match)) q = q.eq(k, v); check(await q); },
     async remove(t, match) { if (!match || !Object.keys(match).length) throw new Error("remove needs a filter"); let q = db.from(table(t)).delete(); for (const [k, v] of Object.entries(match)) q = q.eq(k, v); check(await q); },
   };
 }

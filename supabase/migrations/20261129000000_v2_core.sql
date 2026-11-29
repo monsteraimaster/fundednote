@@ -30,9 +30,12 @@ create table if not exists public.v2_opportunities (
   created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
   check (verification_status <> 'verified' or (verified_at is not null and verified_by is not null))
 );
+drop trigger if exists v2_opportunities_touch on public.v2_opportunities;
 create trigger v2_opportunities_touch before update on public.v2_opportunities for each row execute function public.v2_touch();
 alter table public.v2_opportunities enable row level security;
+drop policy if exists v2_opp_read on public.v2_opportunities;
 create policy v2_opp_read on public.v2_opportunities for select using (is_published or public.v2_is_admin());
+drop policy if exists v2_opp_admin on public.v2_opportunities;
 create policy v2_opp_admin on public.v2_opportunities for all to authenticated using (public.v2_is_admin()) with check (public.v2_is_admin());
 
 -- ---------- Per-user data ----------
@@ -72,12 +75,16 @@ create table if not exists public.v2_data_requests (
 do $$ declare t text; begin
   foreach t in array array['v2_business_profiles','v2_documents','v2_saved_opportunities','v2_privacy_settings'] loop
     execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists %I on public.%I', t || '_owner', t);
     execute format('create policy %I on public.%I for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid())', t || '_owner', t);
   end loop;
 end $$;
 alter table public.v2_data_requests enable row level security;
+drop policy if exists v2_dr_owner_read on public.v2_data_requests;
 create policy v2_dr_owner_read on public.v2_data_requests for select to authenticated using (user_id = auth.uid() or public.v2_is_admin());
+drop policy if exists v2_dr_owner_insert on public.v2_data_requests;
 create policy v2_dr_owner_insert on public.v2_data_requests for insert to authenticated with check (user_id = auth.uid() and status = 'open');
+drop policy if exists v2_dr_admin_update on public.v2_data_requests;
 create policy v2_dr_admin_update on public.v2_data_requests for update to authenticated using (public.v2_is_admin()) with check (public.v2_is_admin());
 
 -- ---------- Plans and MOCK subscriptions ----------
@@ -90,7 +97,9 @@ create table if not exists public.v2_plans (
   updated_at timestamptz not null default now()
 );
 alter table public.v2_plans enable row level security;
+drop policy if exists v2_plans_read on public.v2_plans;
 create policy v2_plans_read on public.v2_plans for select using (is_active or public.v2_is_admin());
+drop policy if exists v2_plans_admin on public.v2_plans;
 create policy v2_plans_admin on public.v2_plans for all to authenticated using (public.v2_is_admin()) with check (public.v2_is_admin());
 
 -- is_mock is forced true: no real payment path exists. Before real payments are enabled,
@@ -103,6 +112,7 @@ create table if not exists public.v2_subscriptions (
   started_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 alter table public.v2_subscriptions enable row level security;
+drop policy if exists v2_subs_owner on public.v2_subscriptions;
 create policy v2_subs_owner on public.v2_subscriptions for all to authenticated
   using (user_id = auth.uid() or public.v2_is_admin()) with check (user_id = auth.uid() and is_mock);
 
@@ -117,8 +127,11 @@ create table if not exists public.v2_legacy_claims (
   admin_note text, created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 alter table public.v2_legacy_claims enable row level security;
+drop policy if exists v2_claims_read on public.v2_legacy_claims;
 create policy v2_claims_read on public.v2_legacy_claims for select to authenticated using (user_id = auth.uid() or public.v2_is_admin());
+drop policy if exists v2_claims_insert on public.v2_legacy_claims;
 create policy v2_claims_insert on public.v2_legacy_claims for insert to authenticated with check (user_id = auth.uid() and status = 'open' and admin_note is null);
+drop policy if exists v2_claims_admin on public.v2_legacy_claims;
 create policy v2_claims_admin on public.v2_legacy_claims for update to authenticated using (public.v2_is_admin()) with check (public.v2_is_admin());
 
 -- ---------- Error monitoring ----------
@@ -129,7 +142,9 @@ create table if not exists public.v2_error_log (
   url text check (char_length(url) <= 300), created_at timestamptz not null default now()
 );
 alter table public.v2_error_log enable row level security;
+drop policy if exists v2_err_insert on public.v2_error_log;
 create policy v2_err_insert on public.v2_error_log for insert to anon, authenticated with check (user_id is null or user_id = auth.uid());
+drop policy if exists v2_err_admin_read on public.v2_error_log;
 create policy v2_err_admin_read on public.v2_error_log for select to authenticated using (public.v2_is_admin());
 
 -- ---------- Preserve historical financial records ----------

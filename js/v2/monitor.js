@@ -5,7 +5,7 @@ export function createMonitor({ store, getUserId = () => null, max = 10, locatio
     const msg = String(message || "Unknown error").slice(0, 500);
     if (sent >= max || seen.has(msg)) return false;
     seen.add(msg); sent++;
-    try { await store.upsert("v2_error_log", { user_id: getUserId(), message: msg, context: JSON.parse(JSON.stringify(context).slice(0, 3000) || "{}"), url: String(location?.pathname || "").slice(0, 300) + String(location?.hash || "").slice(0, 60) }); return true; }
+    try { await store.insert("v2_error_log", { user_id: getUserId(), message: msg, context: JSON.parse(JSON.stringify(context).slice(0, 3000) || "{}"), url: String(location?.pathname || "").slice(0, 300) + String(location?.hash || "").slice(0, 60) }); return true; }
     catch { return false; }
   }
   function install(target = globalThis) {

@@ -1,50 +1,148 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/terminal",
+      "destination": "/legacy",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/legacy",
+      "permanent": false
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/legacy",
+      "permanent": false
+    },
+    {
+      "source": "/withdrawal",
+      "destination": "/legacy",
+      "permanent": false
+    },
+    {
+      "source": "/rules",
+      "destination": "/legacy",
+      "permanent": false
+    },
+    {
+      "source": "/faq",
+      "destination": "/legacy",
+      "permanent": false
+    },
+    {
+      "source": "/how-it-works",
+      "destination": "/legacy",
+      "permanent": false
+    },
+    {
+      "source": "/agreement",
+      "destination": "/legacy",
+      "permanent": false
+    },
+    {
+      "source": "/affiliate",
+      "destination": "/legacy",
+      "permanent": false
+    },
+    {
+      "source": "/become-affiliate",
+      "destination": "/legacy",
+      "permanent": false
+    },
+    {
+      "source": "/pricing",
+      "destination": "/legacy",
+      "permanent": false
+    },
+    {
+      "source": "/checkout",
+      "destination": "/legacy",
+      "permanent": false
+    },
+    {
+      "source": "/about",
+      "destination": "/legacy",
+      "permanent": false
+    },
+    {
+      "source": "/contact",
+      "destination": "/legacy",
+      "permanent": false
+    },
+    {
+      "source": "/support",
+      "destination": "/legacy",
+      "permanent": false
+    },
+    {
+      "source": "/legal",
+      "destination": "/legacy",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
-      "source": "/sitemap.xml",
+      "source": "/(.*)",
       "headers": [
-        { "key": "Content-Type", "value": "text/xml; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        }
       ]
     },
     {
-      "source": "/sitemap-main.xml",
+      "source": "/((?!admin|sub-admin).*)",
       "headers": [
-        { "key": "Content-Type", "value": "text/xml; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
-      ]
-    },
-    {
-      "source": "/robots.txt",
-      "headers": [
-        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
-      ]
-    },
-    {
-      "source": "/js/config.js",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://domljajbuqudirpwgdrb.supabase.co wss://domljajbuqudirpwgdrb.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+        }
       ]
     },
     {
       "source": "/js/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
       ]
     },
     {
       "source": "/css/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
       ]
     },
     {
       "source": "/(.*)\\.html",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
       ]
     }
   ]

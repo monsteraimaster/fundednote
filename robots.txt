@@ -1,9 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin
-Disallow: /dashboard
-Disallow: /terminal
-Disallow: /portfolio
-Disallow: /withdrawal
+Disallow: /sub-admin
+Disallow: /app
 
-Sitemap: https://fundednote.in/sitemap-main.xml
+Sitemap: https://fundednote.in/sitemap.xml
