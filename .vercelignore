@@ -1,0 +1,8 @@
+supabase
+tests
+.github
+*.md
+package.json
+.tmp*
+_*
+.gitignore

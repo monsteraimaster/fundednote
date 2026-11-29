@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 // Affiliate signup order — tier-based fee (999 / 1549 / 2099)
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -9,6 +10,7 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "create-affiliate-order"); if (__off) return __off;
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {

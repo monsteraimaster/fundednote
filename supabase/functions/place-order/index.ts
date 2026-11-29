@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 // ============================================================
 // FUNDED NOTE — Edge Function 4: place-order (fast path)
 // Parallel DB reads + critical writes only before response
@@ -25,6 +26,7 @@ function waitUntil(p: Promise<unknown>) {
 }
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "place-order"); if (__off) return __off;
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {

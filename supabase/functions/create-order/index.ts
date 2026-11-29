@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 // ============================================================
 // FUNDED NOTE — Edge Function: create-order
 // Prefer manual UPI when MANUAL_UPI_VPA is set; else Razorpay
@@ -13,6 +14,7 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "create-order"); if (__off) return __off;
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {

@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 /**
  * get-candles — DhanHQ intraday OHLC proxy for terminal charts.
  * Secrets: DHAN_ACCESS_TOKEN (required), DHAN_CLIENT_ID (optional)
@@ -21,6 +22,7 @@ import {
 const ALLOWED = new Set([1, 5, 15, 25, 60]);
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "get-candles"); if (__off) return __off;
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders(req) });
   }

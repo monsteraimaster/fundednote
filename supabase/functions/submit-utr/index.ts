@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 // ============================================================
 // FUNDED NOTE — submit-utr
 // Customer submits UPI UTR after paying via QR / UPI Intent
@@ -13,6 +14,7 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "submit-utr"); if (__off) return __off;
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {

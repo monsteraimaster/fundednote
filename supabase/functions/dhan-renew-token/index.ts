@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 // ============================================================
 // FUNDED NOTE — dhan-renew-token
 // Har ~12h: Dhan RenewToken → app_config update
@@ -7,6 +8,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "dhan-renew-token"); if (__off) return __off;
   try {
     const secret = req.headers.get("x-cron-secret");
     if (secret !== Deno.env.get("CRON_SECRET")) {

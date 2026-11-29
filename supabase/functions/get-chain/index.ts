@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 /**
  * get-chain — live Nifty spot + option chain via DhanHQ,
  * and upsert instruments + live_prices so place-order can fill.
@@ -53,6 +54,7 @@ function packSide(side?: OcSide) {
 }
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "get-chain"); if (__off) return __off;
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders(req) });
   }
