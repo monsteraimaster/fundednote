@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { fulfillPaidOrder } from "./_shared/fulfill-payment.ts";
 
@@ -8,6 +9,7 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "admin-action"); if (__off) return __off;
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
     const body = await req.json();

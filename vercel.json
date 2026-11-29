@@ -81,6 +81,16 @@
       "source": "/legal",
       "destination": "/legacy",
       "permanent": false
+    },
+    {
+      "source": "/admin",
+      "destination": "/app#/admin",
+      "permanent": false
+    },
+    {
+      "source": "/sub-admin",
+      "destination": "/app#/admin",
+      "permanent": false
     }
   ],
   "headers": [
@@ -110,7 +120,7 @@
       ]
     },
     {
-      "source": "/((?!admin|sub-admin).*)",
+      "source": "/(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",

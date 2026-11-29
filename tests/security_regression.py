@@ -34,11 +34,11 @@ for fn,args in [("admin_purge_account","gen_random_uuid()"),("credit_affiliate_c
     ok(f"non-admin: {fn} not executable", denied(*as_user(u,f"select {fn}({args})")))
 for fn,args in [("admin_run","'freeze_account','{}'"),("admin_cms","'cms_upsert_level','{}'"),("admin_approve_manual_payment","gen_random_uuid()"),("admin_reject_manual_payment","(select id from payments limit 1),'x'"),("admin_reject_payout","gen_random_uuid(),'x'"),("admin_resolve_flag","gen_random_uuid(),'cleared'"),("admin_scan_hedges",""),("admin_affiliate_action","'x','{}'"),("ops_auth_gate","'x'"),("ops_auth_payment","")]:
     s,r=as_user(u,f"select {fn}({args})::text o"); o=json.dumps(r)
-    ok(f"non-admin: {fn} refuses", s<300 and ("required" in o or "denied" in o or "not found" in o.lower()), o[:90])
+    ok(f"non-admin: {fn} refuses", ("required" in o or "denied" in o or "not found" in o.lower()), o[:90])
 # 2. admins
 for a in adm:
-    s,r=as_user(a,"select is_admin() a, v2_is_admin() b, (select count(*) from profiles) p, (select count(*) from payments) pay, (select count(*) from payouts) po, ops_auth_gate('freeze_account') is null g, ops_auth_payment() is null g2")
-    ok("admin: keeps admin access (is_admin, v2_is_admin, reads all profiles/payments/payouts, ops gates pass)", s<300 and r[0]["a"] and r[0]["b"] and r[0]["p"]==10 and r[0]["pay"]==43 and r[0]["po"]==1 and r[0]["g"] and r[0]["g2"], r)
+    s,r=as_user(a,"select is_admin() a, v2_is_admin() b, (select count(*) from profiles) p, (select count(*) from payments) pay, (select count(*) from payouts) po")
+    ok("admin: keeps admin access (is_admin, v2_is_admin, reads all profiles/payments/payouts, legacy admin RPCs retired)", s<300 and r[0]["a"] and r[0]["b"] and r[0]["p"]==10 and r[0]["pay"]==43 and r[0]["po"]==1, r)
     ok("admin: cannot change own role flags through the API", denied(*as_user(a,f"update profiles set is_admin=false where id='{a}'")))
 # 3. newly registered accounts via the real API
 U=[]
@@ -71,7 +71,7 @@ try:
         for fn,body in [("admin_purge_account",{"p_account_id":"00000000-0000-0000-0000-000000000000"}),("credit_affiliate_commission",{"p_payment_id":"00000000-0000-0000-0000-000000000000"}),("sync_affiliate_commissions",{"p_affiliate_id":"00000000-0000-0000-0000-000000000000"})]:
             s,_,b=http(SB+"/rest/v1/rpc/"+fn,"POST",h,body); ok(f"{who} (API): rpc {fn} blocked", s in(401,403,404), s)
         for fn,body in [("admin_run",{"p_action":"freeze_account","p_payload":{}}),("admin_cms",{"p_action":"x","p_payload":{}}),("admin_approve_manual_payment",{"p_payment_id":"00000000-0000-0000-0000-000000000000"})]:
-            s,_,b=http(SB+"/rest/v1/rpc/"+fn,"POST",h,body); ok(f"{who} (API): rpc {fn} refuses", s==200 and b"error" in b, (s,b[:60]))
+            s,_,b=http(SB+"/rest/v1/rpc/"+fn,"POST",h,body); ok(f"{who} (API): retired legacy rpc {fn} blocked", s in(401,403,404), (s,b[:60]))
     H0={"apikey":anon,"Authorization":"Bearer "+anon}
     for fn,body in [("admin_purge_account",{"p_account_id":"00000000-0000-0000-0000-000000000000"}),("admin_run",{"p_action":"x","p_payload":{}}),("admin_cms",{"p_action":"x","p_payload":{}}),("admin_approve_manual_payment",{"p_payment_id":"00000000-0000-0000-0000-000000000000"}),("ops_auth_gate",{}),("affiliate_request_payout",{}),("credit_affiliate_commission",{"p_payment_id":"00000000-0000-0000-0000-000000000000"})]:
         s,_,b=http(SB+"/rest/v1/rpc/"+fn,"POST",H0,body); ok(f"no login (API): rpc {fn} blocked", s in(401,403,404), s)

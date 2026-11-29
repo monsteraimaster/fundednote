@@ -26,3 +26,6 @@ supabase/.temp/
 _v_a.sql
 _v_b.sql
 _v_c.sql
+tests/__pycache__/
+tests/*.json
+deno.lock

@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 /**
  * get-positions — open (and optional closed) positions for an account.
  * Uses service role after JWT ownership check so RLS cannot hide fills.
@@ -11,6 +12,7 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "get-positions"); if (__off) return __off;
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {

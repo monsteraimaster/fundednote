@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 /**
  * update-position — set SL / target on an open position (JWT ownership check).
  */
@@ -10,6 +11,7 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "update-position"); if (__off) return __off;
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {

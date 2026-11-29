@@ -108,3 +108,48 @@ Limits of this review:
 - The owner allow-list is hard-coded by email inside several database functions.
 - `backup_20261129_sec` holds a copy of customer data inside the database. Keep it until the merge is done, then decide when to drop it.
 - Merge of `fundednote-v2` into `main` is still on hold, as instructed.
+
+---
+
+# Stabilization hardening (29 Nov 2026, second pass)
+
+## 9. Independent audit findings and fixes (`supabase/migrations/20261129020000_v2_stabilization.sql`)
+| Finding | Risk | Fix |
+|---|---|---|
+| `anon`/`authenticated` held INSERT/UPDATE/DELETE/TRUNCATE grants on every legacy table; RLS was the only barrier | Medium (one policy mistake away from writes; TRUNCATE ignores RLS) | Revoked. Legacy tables are read-only for API roles; no TRUNCATE/TRIGGER/REFERENCES anywhere |
+| Legacy admin RPCs (`admin_run` incl. `delete_account`/`delete_payment`/`delete_trader`, `admin_approve_manual_payment`, `admin_cms`, affiliate and ops gates) callable by any logged-in user, protected only by an internal check that also accepts sub-admins and an email allowlist | High (destructive paths; the July deletions used `admin_run`) | Execute revoked from API roles (service role only). V2 console uses new owner-only RPCs |
+| `affiliate_request_payout`, `generate_affiliate_code`, `challenge_expires_at`, trigger functions executable by API roles | Low | Revoked |
+| 12 legacy edge functions still live (payment webhooks/verification, payout request, position close/update, positions read, trader emails, legacy admin, daily/monitor crons) | High (could fulfil a payment or create challenge accounts) | All guarded by `v2-guard.ts`, return HTTP 410. Only `cron-watchdog` (daily digest, needs cron secret) and `get-site-config` stay live |
+| `notify-trader` failed to boot (imported a template missing from `_shared/email.ts`) | Low | Fixed import; now 410 |
+| No audit of profile changes or customer-data reads | Medium (evidence gap) | `v2_profile_audit` trigger (PAN/phone/UPI values redacted) and `v2_admin_access_log` (every lookup needs a reason); both append-only |
+| Obsolete `/admin` and `/sub-admin` pages | Medium | Deleted. Both redirect to `/app#/admin`, which checks `profiles.is_admin` |
+| Storage, realtime, public views | None | 0 buckets, 0 policies, 0 realtime tables. `v_hedge_suspects` is `security_invoker` and read-only |
+| Sub-admin role | Low | 0 sub-admins. `is_admin()` (legacy RLS) still treats sub-admins as staff; V2 RPCs accept owners only |
+
+Rollback: grants and function ACLs before this pass are saved machine-locally (`pre_state_stabilization.json`).
+Legacy edge functions come back with the Supabase secret `LEGACY_TRADING_ENABLED=true` (not recommended).
+
+## 10. Regression results
+| Suite | Where | Result |
+|---|---|---|
+| `tests/security_regression.py` (profile escalation, cross-customer isolation, admins, new users, anon) | production | **137 / 137** |
+| `tests/stabilization_regression.py` (privileges, V2 admin RPCs for 8 customers + 2 owners, reconciliation rules, audited lookup, profile audit, onboarding of a new user through the real API, anon, 19 retired endpoints, cron, data integrity) | production | **112 / 112** |
+| `tests/restore_test.py` (isolated restore drill) | throwaway Docker Postgres 16 | **23 / 23 tables identical** (row count + content hash) |
+| `tests/migration_test.sh` (V2 schema, RLS, delete blocks) | throwaway Docker Postgres | **23 / 23** |
+| `tests/guard_test.ts` (19 functions guarded) | Deno | **3 / 3** |
+| `tests/logic.test.mjs` | Node | **15 / 15** |
+| `tests/e2e_smoke.py` (desktop + mobile, incl. new admin tabs) | local browser | **32 / 32** |
+
+All production test writes were rolled back. One temporary test user was created and deleted, and none of its data is left.
+Legacy tables are unchanged (count and content hash before and after). Live row counts equal the pre-fix backup.
+
+## 11. Backup and restoration procedure
+1. **In-database checkpoint:** schema `backup_20261129_sec` holds 23 tables, with no `anon`/`authenticated` access.
+2. **Machine-local copy:** `/home/ubuntu/backups/sec-20261129/` (mode 700/600, never committed) holds per-table JSON,
+   `schema.sql`, `pre_state.json` and `pre_state_stabilization.json`. Copy it to encrypted owner-controlled storage.
+3. **Tested restore drill:** `python3 tests/restore_test.py <backup_dir>` creates a disposable Postgres container, rebuilds
+   the 23 tables from `schema.sql`, loads the JSON and compares hashes with the in-database checkpoint. Result: 23/23 identical.
+4. **Production table restore (only with owner approval):** for table `T`, in one transaction, disable the V2
+   delete-block trigger, run `insert into public.T select * from backup_20261129_sec.T on conflict do nothing`, re-enable
+   it, then verify with the hash query in `restore_test.py`. Missing rows are re-added; nothing is overwritten.
+5. **Gap:** PITR is off and there are no managed backups. A paid add-on or scheduled off-site `pg_dump` is recommended (not purchased).

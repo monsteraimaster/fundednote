@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 // ============================================================
 // FUNDED NOTE — verify-payment
 // Razorpay Checkout handler → signature verify → fulfill
@@ -16,6 +17,7 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "verify-payment"); if (__off) return __off;
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {

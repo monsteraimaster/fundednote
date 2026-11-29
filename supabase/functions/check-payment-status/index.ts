@@ -1,7 +1,9 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 // check-payment-status
 import { createClient } from "npm:@supabase/supabase-js@2";
 const corsHeaders = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "check-payment-status"); if (__off) return __off;
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
     const body = await req.json();

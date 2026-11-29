@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 // ============================================================
 // FUNDED NOTE — Edge Function 6: cron-monitor
 // Har MINUTE market hours mein chalta hai (pg_cron se). Kaam:
@@ -20,6 +21,7 @@ function timingSafeEqual(a: string, b: string) {
 }
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "cron-monitor"); if (__off) return __off;
   try {
     // ---- Security: sirf cron hi call kar sake ----
     const secret = String(req.headers.get("x-cron-secret") || "");

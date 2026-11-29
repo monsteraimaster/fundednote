@@ -39,6 +39,8 @@ with sync_playwright() as p:
     pg.goto(BASE + "/app.html#/legacy"); pg.fill("#f-details", "Payout for account X requested in October."); pg.fill("#f-amount_claimed", "2500"); pg.click("form[data-form=claim] button[type=submit]"); pg.wait_for_selector("text=₹2,500"); ok("legacy claim submitted", True)
     pg.goto(BASE + "/app.html#/admin/opportunities"); pg.wait_for_selector("[data-act=verify]"); pg.locator("[data-act=verify]").first.click(); pg.wait_for_selector(".badge.ok"); ok("admin verifies an entry", pg.locator("td .badge.ok").count() == 1)
     pg.goto(BASE + "/app.html#/admin/claims"); ok("admin sees the claim", pg.locator("form[data-form=claim]").count() == 1)
+    for t in ["payments", "lookup", "audit"]:
+        pg.goto(BASE + f"/app.html#/admin/{t}"); pg.wait_for_selector(".tabs a.on"); ok(f"admin {t} tab renders", pg.locator(".tabs a.on").inner_text() != "")
     pg.goto(BASE + "/app.html#/admin"); pg.screenshot(path=OUT + "/admin.png")
     pg.goto(BASE + "/app.html#/privacy")
     with pg.expect_download() as d: pg.click("[data-act=export]")

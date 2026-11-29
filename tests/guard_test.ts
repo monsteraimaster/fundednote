@@ -13,7 +13,7 @@ Deno.test("only the explicit rollback flag re-enables", () => {
   Deno.env.delete("LEGACY_TRADING_ENABLED");
 });
 Deno.test("every trading, payment and market-data function calls the guard first", () => {
-  for (const f of ["place-order", "create-order", "create-affiliate-order", "submit-utr", "get-candles", "get-chain", "dhan-renew-token"]) {
+  for (const f of ["place-order", "create-order", "create-affiliate-order", "submit-utr", "get-candles", "get-chain", "dhan-renew-token", "verify-payment", "razorpay-webhook", "payu-webhook", "check-payment-status", "close-position", "update-position", "request-payout", "admin-action", "cron-daily", "cron-monitor", "get-positions", "notify-trader"]) {
     const src = Deno.readTextFileSync(new URL(`../supabase/functions/${f}/index.ts`, import.meta.url));
     const i = src.indexOf("Deno.serve("), body = src.slice(i, i + 200);
     if (!/Deno\.serve\(async \(req\) => \{\s*const __off = v2Disabled\(req, "[\w-]+"\); if \(__off\) return __off;/.test(body)) throw new Error(f + " is not guarded");

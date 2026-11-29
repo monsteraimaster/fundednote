@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 // ============================================================
 // FUNDED NOTE — Edge Function: payu-webhook
 // Deploy name: payu-webhook (verify_jwt = OFF)
@@ -7,6 +8,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "payu-webhook"); if (__off) return __off;
   const url = new URL(req.url);
   const wantsRedirect = url.searchParams.get("redirect") === "1";
   const siteUrl = (Deno.env.get("SITE_URL") ?? "https://fundednote.in").replace(/\/$/, "");

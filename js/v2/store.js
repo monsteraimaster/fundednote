@@ -1,7 +1,7 @@
 import { SEED_OPPORTUNITIES } from "./data/opportunities.js";
 import { DEFAULT_PLANS } from "./plans.js";
 import { uid } from "./util.js";
-export const PK = { v2_opportunities: ["id"], v2_business_profiles: ["user_id"], v2_documents: ["id"], v2_saved_opportunities: ["user_id", "opportunity_id"], v2_privacy_settings: ["user_id"], v2_data_requests: ["id"], v2_plans: ["id"], v2_subscriptions: ["user_id"], v2_legacy_claims: ["id"], v2_error_log: ["id"] };
+export const PK = { v2_payment_reconciliation: ["id"], v2_admin_access_log: ["id"], v2_profile_audit: ["id"], v2_opportunities: ["id"], v2_business_profiles: ["user_id"], v2_documents: ["id"], v2_saved_opportunities: ["user_id", "opportunity_id"], v2_privacy_settings: ["user_id"], v2_data_requests: ["id"], v2_plans: ["id"], v2_subscriptions: ["user_id"], v2_legacy_claims: ["id"], v2_error_log: ["id"] };
 const matches = (row, m) => Object.entries(m || {}).every(([k, v]) => row[k] === v);
 const table = (t) => { if (!PK[t]) throw new Error("Unknown table " + t); return t; };
 
@@ -13,6 +13,7 @@ export function createLocalStore(storage) {
   const load = (t) => { let r = read(t); if (!r) { r = t === "v2_opportunities" ? structuredClone(SEED_OPPORTUNITIES) : t === "v2_plans" ? structuredClone(DEFAULT_PLANS) : []; write(t, r); } return r; };
   return {
     mode: "local",
+    async rpc() { throw new Error("Not available in the staging build."); },
     async list(t, match) { return load(t).filter((r) => matches(r, match)); },
     async upsert(t, row) {
       const rows = load(t), now = new Date().toISOString(), r = { ...row };
@@ -31,6 +32,7 @@ export function createSupabaseStore(db) {
   const check = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
   return {
     mode: "supabase",
+    async rpc(fn, args) { return check(await db.rpc(fn, args || {})); },
     async list(t, match) { let q = db.from(table(t)).select("*"); for (const [k, v] of Object.entries(match || {})) q = q.eq(k, v); return check(await q.limit(1000)) || []; },
     async upsert(t, row) { const r = { ...row }; delete r.created_at; delete r.updated_at; return check(await db.from(table(t)).upsert(r, { onConflict: PK[t].join(",") }).select().single()); },
     async insert(t, row) { check(await db.from(table(t)).insert(row)); },

@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 // ============================================================
 // FUNDED NOTE — Edge Function 8: request-payout
 // Funded trader payout → validations → payout row
@@ -31,6 +32,7 @@ function istWeekday(d = new Date()): number {
 }
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "request-payout"); if (__off) return __off;
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {

@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 // ============================================================
 // FUNDED NOTE — razorpay-webhook
 // Deploy: --no-verify-jwt
@@ -12,6 +13,7 @@ import {
 } from "../_shared/fulfill-payment.ts";
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "razorpay-webhook"); if (__off) return __off;
   try {
     if (req.method !== "POST") {
       return new Response("method not allowed", { status: 405 });

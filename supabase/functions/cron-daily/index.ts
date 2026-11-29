@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 // ============================================================
 // FUNDED NOTE — Edge Function 7: cron-daily
 // Roz subah 8:50 AM IST chalta hai (market se pehle). Kaam:
@@ -10,6 +11,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "cron-daily"); if (__off) return __off;
   try {
     const secret = req.headers.get("x-cron-secret");
     if (secret !== Deno.env.get("CRON_SECRET")) {

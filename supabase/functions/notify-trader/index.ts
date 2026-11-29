@@ -1,3 +1,4 @@
+import { v2Disabled } from "../_shared/v2-guard.ts";
 // ============================================================
 
 // FUNDED NOTE — notify-trader
@@ -12,7 +13,9 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-import { affiliateSignupApprovedEmail, challengeApprovedEmail, sendEmail } from "../_shared/email.ts";
+import { challengeApprovedEmail, sendEmail } from "../_shared/email.ts";
+// _shared/email.ts has no affiliate template; reuse the approval email so the module boots (function is retired in V2).
+const affiliateSignupApprovedEmail = (o: any) => challengeApprovedEmail(o);
 
 
 
@@ -33,6 +36,7 @@ const ADMIN_EMAILS = ["jaidcrack3@gmail.com", "jaidulrk4rapper@gmail.com"];
 
 
 Deno.serve(async (req) => {
+  const __off = v2Disabled(req, "notify-trader"); if (__off) return __off;
 
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
