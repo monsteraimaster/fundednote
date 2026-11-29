@@ -1,6 +1,6 @@
 # FundedNote V2 — progress
 
-Branch: `fundednote-v2`. Nothing here is deployed or merged; production (`main`, fundednote.in, Supabase) is untouched.
+Branch: `fundednote-v2`. Not merged. The website on fundednote.in is still the old one.
 
 ## Done
 | Area | Status | Where |
@@ -28,8 +28,14 @@ Branch: `fundednote-v2`. Nothing here is deployed or merged; production (`main`,
 - `tests/migration_test.sh` — 23 checks: migration applies twice, legacy rows survive, deletes blocked, users cannot read each other's data, non-mock subscriptions rejected.
 - `CHROME=$(which google-chrome) python3 tests/e2e_smoke.py` (with `npm run dev`) — 28 browser checks, desktop and mobile.
 
+## Production backend (29 Nov 2026, owner approved)
+- V2 migration applied: 10 `v2_` tables with row level security, delete-block triggers on 8 legacy tables. Legacy row counts identical before and after.
+- 7 trading/payment/Dhan functions redeployed and answer 410; `v2-generate` deployed (no AI key).
+- Cron jobs paused (not removed): `fn-monitor-a/b/c`, `fn-dhan-renew`, `fn-daily`, `fn-cron-watchdog`. Re-enable with `cron.alter_job(jobid, active := true)`.
+- There were 0 open positions at shutdown.
+
 ## Not done / needs the owner
-- Migration not applied to the real Supabase project; guarded functions not redeployed. Until then production trading is still on.
+- V2 website not deployed to fundednote.in; the old site is still shown there and its buy/trade buttons now fail.
 - Supabase mode (real login, real tables) has not been run end to end; staging uses browser storage.
 - Directory entries need checking against official sources by an admin before they show as "Checked".
 - Legal pages need a lawyer's review. No compliance is claimed.
