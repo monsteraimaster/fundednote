@@ -50,16 +50,20 @@ export function privacy({ S, store, toast, reload }) {
   } };
 }
 
-const LEGACY = [["accounts", "Challenge accounts"], ["payments", "Payments"], ["payouts", "Payout requests"]];
-const COLS = ["created_at", "level", "phase", "status", "initial_balance", "balance", "amount", "amount_inr", "utr", "paid_at"];
+const LEGACY = [
+  ["accounts", "Challenge accounts", "created_at,level,phase,status,initial_balance,balance,expires_at", "created_at"],
+  ["payments", "Payments", "created_at,level,amount,status,provider,upi_utr", "created_at"],
+  ["payouts", "Payout requests", "requested_at,gross_profit,split_pct,payout_amount,status,utr,processed_at", "requested_at"],
+];
+const MONEY = /amount|balance|profit/;
 export async function loadLegacy(db, uid) {
   const out = {};
-  for (const [t] of LEGACY) { try { const { data, error } = await db.from(t).select("*").eq("user_id", uid).order("created_at", { ascending: false }).limit(200); out[t] = error ? null : data; } catch { out[t] = null; } }
+  for (const [t, , cols, by] of LEGACY) { try { const { data, error } = await db.from(t).select(cols).eq("user_id", uid).order(by, { ascending: false }).limit(200); out[t] = error ? null : data; } catch { out[t] = null; } }
   return out;
 }
 export function legacy({ S, store, toast, reload }) {
   const L = S.legacy, claims = S.claims || [];
-  const tbl = (rows) => { const cols = COLS.filter((c) => rows.some((r) => r[c] != null)); return `<div class="table-wrap"><table><thead><tr>${cols.map((c) => `<th>${esc(c.replace(/_/g, " "))}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${cols.map((c) => `<td>${esc(/_at$/.test(c) ? date(r[c]) : typeof r[c] === "number" && /amount|balance/.test(c) ? inr(r[c]) : r[c] ?? "—")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; };
+  const tbl = (rows) => { const cols = Object.keys(rows[0]).filter((c) => rows.some((r) => r[c] != null)); return `<div class="table-wrap"><table><thead><tr>${cols.map((c) => `<th>${esc(c.replace(/_/g, " "))}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${cols.map((c) => `<td>${esc(/_at$/.test(c) ? date(r[c]) : typeof r[c] === "number" && MONEY.test(c) ? inr(r[c]) : r[c] ?? "—")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; };
   return { html: page("Past account records", "History from the discontinued trading service.", "", `
     <div class="notice info">Trading challenges, deposits and the terminal are closed. Your past records are kept and shown here read-only. If you believe a payout or refund is outstanding, submit a claim below.</div>
     ${L ? LEGACY.map(([t, name]) => `<div class="card mb"><h2>${name}</h2>${L[t] == null ? `<p class="muted">These records could not be loaded. Email support@fundednote.in for a copy.</p>` : L[t].length ? tbl(L[t]) : `<p class="muted" style="margin:0">No records on this account.</p>`}</div>`).join("") : `<div class="notice">Past records are stored in the production database and are not loaded in this staging build.</div>`}
