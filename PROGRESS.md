@@ -1,6 +1,6 @@
 # FundedNote V2 — progress
 
-Branch: `fundednote-v2`. Not merged. The website on fundednote.in is still the old one.
+Branch: `fundednote-v2`. Not merged into `main`. Live on fundednote.in since 29 Nov 2026 (owner approved), deployed from this branch.
 
 ## Done
 | Area | Status | Where |
@@ -34,9 +34,12 @@ Branch: `fundednote-v2`. Not merged. The website on fundednote.in is still the o
 - Cron jobs paused (not removed): `fn-monitor-a/b/c`, `fn-dhan-renew`, `fn-daily`, `fn-cron-watchdog`. Re-enable with `cron.alter_job(jobid, active := true)`.
 - There were 0 open positions at shutdown.
 
+- 14 starter schemes inserted into `v2_opportunities` as unverified.
+- Supabase mode checked end to end with a throwaway user (sign in, profile, directory, document, mock plan, legacy page); the user was deleted afterwards.
+
 ## Not done / needs the owner
-- V2 website not deployed to fundednote.in; the old site is still shown there and its buy/trade buttons now fail.
-- Supabase mode (real login, real tables) has not been run end to end; staging uses browser storage.
+- `main` still holds the old trading site; a deploy from `main` would bring it back. Merge this branch before that.
+- Old `/admin` page is still served for looking up legacy records; it has the old branding.
 - Directory entries need checking against official sources by an admin before they show as "Checked".
 - Legal pages need a lawyer's review. No compliance is claimed.
 - AI provider key not set. Real payments not built.
