@@ -21,7 +21,7 @@ export function calculators() {
 
 export function billing({ S, store, toast, reload }) {
   const cur = activePlan(S.plans, S.sub), plans = S.plans.filter((p) => p.is_active !== false).sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
-  return { html: page("Plan", `You are on the ${cur.name} plan.`, "", `<div class="notice"><b>Test mode.</b> Real payments are not enabled. Switching plans here charges nothing and no card or UPI details are requested.</div>
+  return { html: page("Plan", `You are on the ${cur.name} plan.`, "", `<div class="notice"><b>Free public beta · test mode.</b> Real payments are not enabled. Switching plans here charges nothing and no card or UPI details are requested.</div>
     <div class="grid g3">${plans.map((p) => `<div class="card"><div class="row between"><h2 style="margin:0">${esc(p.name)}</h2>${p.id === cur.id ? '<span class="badge ok">Current</span>' : ""}</div><div class="price">${p.price_inr ? inr(p.price_inr) : "Free"}<small class="muted"> / ${esc(p.period)}</small></div>
       <ul class="tight muted"><li>${p.limits.documents} saved documents</li><li>${p.limits.saved} saved opportunities</li><li>PDF and Word export</li><li>${p.limits.deck ? "Pitch deck drafts" : "No pitch deck drafts"}</li></ul>
       ${p.id === cur.id ? "" : `<button class="btn ${p.price_inr > cur.price_inr ? "primary" : ""} mt" data-act="switch" data-id="${esc(p.id)}">Switch (test mode)</button>`}</div>`).join("")}</div>`),

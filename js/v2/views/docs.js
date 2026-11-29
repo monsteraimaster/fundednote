@@ -13,7 +13,7 @@ const KIND = { plan: "Business plan", deck: "Pitch deck", template: "Template" }
 
 export function create({ S, store, toast, reload, go }) {
   const plan = activePlan(S.plans, S.sub), missing = planInputsMissing(S.profile), deckOk = can(plan, "pitch_deck"), room = can(plan, "create_document", { documents: S.docs.length });
-  const aiOn = !!S.db;
+  const aiOn = !!S.db && CONFIG.AI_ENABLED;
   async function make(kind, useAi) {
     if (!room.ok) return toast(room.reason, true);
     if (kind === "deck" && !deckOk.ok) return toast(deckOk.reason, true);
@@ -24,8 +24,8 @@ export function create({ S, store, toast, reload, go }) {
     const row = await store.upsert("v2_documents", { user_id: S.user.id, kind, title: doc.title, content: doc });
     await reload(); go("#/doc/" + row.id);
   }
-  const card = (kind, title, text, locked) => `<div class="card"><h2>${title}</h2><p class="muted">${text}</p>${locked ? `<div class="notice">${esc(locked)} <a href="#/billing">See plans</a></div>` : `<div class="row"><button class="btn primary" data-act="make" data-kind="${kind}">Create standard draft</button><button class="btn" data-act="make" data-kind="${kind}" data-ai="1" ${aiOn ? "" : "disabled"}>Draft with AI</button></div>
-    <p class="hint">${aiOn ? "AI drafting sends your profile text to an AI model provider. It works only once the provider is configured; otherwise use the standard draft." : "AI drafting is not available in this staging build (it needs the server function and an AI provider key)."}</p>`}</div>`;
+  const card = (kind, title, text, locked) => `<div class="card"><h2>${title}</h2><p class="muted">${text}</p>${locked ? `<div class="notice">${esc(locked)} <a href="#/billing">See plans</a></div>` : `<div class="row"><button class="btn primary" data-act="make" data-kind="${kind}">Create standard draft</button>${aiOn ? `<button class="btn" data-act="make" data-kind="${kind}" data-ai="1">Draft with AI</button>` : ""}</div>
+    <p class="hint">${aiOn ? "AI drafting sends your profile text to an AI model provider." : "Drafts are assembled from a fixed template using your profile. No AI model is used."}</p>`}</div>`;
   return { html: page("Create a document", "Drafts are built only from what you entered in your profile.", "", `
     ${missing.length ? `<div class="notice">Your profile is missing: ${esc(missing.join(", "))}. These parts will be marked “To complete”. <a href="#/profile">Update profile</a></div>` : ""}
     ${room.ok ? "" : `<div class="notice bad">${esc(room.reason)} Delete a document or <a href="#/billing">change plan</a>.</div>`}

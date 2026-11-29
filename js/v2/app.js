@@ -33,12 +33,12 @@ function shell(body, route) {
     ${S.user.is_admin ? `<div class="nav-h">Admin</div><a class="nav ${route === "admin" ? "on" : ""}" href="#/admin">Admin console</a>` : ""}
     <div class="foot"><b>${esc(S.user.email)}</b>${store.mode === "local" ? "Staging build · data stays in this browser" : ""}<br><button class="btn sm mt" data-act="signout">Sign out</button></div></aside>
     <div class="scrim" data-act="menu"></div>
-    <div class="main"><div class="top"><a class="brand" style="padding:0" href="#/dashboard"><i>FN</i>FundedNote</a><button class="btn sm" data-act="menu" aria-label="Open menu">Menu</button></div><main class="content">${body}</main></div></div>`;
+    <div class="main"><div class="top"><a class="brand" style="padding:0" href="#/dashboard"><i>FN</i>FundedNote</a><button class="btn sm" data-act="menu" aria-label="Open menu">Menu</button></div><main class="content"><div class="notice ok" id="beta-note">${esc(CONFIG.BETA_NOTE)}</div>${body}</main></div></div>`;
 }
 function authScreen(err = "") {
   const local = auth.mode === "local";
   root.innerHTML = `<div class="auth"><div class="card"><a class="brand" style="color:var(--navy-900);padding:0 0 .8rem" href="/"><i>FN</i>FundedNote</a><h1>Sign in</h1>
-    ${local ? `<div class="notice info">Staging build. No password is needed and everything you enter stays in this browser.</div>` : `<p class="muted">Existing customers: use the same email as before.</p>`}
+    ${local ? `<div class="notice info">Staging build. No password is needed and everything you enter stays in this browser.</div>` : `<div class="notice ok">${esc(CONFIG.BETA_NOTE)}</div><p class="muted">Existing customers: use the same email as before.</p>`}
     ${err ? `<div class="notice bad">${esc(err)}</div>` : ""}
     <form data-form="signin"><div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email"></div>
     ${local ? `<label class="check"><input type="checkbox" name="admin">Open with admin console (staging only)</label><button class="btn primary" style="width:100%" type="submit">Continue</button>` : `<div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required minlength="6" autocomplete="current-password"></div>

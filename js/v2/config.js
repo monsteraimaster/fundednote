@@ -9,5 +9,7 @@ export const CONFIG = {
   SUPABASE_JS: "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm",
   AI_FUNCTION: "v2-generate",
   SUPPORT_EMAIL: "support@fundednote.in",
-  PAYMENTS: "mock", // real payments are intentionally not implemented
+  PAYMENTS: "mock",
+  AI_ENABLED: false, // set true only after V2_AI_API_KEY is configured on the server
+  BETA_NOTE: "Free public beta. Everything is free, no payment is collected, and features may change.", // real payments are intentionally not implemented
 };

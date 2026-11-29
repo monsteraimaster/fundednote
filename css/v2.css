@@ -29,6 +29,7 @@ textarea{min-height:88px;resize:vertical}.field{margin-bottom:.9rem}.hint{font-s
 .card.flat{box-shadow:none}.card h2{margin-bottom:.6rem}
 .badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:700;padding:.16rem .5rem;border-radius:999px;background:var(--n-100);color:var(--n-600);border:1px solid var(--n-200);max-width:100%}
 .badge.ok{background:var(--em-50);color:var(--em-700);border-color:var(--em-100)}.badge.warn{background:var(--amber-50);color:var(--amber-700);border-color:var(--amber-200)}.badge.bad{background:var(--red-50);color:var(--red-700);border-color:var(--red-200)}.badge.navy{background:var(--navy-50);color:var(--navy-800);border-color:var(--navy-100)}
+.beta-bar{background:var(--em-50);color:#065f46;border-bottom:1px solid var(--em-100);font-size:.82rem;padding:.45rem 1rem;text-align:center}
 .notice{border:1px solid var(--amber-200);background:var(--amber-50);color:#78350f;border-radius:10px;padding:.7rem .9rem;font-size:.88rem;margin-bottom:1rem}
 .notice.info{border-color:var(--navy-100);background:var(--navy-50);color:var(--navy-800)}.notice.ok{border-color:var(--em-100);background:var(--em-50);color:#065f46}.notice.bad{border-color:var(--red-200);background:var(--red-50);color:var(--red-700)}
 .stat{font-size:1.7rem;font-weight:750;color:var(--navy-900);letter-spacing:-.02em}.stat-l{font-size:.78rem;color:var(--n-500);font-weight:600;text-transform:uppercase;letter-spacing:.04em}

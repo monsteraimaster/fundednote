@@ -24,7 +24,7 @@ with sync_playwright() as p:
     pg.fill("#q", "mudra"); ok("search filters list", pg.locator("#opp-list article").count() == 1); pg.fill("#q", "")
     pg.locator("[data-act=save]").first.click(); pg.wait_for_selector("text=★ Saved"); ok("save opportunity", True)
     pg.screenshot(path=OUT + "/opportunities.png")
-    pg.goto(BASE + "/app.html#/create"); ok("AI button disabled in staging", pg.locator("[data-ai]").first.is_disabled()); ok("deck locked on Free", pg.locator("[data-kind=deck]").count() == 0)
+    pg.goto(BASE + "/app.html#/create"); pg.wait_for_selector("[data-act=make]"); ok("no AI button while AI is not configured", pg.locator("[data-ai]").count() == 0 and "No AI model is used" in pg.inner_text(".content")); ok("beta notice shown in app", "Free public beta" in pg.inner_text("#beta-note")); ok("deck locked on Free", pg.locator("[data-kind=deck]").count() == 0)
     pg.click("[data-act=make][data-kind=plan]:not([data-ai])"); pg.wait_for_selector("form[data-form=doc]"); ok("plan draft has 12 sections", pg.locator(".doc-sec").count() == 12)
     ok("script text is escaped, not executed", pg.locator("form script").count() == 0)
     with pg.expect_download() as d: pg.click("[data-act=pdf]")
