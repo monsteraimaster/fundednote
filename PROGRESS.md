@@ -2,6 +2,12 @@
 
 Branch: `fundednote-v2`. Not merged into `main`. Live on fundednote.in since 29 Nov 2026 (owner approved), deployed from this branch.
 
+## Free public beta (29 Nov 2026)
+- Live: https://fundednote.in · deployment commit `c1192ec` (Vercel `fundednote-oezw8g2g7`).
+- Beta bar on every public page, beta notice on sign-in and every app screen. AI button hidden (`CONFIG.AI_ENABLED=false`); documents labelled template-based. Plans shown as "planned · free in beta".
+- Production smoke test, results, notes and rollback steps: `docs/BETA_SMOKE_REPORT.md`.
+- Not merged into `main`.
+
 ## Done
 | Area | Status | Where |
 |---|---|---|
